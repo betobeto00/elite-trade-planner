@@ -1,0 +1,33 @@
+# Secretos locales (nunca versionar)
+INARA API.txt
+.env
+.env.*
+bridge.json
+
+# Entorno y dependencias
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+frontend/dist/
+
+# Datos de ejecución
+data/
+*.db
+*.db-wal
+*.db-shm
+plugin_outbox.jsonl
+logs/
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
