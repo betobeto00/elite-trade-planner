@@ -95,25 +95,25 @@ Elite/
 │  │  ├─ security.py              (token puente, bind loopback)
 │  │  ├─ schemas.py               (modelos Pydantic de E/S)
 │  │  ├─ sources/
-│  │  │  ├─ spansh.py             (cliente + rate limiter + jobs)
+│  │  │  ├─ spansh.py             (SpanshClient: rate limiter ≤1 req/s, reintentos, timeout)
 │  │  │  ├─ journals.py           (lector de journals/Status)
-│  │  │  ├─ edmc.py               (normalización de eventos del puente)
-│  │  │  └─ eddn.py               (fase 3)
+│  │  │  └─ edmc.py               (normalización de eventos del puente)
 │  │  ├─ services/
 │  │  │  ├─ commander.py          (estado actual y simulación)
-│  │  │  ├─ stations.py           (sincronización UC, filtros, elegibilidad)
-│  │  │  ├─ markets.py            (mercado por estación, caché y descarga bajo demanda)
-│  │  │  ├─ commodities.py        (clave canónica/display y, opcional, minados)
+│  │  │  ├─ universe.py           (sync Spansh: sistemas, estaciones, mercados, refresh)
+│  │  │  ├─ stations.py           (filtros, resolución, mercados, frescura, peligro)
 │  │  │  ├─ freshness.py          (cálculo/etiquetas y normalización UTC)
 │  │  │  ├─ danger.py             (índice de peligro)
 │  │  │  ├─ routes.py             (planificador local de loops; resolución extremos)
-│  │  │  └─ jobs.py               (jobs locales y, opcional, polling Spansh)
+│  │  │  └─ jobs.py               (cola persistente y worker secuencial de jobs)
 │  │  └─ api/
 │  │     ├─ ingest.py
 │  │     ├─ commander.py
-│  │     ├─ stations.py
-│  │     ├─ routes.py
-│  │     └─ settings.py
+│  │     ├─ sync.py               (POST /api/sync/spansh, GET /api/sync/status)
+│  │     ├─ stations.py           (estaciones, mercado, refresco)
+│  │     ├─ routes.py             (loops, jobs, cancelación, 501 route/enroute)
+│  │     ├─ settings.py
+│  │     └─ diagnostics.py
 │  ├─ migrations/001_init.sql
 │  └─ tests/
 ├─ edmc_plugin/
@@ -239,7 +239,14 @@ sequenceDiagram
 
 ### 4.6 Planificador de rutas (`services/routes.py`)
 
-**MVP: `loops` local.**
+**MVP: `loops` local (implementado en Fase 4).**
+
+Implementación concreta:
+
+- El request Pydantic `LoopsRequest` usa `extra=forbid`; `POST /api/routes/loops` prepara y valida el request, resuelve extremos, guarda `params_json={"request","effective"}` y encola un job `local_loops` (202 + `job_id`); el worker secuencial lo ejecuta en segundo plano y el cliente hace polling de `GET /api/routes/jobs/{job_id}`. `POST /api/routes/jobs/{job_id}/cancel` cancela jobs pendientes o en ejecución (409 si ya terminó); `route`/`enroute` responden `501 NOT_IMPLEMENTED`.
+- Semántica de campos: `max_price_age_days`, `max_danger`, `max_distance_to_arrival_ls` omitidos usan configuración (`null` explícito = sin límite); `cargo_capacity`, `credits`, `max_hop_distance_ly` omitidos usan `commander_state` o `simulation_overrides` si `simulation=true`; los valores explícitos tienen prioridad.
+- Límites del planificador: `MAX_GRAPH_STATIONS=500` candidatos (priorizando anclas/destino), `MAX_TOP_EDGES=12` por estación, `MAX_OPPORTUNITIES_PER_EDGE=5`, `PLANNER_MAX_FETCHES=10` refrescos por job, `MAX_LOOP_EVALUATIONS=100 000`, `MAX_LOOP_SECONDS=25`. Si el destino se indica, el ciclo debe pasar por una de sus estaciones antes de cerrar; `destination` del resultado es la estación destino pedida o la última parada si no hay destino.
+- El job persiste `result={count, results, warnings, reasons, suggestions, stats}` y `progress` por etapas (`resolving` → `markets` → `building_edges` → `searching` → `completed`).
 
 1. Resolver origen (estación o sistema → estaciones ancla candidatas, ≤`max_candidates`); solo estaciones UC con `has_market_data=true` y filtros aplicables.
 2. Resolver destino (si existe: estación o sistema → conjunto de estaciones destino; si no existe: el loop cierra en el ancla).
@@ -285,9 +292,10 @@ def classify_freshness(market_updated_at: datetime | None, now: datetime) -> Fre
 
 ### 4.10 Jobs y tareas
 
-- Tabla `jobs` con `id`, `kind` (`local_loops` MVP; `spansh_loops` solo comparador opcional), `status` (`queued|running|done|error|cancelled`), `params_json`, `result_json`, `error`, `progress_json`, `created_at`, `updated_at`.
-- Worker en background (asyncio task o thread) que avanza jobs locales y actualiza DB; concurrencia 1 para no saturar descarga de mercados (≤1 req/s).
-- Progreso del job local: etapa, mercados descargados/cacheados, candidatos evaluados.
+- Tabla `jobs` con `id`, `kind` (`local_loops` MVP; `spansh_loops` solo comparador opcional), `status` (`queued|running|done|error|cancelled`), `params_json` (para `local_loops`: `{"request","effective"}`), `result_json`, `error`, `progress_json`, `created_at`, `updated_at`, `finished_at`.
+- Implementado en `services/jobs.py`: cola persistente en SQLite y un worker daemon secuencial (concurrencia 1). Al arrancar, `recover_interrupted_jobs()` marca como `error` los jobs que quedaron `running`/`queued` y `cleanup_jobs()` conserva los últimos 200 jobs/7 días. Cancelación por `threading.Event`; el handler comprueba la cancelación en los puntos de control y `JobCancelled` mantiene el estado `cancelled`.
+- Progreso del job local (`progress_json`): etapa (`resolving`, `markets`, `building_edges`, `searching`, `completed`), mercados descargados/fallidos/cacheados, candidatos, tramos, anclas, evaluados, loops y `poll_count` (contador en memoria del número de consultas).
+- Errores del job: `JobError` con código (`INVALID_REQUEST` si falta el mercado de un extremo obligatorio, `UPSTREAM_ERROR`, `INTERNAL_ERROR`) y mensaje claro; el endpoint de cancelación responde 404/409.
 
 ---
 

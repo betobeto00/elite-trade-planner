@@ -16,11 +16,12 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import VERSION
-from app.api import commander, diagnostics, ingest, settings
+from app.api import commander, diagnostics, ingest, routes, settings, stations, sync
 from app.config import load_bridge
 from app.db import connection, ensure_db
 from app.errors import ApiError
 from app.security import SecurityMiddleware, setup_logging
+from app.services import jobs, universe
 from app.sources.journals import journal_monitor
 
 logger = logging.getLogger("etp.main")
@@ -54,6 +55,8 @@ HTTP_MESSAGES = {
 async def lifespan(_: FastAPI):
     setup_logging()
     ensure_db()
+    universe.recover_interrupted_syncs()
+    jobs.recover_interrupted_jobs()
     journal_monitor.start()
     logger.info("Backend iniciado (versión %s)", VERSION)
     try:
@@ -173,6 +176,9 @@ def health() -> dict[str, Any]:
 app.include_router(ingest.router)
 app.include_router(commander.router)
 app.include_router(settings.router)
+app.include_router(sync.router)
+app.include_router(stations.router)
+app.include_router(routes.router)
 app.include_router(diagnostics.router)
 
 

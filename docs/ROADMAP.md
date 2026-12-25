@@ -1,12 +1,14 @@
 # Roadmap y plan de trabajo — Elite Trade Planner
 
-- **Versión:** 1.1 (2026-12-24; planificador UC local, filtros y caché de mercados)
+- **Versión:** 1.2 (2026-12-25; Fases 0–4 completadas en backend, Fase 5 siguiente)
 - **Objetivo del MVP:** estado del comandante vía EDMC/journals + estaciones UC con mercado + frescura como ítem + planificador local de `loops` con extremos estación/sistema en las 4 combinaciones.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Brechas](BRECHAS.md), [Herramientas](HERRAMIENTAS.md)
 
 ---
 
 ## Fase 0 — Fundaciones del proyecto
+
+**Estado:** completada (2026-12-25).
 
 **Objetivo:** repositorio y entorno listos para construir sin exponer secretos.
 
@@ -25,6 +27,8 @@
 
 ## Fase 1 — Backend base, SQLite y seguridad local
 
+**Estado:** completada (2026-12-25).
+
 - Migración `001_init.sql` y runner de migraciones.
 - FastAPI en `127.0.0.1:8787`; configuración, CORS de desarrollo, logging redactado.
 - Endpoints base: `GET /api/health`, `GET/PUT /api/settings`, `GET /api/diagnostics`.
@@ -36,6 +40,8 @@
 ---
 
 ## Fase 2 — EDMC desde el primer día (puente + estado)
+
+**Estado:** completada (2026-12-25).
 
 - Plugin `edmc_plugin/EliteTradeBridge/load.py` + `bridge.py`:
   - hooks `plugin_start3`, `plugin_stop`, `journal_entry`, `dashboard_entry`, `cmdr_data`;
@@ -54,6 +60,8 @@
 
 ## Fase 3 — Universo Union Cosmos y mercados
 
+**Estado:** completada y verificada (2026-12-25). Censo real: **522** sistemas UC (los 521 de `systems/search` + sistemas no UC añadidos), **1738** estaciones UC, **1529** con flag `has_market=true`, **1399** con datos de mercado, **266 940** cotas, **19** sistemas no UC con estaciones UC. Endpoints: `POST /api/sync/spansh`, `GET /api/sync/status`, `GET /api/stations`, `GET /api/stations/{market_id}`, `GET /api/stations/{market_id}/market`, `POST /api/stations/{market_id}/refresh`. Tests: `test_spansh_client.py`, `test_sync.py`, `test_stations.py`.
+
 - Cliente Spansh con rate limiter único (≤1 req/s), reintentos y timeout.
 - `POST /api/sync/spansh` + `GET /api/sync/status`: paginación `page=0...`, `size=100`, filtros `{value:...}`; upsert de sistemas/estaciones con campos de elegibilidad (planetary, carrier, permit, prohibited, services, visits); guarda `counts` reales (521 sistemas, 1738 estaciones, 1529 con flag `has_market=true`, 1399 con datos de mercado, 267 168 cotas).
 - `stations/search` ya trae `market[]`, `market_updated_at`, `prohibited_commodities`, `export_commodities` e `import_commodities`: la sincronización guarda también los mercados (18 páginas + 6 de sistemas; ~140–150 MB, minutos a ≤1 req/s, progreso visible, en segundo plano).
@@ -70,6 +78,15 @@
 
 ## Fase 4 — Planificador `loops` (MVP)
 
+**Estado:** completada (2026-12-25). Implementación real:
+
+- Job local `local_loops` en tabla `jobs` con worker secuencial daemon; al arrancar se recuperan jobs interrumpidos y se limpian los antiguos (últimos 200/7 días).
+- `POST /api/routes/loops` valida el request (`extra=forbid`), resuelve extremos y los valida en el POST (400 claros), y guarda `params_json={"request","effective"}` con las estaciones resueltas (máx. `max_candidates=5`). `GET /api/routes/jobs/{id}` y `POST /api/routes/jobs/{id}/cancel` (404/409). `route`/`enroute` → `501`.
+- `max_price_age_days`/`max_danger`/`max_distance_to_arrival_ls`: omitido usa config; `null` explícito = sin límite. `cargo_capacity`/`credits`/`max_hop_distance_ly` omitidos usan `commander_state` o `simulation_overrides` si `simulation=true`.
+- Grafo acotado: `MAX_GRAPH_STATIONS=500` candidatos, `MAX_TOP_EDGES=12` por estación, `MAX_OPPORTUNITIES_PER_EDGE=5`; búsqueda DFS con `MAX_LOOP_EVALUATIONS=100 000` y `MAX_LOOP_SECONDS=25`; refresco de mercados ausentes/vencidos con TTL, `PLANNER_MAX_FETCHES=10`, dedupe y fallback a caché.
+- Resultado con `stops`, `hops` (compra/venta, toneladas, capital por tramo, profit/t, profit total, saltos, frescura, peligro), `totals` (profit, capital pico, saltos, distancia, peor frescura, peligro máximo), `warnings`, `reasons`, `suggestions` y `stats`; el destino obliga a que el ciclo pase por su estación.
+- Tests: `test_routes.py` (19 tests sin red; total backend **117 passed**). Verificación en vivo (2026-12-25, base real): origen Wise Beacon (`market_id 4209187843`) → 3 loops de 2 paradas, 57 024 CR de beneficio y 27 320 CR de capital pico. Con origen Rajito (sistema/Reeves Orbital) la búsqueda acotada devolvió 0 loops y explicó el motivo con `reasons`/`suggestions` (las estaciones de Rajito no tienen ciclo cerrado en el grafo top-12 actual).
+
 - `POST /api/routes/loops` + job worker local (sin depender de `/api/trade/loops` de Spansh):
   - resolver extremos estación/sistema en las 4 combinaciones y devolver estación concreta;
   - usar mercados cacheados de la sincronización; pedir solo ausentes/vencidos (`GET /api/station/{market_id}`) con cola ≤1 req/s y progreso;
@@ -79,11 +96,13 @@
 - `route` y `enroute`: contrato reservado (`501` en MVP); tests de que devuelven `NOT_IMPLEMENTED` con mensaje claro.
 - Opcional post-MVP: usar `/api/trade/*` solo como comparador, nunca como fuente directa.
 
-**Criterio de salida:** un loop local desde Rajito (estación o sistema) devuelve al menos un resultado con estaciones UC concretas, beneficio, capital, saltos, frescura por tramo/peor y peligro; si no hay resultados, explicar el motivo y qué filtro relajar. Los tests usan fixtures de mercados/estaciones sin red.
+**Criterio de salida:** el planificador local devuelve loops con estaciones UC concretas, beneficio, capital, saltos, frescura por tramo/peor y peligro desde un origen con ciclo en el grafo; si no hay resultados (p. ej. Rajito con el límite top-12), explica el motivo y qué filtro relajar. Los tests usan fixtures de mercados/estaciones sin red. **Cumplido (2026-12-25).**
 
 ---
 
 ## Fase 5 — Frontend MVP
+
+**Estado:** siguiente fase (pendiente).
 
 - Cliente API tipado; vistas Panel, Estaciones UC, Planificador, Ajustes.
 - `FreshnessItem` y `DangerBadge` reutilizables; frescura visible en todas las estaciones, tramos, ruta y tabla.

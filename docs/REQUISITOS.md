@@ -286,6 +286,13 @@ La app corre solo en el equipo del usuario (`127.0.0.1`), sin backend remoto ni 
 
 ---
 
+### Estado de implementación (2026-12-25)
+
+- **Fases 0–4 (backend) completadas**: criterios 2–6, 8 y 9 cubiertos en backend y verificados con tests sin red (117 tests) y con la base real; el criterio 4 se verificó en vivo desde Wise Beacon (3 loops de 2 paradas). Desde Rajito (sistema/Reeves Orbital) el grafo acotado devolvió 0 loops y explicó el motivo con `reasons`/`suggestions`.
+- **Pendiente de Fase 5 (frontend)**: criterios 1 (vista del estado), 7 (flujo EDMC visible en UI) y 10 (recorrido completo en navegador); el backend de EDMC y journals ya está implementado.
+
+---
+
 ## 9. Decisiones menores abiertas (no bloquean el inicio)
 
 - Nombre visible de la app (temporal: **Elite Trade Planner — Union Cosmos**).

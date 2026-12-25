@@ -246,7 +246,8 @@ Lanza sincronización de sistemas y estaciones UC (no bloquea).
 {"sync_id": 12, "status": "running"}
 ```
 
-- Reglas: paginar desde `page=0`, `size=100`, rate limit ≤1 req/s; si ya hay una sincronización en curso → `409`.
+- Reglas: paginar desde `page=0`, `size=100`, rate limit ≤1 req/s; si ya hay una sincronización en curso → `409`. `kind` inválido o campos desconocidos → `400`.
+- `stations` sincroniza primero `systems` si la BD aún no tiene sistemas UC; `all` hace sistemas, estaciones y luego los sistemas no UC con estaciones UC (`GET /api/system/{id64}`).
 
 ### `GET /api/sync/status`
 
@@ -256,10 +257,14 @@ Lanza sincronización de sistemas y estaciones UC (no bloquea).
   "last_run": {
     "id": 12, "kind": "all", "status": "done",
     "started_at": "2026-12-24T18:00:00Z", "finished_at": "2026-12-24T18:01:10Z",
-    "counts": {"systems_uc": 521, "stations_uc": 1738, "stations_with_market": 1529, "stations_with_market_data": 1399, "market_quotes": 267168, "extra_systems": 15}
+    "counts": {"stage": "completed", "systems_uc": 522, "stations_uc": 1738, "stations_with_market": 1529, "stations_with_market_data": 1399, "market_quotes": 266940, "extra_systems": 19, "skipped_stations": 0},
+    "error": null
   }
 }
 ```
+
+- `last_run` es el último `sync_run` (también mientras está `running`, con progreso parcial: `stage` = `starting|systems|stations|extra_systems|completed|error`, `pages_systems`, `pages_stations`, `pending_systems`). Cifras de referencia verificadas 2026-12-25: 522 sistemas UC, 1738 estaciones, 1529 con flag, 1399 con datos, 266 940 cotas y 19 sistemas no UC.
+- Si el backend se reinicia con una sincronización a medias, se marca `status="error"` (`Sincronización interrumpida...`) al arrancar o al consultar el estado. `last_run.error` contiene el motivo legible (sin secretos).
 
 ---
 
@@ -275,8 +280,8 @@ Parámetros de consulta:
 | `origin` | `system_id64` o `system_name` | sistema actual del comandante | Centro para distancia/radio |
 | `within_ly` | number | `100` | Radio geográfico de candidatos |
 | `has_market` | bool | `null` | Filtra por el flag de Spansh `has_market` (1529 estaciones UC al 2026-12-24) |
-| `has_market_data` | bool | `true` | Solo estaciones con datos de mercado reales (`market` no vacío; 1399 en UC, incluye 32 sin flag) |
-| `max_price_age_days` | number | `30` | Antigüedad máxima (días); `null` = sin límite |
+| `has_market_data` | bool | `true` | `true`: solo con datos de mercado reales (`market` no vacío; 1399 en UC, incluye 32 sin flag); `false`: solo sin datos; `null`: sin filtro |
+| `max_price_age_days` | number o `null` | `30` (ajuste) | Antigüedad máxima (días); en la query `null`/`none` = sin límite (con advertencia); omitido = ajuste guardado |
 | `include_unknown_freshness` | bool | `false` | Incluir estaciones sin fecha |
 | `requires_large_pad` | bool | `false` | Solo pad grande |
 | `allow_planetary` | bool | `true` | Incluir estaciones planetarias |
@@ -302,17 +307,24 @@ Respuesta:
   "origin": {"id64": 3382588642010, "name": "Rajito", "x": 125.9375, "y": -109.96875, "z": 21.28125},
   "within_ly": 100,
   "max_price_age_days": 30,
+  "warnings": [],
   "stations": [ { "...": "StationSummary" } ]
 }
 ```
 
+- `warnings` avisa cuando no hay límite de antigüedad, cuando el límite supera 90 días, cuando se piden desconocidas con límite de edad y cuando hay commodities prohibidas con `allow_prohibited=false`.
+- Los parámetros omitidos toman el valor guardado en Ajustes (`defaults` / `spansh`).
+
 ### `GET /api/stations/{market_id}`
 
-`StationSummary` + servicios, economías, `raw` resumido y `freshness`. `404` si no existe en BD o no es UC con mercado.
+`StationSummary` + servicios, economías, `raw` resumido y `freshness`. `404` si no existe en BD o no es UC con mercado (`has_market` o `has_market_data`; incluye estaciones con flag sin datos, con frescura `unknown`).
 
 ### `GET /api/stations/{market_id}/market`
 
-Devuelve el mercado cacheado (normalmente ya cargado por la sincronización de `stations/search`); si no existe o está vencido (TTL configurable), lo pide a `GET /api/station/{market_id}` de Spansh (sujeto a rate limit) y lo guarda. Si Spansh falla, devuelve el último dato cacheado con `"cache_stale": true` y `error` informativo.
+Devuelve el mercado cacheado (normalmente ya cargado por la sincronización de `stations/search`); si no existe o está vencido (TTL `market_cache_ttl_hours`, 6 h por defecto, medido desde `fetched_at`), lo pide a `GET /api/station/{market_id}` de Spansh (sujeto a rate limit) y lo guarda. Si Spansh falla o ya hay un refresco en vuelo del mismo mercado, devuelve el último dato cacheado con `"cache_stale": true` y `error` informativo; si no hay caché previa, responde `502 UPSTREAM_ERROR`.
+
+- `cached`: `true` si se sirvió desde SQLite sin descargar; `false` si se acaba de refrescar.
+- `cache_stale`: `true` solo cuando se usa caché vencida o se devuelve un dato previo tras un fallo/refresco en curso.
 
 ```json
 {
@@ -331,7 +343,7 @@ Devuelve el mercado cacheado (normalmente ya cargado por la sincronización de `
 
 ### `POST /api/stations/{market_id}/refresh`
 
-Fuerza consulta a Spansh del mercado; `202` si se encola (o `200` con resultado si es síncrono). Respeta rate limit y devuelve `429` si la cola está saturada.
+Fuerza consulta a Spansh del mercado; síncrono, devuelve `200` con el mismo objeto que `GET /api/stations/{market_id}/market` (`cached=false`). Respeta el rate limit global y devuelve `429 RATE_LIMITED` si ya hay un refresco en vuelo del mismo mercado o la cola (máx. 4) está llena. Si Spansh falla con caché previa devuelve `200` con `cache_stale=true` y `error`; sin caché previa, `502`.
 
 ---
 
@@ -367,18 +379,20 @@ Los cálculos son **asíncronos y locales** (pueden tardar por la descarga de me
 }
 ```
 
-- `origin`/`destination`: `EndpointUnit` (las 4 combinaciones). `destination` puede ser `null` (loop cierra en el origen).
-- Si `origin`/`destination` es sistema, se expanden sus estaciones UC con mercado (máx. `max_candidates` configurable, por defecto 5) y la respuesta indica la estación concreta.
-- `loop_size`: 2–5 paradas (default 2). `top`: número máximo de loops (default 5).
-- `max_price_age_days`: filtro de frescura; `null` = sin límite. La UI mapea "incluir antiguos" (90), "incluir obsoletos" (null/180) a este campo y muestra advertencia. **No** es `max_price_age` de Spansh (ese es un timestamp de corte).
-- `cargo_capacity`, `credits`, `max_hop_distance_ly`: si se omiten, backend usa valores reales del comandante; el request puede simular otros.
-- `min_supply`/`min_demand`: `supply` y `demand` deben ser >0 (default 1) en el mercado de compra/venta.
-- `allow_restricted_access` solo aplica si `allow_player_owned=true`; `allow_prohibited` controla si se permite vender/buscar en estaciones con commodities prohibidas (por defecto solo se informa).
+- `origin`/`destination`: `EndpointUnit` (las 4 combinaciones): `{"type":"station","market_id"}` o `{"type":"station","system_name","station_name"}` o `{"type":"station","system_id64","station_name"}` o `{"type":"system","system_id64"}` / `{"type":"system","system_name"}`. `destination` puede ser `null` (loop cierra en el origen). Campos extra → `400 INVALID_REQUEST` (`extra=forbid`).
+- Si `origin`/`destination` es sistema, se expanden sus estaciones UC con mercado (máx. `max_candidates` configurable, por defecto 5) y `effective` incluye `stations` con la estación concreta. Origen y destino se resuelven y validan en el `POST` (400 claro si no existe, no es UC, no tiene datos, no cumple filtros o está fuera del radio); el job guarda `request` original y `effective` calculado.
+- `loop_size`: 2–5 paradas (default 2). `top`: número máximo de loops (default 5, 1–50). `search_radius_ly`: 1–500 (default 100).
+- `max_price_age_days`, `max_danger`, `max_distance_to_arrival_ls`: **omitir** usa el valor de configuración (30 días para frescura; sin límite para peligro/llegada); **`null` explícito** = sin límite. La UI mapea "incluir antiguos" (90), "incluir obsoletos" (null/180) a `max_price_age_days` y muestra advertencia. **No** es `max_price_age` de Spansh (ese es un timestamp de corte).
+- `cargo_capacity`, `credits`, `max_hop_distance_ly`: si se omiten, backend usa el estado real del comandante; con `simulation=true` usa `simulation_overrides` si existe. El request puede pasar valores explícitos que tienen prioridad.
+- `min_supply`/`min_demand`: `supply` y `demand` deben ser ≥ valor (default 1) en el mercado de compra/venta.
+- `allow_restricted_access` solo aplica si `allow_player_owned=true`; `allow_prohibited` controla si se permite vender/buscar en estaciones con commodities prohibidas (por defecto se omite la commodity y se advierte).
 - Respuesta `202`:
 
 ```json
 {"job_id": "9f1c...", "status": "queued", "mode": "loops"}
 ```
+
+El job se ejecuta en un worker secuencial en segundo plano. Mercados ausentes o con edad > `market_cache_ttl_hours` se refrescan bajo demanda (máx. 10 por job, ≤1 req/s, deduplicados); si faltan datos del ancla o de un extremo obligatorio → job `error` `INVALID_REQUEST`; si falla un refresco con caché previa, se usa la caché y se advierte. Grafo acotado: máx. 500 estaciones candidatas, 12 tramos por estación y 5 oportunidades por tramo; búsqueda DFS de ciclos con máx. 100 000 evaluaciones y 25 s.
 
 ### `POST /api/routes/route` y `POST /api/routes/enroute`
 
@@ -387,7 +401,7 @@ Mismo esquema base con campos adicionales:
 - `route`: `max_hops` (int), `loop_size` no aplica, `destination` obligatorio (estación/sistema).
 - `enroute`: `destination` obligatorio, `min_hop_distance`, `min_closer`.
 
-En el MVP estos endpoints existen en el contrato pero responden `501 NOT_IMPLEMENTED` con `{"error":{"code":"NOT_IMPLEMENTED","message":"Modo disponible después del MVP (loops)"}}`. El modelo de datos y el frontend ya los contemplan.
+En el MVP estos endpoints existen en el contrato pero responden `501 NOT_IMPLEMENTED` con `{"error":{"code":"NOT_IMPLEMENTED","message":"Modo disponible después del MVP (loops)"}}`. El modelo de datos y el frontend ya los contemplan. No validan el cuerpo.
 
 ### `GET /api/routes/jobs/{job_id}`
 
@@ -399,17 +413,27 @@ En el MVP estos endpoints existen en el contrato pero responden `501 NOT_IMPLEME
   "progress": {"stage": "completed", "poll_count": 7},
   "request": { "...": "request original" },
   "effective": {
-    "origin": {"type": "station", "market_id": 3224557824, "station_name": "Reeves Orbital", "system": "Rajito"},
+    "origin": {"type": "station", "market_id": 3224557824, "station_name": "Reeves Orbital", "system": "Rajito", "system_id64": 3382588642010},
     "destination": null,
     "search_radius_ly": 100,
     "max_hop_distance_ly": 53.514061,
     "cargo_capacity": 8,
     "credits": 9624271,
     "max_price_age_days": 30,
+    "include_unknown_freshness": false,
+    "requires_large_pad": false,
+    "allow_planetary": true,
+    "allow_player_owned": false,
+    "allow_restricted_access": false,
+    "allow_permit_systems": false,
+    "allow_prohibited": false,
+    "max_distance_to_arrival_ls": null,
     "min_supply": 1,
     "min_demand": 1,
+    "max_danger": null,
     "loop_size": 2,
     "top": 5,
+    "simulation": false,
     "source": "local"
   },
   "result": {
@@ -420,11 +444,15 @@ En el MVP estos endpoints existen en el contrato pero responden `501 NOT_IMPLEME
         "mode": "loops",
         "origin": {"market_id": 3224557824, "station_name": "Reeves Orbital", "system": "Rajito"},
         "destination": {"market_id": 3224558080, "station_name": "Orban Dock", "system": "Rajito"},
+        "stops": [
+          {"market_id": 3224557824, "station_name": "Reeves Orbital", "system": "Rajito", "freshness": { "...": "Freshness" }, "danger": { "...": "Danger" }, "distance_origin_ly": 0.0},
+          {"market_id": 3224558080, "station_name": "Orban Dock", "system": "Rajito", "freshness": { "...": "Freshness" }, "danger": { "...": "Danger" }, "distance_origin_ly": 0.0}
+        ],
         "hops": [
           {
             "from": {"market_id": 3224557824, "station_name": "Reeves Orbital", "system": "Rajito", "freshness": { "...": "Freshness" }, "danger": { "...": "Danger" }},
             "to":   {"market_id": 3224558080, "station_name": "Orban Dock", "system": "Rajito", "freshness": { "...": "Freshness" }, "danger": { "...": "Danger" }},
-            "commodity": "gold",
+            "commodity": "gold", "display_name": "Gold", "category": "Metals",
             "buy_price": 38000, "sell_price": 42000,
             "supply": 500, "demand": 2000,
             "tons": 8, "capital_needed": 304000,
@@ -443,7 +471,16 @@ En el MVP estos endpoints existen en el contrato pero responden `501 NOT_IMPLEME
         "source": "local",
         "warnings": []
       }
-    ]
+    ],
+    "warnings": [],
+    "reasons": [],
+    "suggestions": [],
+    "stats": {
+      "candidates": 500, "candidates_total": 901, "edges": 5916,
+      "evaluations": 5, "loops_found": 5, "anchors": 1,
+      "markets_total": 500, "markets_cached": 500, "markets_fetched": 0,
+      "markets_failed": 0, "markets_deferred": 0, "markets_stale_cache": 0
+    }
   },
   "error": null,
   "created_at": "2026-12-24T18:10:00Z",
@@ -451,7 +488,11 @@ En el MVP estos endpoints existen en el contrato pero responden `501 NOT_IMPLEME
 }
 ```
 
-Estados del job: `queued` | `running` | `done` | `error` | `cancelled`. En error: `{"error":{"code":"UPSTREAM_ERROR","message":"..."}}`.
+- `stops`: secuencia de paradas del ciclo sin repetir el origen al final; `destination` es la estación destino pedida si se indicó (el ciclo debe pasar por ella) o la última parada.
+- `result.warnings`: advertencias globales (truncado de candidatos, sin límite de antigüedad, refresco fallido/omitido, saltos estimados); cada loop tiene sus propias `warnings`.
+- `result.reasons` y `result.suggestions`: explicación y pistas cuando `count=0`.
+- `progress.stage`: `resolving` → `markets` → `building_edges` → `searching` → `completed`; incluye contadores de mercados descargados/fallidos/cacheados y candidatos/tramos/anclas/evaluados/loops.
+- Estados del job: `queued` | `running` | `done` | `error` | `cancelled`. En error: `{"error":{"code":"...","message":"..."}}`, por ejemplo `INVALID_REQUEST` (sin datos de mercado en un extremo obligatorio), `UPSTREAM_ERROR` o `INTERNAL_ERROR`.
 
 **Reglas de validación de resultados:**
 
@@ -466,7 +507,7 @@ Estados del job: `queued` | `running` | `done` | `error` | `cancelled`. En error
 
 ### `POST /api/routes/jobs/{job_id}/cancel`
 
-Marca el job como `cancelled` si aún está pendiente; `409` si ya terminó.
+Marca el job como `cancelled` si aún está pendiente o en ejecución (el worker lo detiene en el siguiente punto de control); `404 NOT_FOUND` si no existe; `409 CONFLICT` si ya terminó. `GET /api/routes/jobs/{job_id}` devuelve `404 NOT_FOUND` para ids inexistentes o con formato inválido.
 
 ---
 

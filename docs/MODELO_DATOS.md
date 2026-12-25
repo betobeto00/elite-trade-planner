@@ -250,14 +250,14 @@ CREATE TABLE IF NOT EXISTS journal_cursors (
 );
 
 CREATE TABLE IF NOT EXISTS jobs (
-    id                TEXT PRIMARY KEY,   -- uuid interno
-    kind              TEXT NOT NULL,      -- local_loops | spansh_loops (comparador opcional) | spansh_route | spansh_enroute | generic_route | sync_uc
+    id                TEXT PRIMARY KEY,   -- uuid interno (32 hex)
+    kind              TEXT NOT NULL,      -- local_loops (MVP) | spansh_loops (comparador opcional) | spansh_route | spansh_enroute | generic_route
     status            TEXT NOT NULL CHECK (status IN ('queued','running','done','error','cancelled')),
-    params_json       TEXT NOT NULL,
+    params_json       TEXT NOT NULL,      -- local_loops: {"request": ..., "effective": ...}
     external_job_id   TEXT,
-    result_json       TEXT,
-    error             TEXT,
-    progress_json     TEXT,              -- stage, mercados descargados/cacheados, candidatos
+    result_json       TEXT,               -- {count, results, warnings, reasons, suggestions, stats}
+    error             TEXT,               -- JSON {code, message} si status=error
+    progress_json     TEXT,               -- stage, mercados descargados/fallidos/cacheados, candidatos, tramos, anclas, evaluados, loops
     created_at        TEXT NOT NULL,
     updated_at        TEXT NOT NULL,
     finished_at       TEXT
@@ -267,7 +267,7 @@ CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status, created_at);
 
 CREATE TABLE IF NOT EXISTS sync_runs (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    kind          TEXT NOT NULL,          -- systems_uc | stations_uc | markets
+    kind          TEXT NOT NULL,          -- all | systems | stations
     status        TEXT NOT NULL CHECK (status IN ('running','done','error')),
     started_at    TEXT NOT NULL,
     finished_at   TEXT,
