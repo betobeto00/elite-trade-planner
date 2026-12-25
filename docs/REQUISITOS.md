@@ -1,7 +1,7 @@
 # Requisitos — Elite Trade Planner (Union Cosmos)
 
-- **Versión:** 1.1 (2026-12-24; planificador UC local, filtros de elegibilidad y economía limitada)
-- **Estado:** base para iniciar el desarrollo
+- **Versión:** 1.2 (2026-12-25; Fases 0–5 implementadas en backend y frontend; Fase 6 pendiente)
+- **Estado:** requisitos implementados y verificados hasta Fase 5; ver "Estado de implementación" en §8
 - **Documentos relacionados:** [Investigación](../INVESTIGACION.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Roadmap](ROADMAP.md), [Herramientas](HERRAMIENTAS.md), [Brechas](BRECHAS.md)
 
 ---
@@ -288,7 +288,7 @@ La app corre solo en el equipo del usuario (`127.0.0.1`), sin backend remoto ni 
 
 ### Estado de implementación (2026-12-25)
 
-- **Fases 0–5 completadas**: criterios 1–10 cubiertos en backend y frontend (frontend MVP con Panel, Estaciones UC, Planificador y Ajustes), verificados con tests backend sin red (117 tests), `npm run lint`/`npm run build` y navegador headless contra la base real. En el Planificador el grafo acotado puede devolver 0 loops desde algunas anclas (p. ej. Rajito con `max_price_age_days=null`); en ese caso la UI muestra `reasons`/`suggestions`, y con los ajustes por defecto desde Rajito se obtuvieron loops reales.
+- **Fases 0–5 completadas**: criterios 1–10 cubiertos en backend y frontend (frontend MVP con Panel, Estaciones UC, Planificador y Ajustes), verificados con tests backend sin red (117 tests), `npm run lint`/`npm run build` y navegador headless contra la base real. En el Planificador el grafo acotado puede devolver 0 loops desde algunas anclas según filtros/truncado (p. ej. Rajito con `max_price_age_days=null` y 500 candidatas); en ese caso la UI muestra `reasons`/`suggestions`, y con los ajustes por defecto desde Rajito se obtuvieron 5 loops reales.
 - **Pendiente de Fase 6**: endurecimiento y release local (tests de integración adicionales con fixtures Spansh/EDMC, outbox/replay, checklist reproducible desde cero y revisión final de operaciones).
 
 ---

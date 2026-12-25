@@ -1,5 +1,6 @@
 # Modelo de datos — Elite Trade Planner
 
+- **Estado:** esquema implementado en `backend/migrations/001_init.sql` (Fases 1–4); datos reales sincronizados el 2026-12-25 (Fase 3)
 - **Motor:** SQLite 3 (archivo local `%LOCALAPPDATA%\EliteTradePlanner\data\app.db`)
 - **Convenciones:**
   - Fechas/horas en texto ISO 8601 UTC (`YYYY-MM-DDTHH:MM:SSZ` o con milisegundos cuando la fuente los dé).
@@ -388,15 +389,16 @@ SELECT * FROM commander_state WHERE commander = 'TAJAPERRO';
 - **Upsert por fecha:** nunca sobrescribir un dato más nuevo con uno más viejo. Para `markets`, actualizar solo si `excluded.quote_updated_at >= markets.quote_updated_at` (en empate exacto de fecha, preferir fuente `edmc`/`capi` sobre `spansh`).
 - **`stations.market_updated_at` y `market_updated_source`:** actualizar solo si la fecha nueva es mayor; en empate, conservar la fuente ya registrada salvo prioridad de fuente. La sincronización de `stations/search` rellena ambos con `market_updated_at` y `source='spansh'`.
 - **Sincronización:** `stations/search` trae `market[]`; se insertan las cotas directamente (`quote_updated_at = stations.market_updated_at`). `has_market` (flag) y `has_market_data` (derivado de `market` no vacío) se guardan por separado; 32 estaciones UC tienen datos sin flag y 162 tienen flag sin datos (2026-12-24).
-- **Sistemas no UC con estaciones UC:** 27 estaciones con mercado están en 15 sistemas no controlados por UC; insertar esos sistemas en `systems` (con coords/seguridad de `GET /api/system/{id64}`) antes de las estaciones para cumplir la FK y calcular radio.
+- **Sistemas no UC con estaciones UC:** el censo 2026-12-24 detectó 27 estaciones con mercado en 15 sistemas no controlados por UC; la sincronización real 2026-12-25 añadió 19 sistemas no UC extra (`extra_systems=19`) con coords/seguridad de `GET /api/system/{id64}` antes de las estaciones para cumplir la FK y calcular radio.
 - **`commodities`:** upsert de `display_name`/`category` sin perder la clave canónica; cambio de nombre visible no crea nueva commodity.
 - **Mercados bajo demanda:** `fetched_at` registra la descarga/caché; TTL por defecto 6 h; el refresco de una estación usa `GET /api/station/{id}` y upsert por fecha; si la descarga falla se conserva el dato previo y se marca `cache_stale=true` en la respuesta (no se borra).
 - **Estaciones sin mercado:** se sincronizan con `has_market=0`/`has_market_data=0` (209 sin flag en UC) para conteo/análisis; no participan en rutas.
 - **`ingest_events`:** dedupe por `event_uid`; retención sugerida 30 días (los eventos relevantes ya actualizan `commander_state`/`markets`). Configurable.
 - **`journal_cursors`:** permite reanudar lectura incremental por archivo; si el archivo cambia de tamaño se procesa desde el offset.
-- **`jobs`:** conservar últimos 200 jobs o 7 días; limpiar al arrancar.
-- **`sync_runs`:** conservar últimos 100.
-- **Backup:** copia del archivo SQLite con la app cerrada (o `VACUUM INTO 'backup.db'` desde la app).
+- **`jobs`:** conservar últimos 200 jobs o 7 días; se limpian al arrancar (`cleanup_jobs`). `kind=local_loops` guarda `params_json={"request","effective"}`, `result_json={count,results,warnings,reasons,suggestions,stats}`, `progress_json` por etapas y `error` como JSON `{code,message}` si `status=error`.
+- **`sync_runs`:** conservar últimos 100; `kind=all|systems|stations` y `counts_json` con el progreso/recuentos de la sincronización.
+- **`app_settings`:** guarda ajustes internos; en particular `key='simulation_overrides'` con el JSON de overrides de simulación del comandante (`credits`, `cargo_capacity`, `cargo_count`, `max_jump_range`). La tabla `sim_profiles` existe en la migración pero no se usa en el MVP.
+- **Backup:** copia del archivo SQLite con la app cerrada (o `VACUUM INTO 'backup.db'` con la CLI de SQLite).
 - **Datos personales:** el único dato personal es el nombre del comandante y su estado; todo queda local.
 
 ---

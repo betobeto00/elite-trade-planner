@@ -1,7 +1,7 @@
 # Herramientas y reutilización — Spansh, EDMC y aplicaciones existentes
 
-- **Fecha:** 2026-12-24
-- **Estado:** investigación complementaria (sin código de aplicación todavía)
+- **Fecha:** 2026-12-24 (revisado 2026-12-25)
+- **Estado:** investigación complementaria; app implementada en Fases 0–5 (backend, frontend y plugin EDMC)
 - **Objetivo:** responder si `spansh.co.uk` tiene plugins/extensión que podamos usar y qué herramientas existentes conviene reutilizar para no construir todo desde cero.
 - **Relacionados:** [Investigación](../INVESTIGACION.md), [Brechas](BRECHAS.md), [Arquitectura](ARQUITECTURA.md), [Requisitos](REQUISITOS.md)
 

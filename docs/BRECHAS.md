@@ -1,7 +1,7 @@
 # Brechas y elementos imprescindibles — qué más no puede faltar
 
-- **Fecha:** 2026-12-24
-- **Estado:** análisis derivado de la investigación; amplía requisitos, modelo, API y arquitectura antes de codificar
+- **Fecha:** 2026-12-25 (investigación 2026-12-24; estado actualizado tras Fases 0–5)
+- **Estado:** análisis implementado en backend y frontend (Fases 0–5); ver estado por punto en §5
 - **Relacionados:** [Investigación](../INVESTIGACION.md), [Herramientas](HERRAMIENTAS.md), [Requisitos](REQUISITOS.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md), [Decisiones](DECISIONES.md)
 
 ---

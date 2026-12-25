@@ -1,7 +1,7 @@
 # Arquitectura — Elite Trade Planner (Union Cosmos)
 
-- **Versión:** 1.1 (2026-12-24; planificador UC local y filtros de elegibilidad)
-- **Estado:** propuesta técnica para iniciar implementación
+- **Versión:** 1.2 (2026-12-25; Fases 0–5 implementadas: backend, planificador local y frontend MVP)
+- **Estado:** arquitectura implementada; Fase 6 (endurecimiento y release local) pendiente
 - **Relacionados:** [Requisitos](REQUISITOS.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Operaciones](OPERACIONES.md), [Decisiones](DECISIONES.md), [Herramientas](HERRAMIENTAS.md), [Brechas](BRECHAS.md)
 
 ---
@@ -254,7 +254,7 @@ Implementación concreta:
 4. Construir grafo de tramos entre estaciones UC con datos de mercado dentro de `search_radius_ly`, aplicando `max_hop_distance_ly`, filtros de elegibilidad, frescura, `max_distance_to_arrival_ls`, `min_supply`/`min_demand`, `allow_prohibited` (commodity prohibida en el destino), pad y danger.
 5. Buscar loops de `loop_size` (2–5, default 2) con búsqueda acotada (límite de candidatos/tiempo); recalcular localmente con caja secuencial: `tons=min(cargo, supply, demand, floor(cash/buy))`, `profit_per_ton`, `profit_total`, `capital_needed` (por tramo y pico de caja total `max_i(C_i − Σ_{j<i} profit_j)`), `distance_ly`, `jumps`.
 6. Adjuntar `freshness` por parada/tramo, `worst_freshness`, `danger` por sistema/parada, `max_danger`, `source="local"` y parámetros efectivos; incluir lista de compra/venta por tramo. Frescura desconocida = `unknown` (tramo/ruta con advertencia), nunca `fresh`.
-7. Persistir job/resultado reciente (opcional) y progreso (`stage`, mercados descargados/cacheados, candidatos).
+7. Persistir job/resultado en la tabla `jobs` con progreso (`stage`, mercados descargados/fallidos/cacheados, candidatos, tramos, anclas, evaluados, loops) y limpiar los antiguos (últimos 200/7 días).
 8. **Validación final obligatoria:** todas las paradas son UC con mercado y fecha/filtros válidos; nunca aceptar paradas no UC (evidencia real de `/trade/*` de Spansh).
 
 **`route` y `enroute` (post-MVP):** mismo motor local con restricciones de destino, `max_hops`, `min_hop_distance`, `min_closer`; contrato reservado y `501` en MVP.
@@ -306,7 +306,7 @@ def classify_freshness(market_updated_at: datetime | None, now: datetime) -> Fre
 - **Vistas:**
   - **Panel:** estado del comandante (con badges de fuente y antigüedad), resumen de UC (nº sistemas/estaciones), accesos rápidos.
   - **Estaciones UC:** tabla filtrable (radio, sistema, tipo, pad grande, frescura, peligro, distancia); detalle con mercado y badges; botón "usar como origen/destino".
-  - **Planificador:** modo `loops` activo (los otros deshabilitados "próximamente"), extremo origen/destino con selector estación/sistema, radio, bodega/créditos/rango (reales o simulación), frescura máxima, incluir antiguos/obsoletos, planetary, portaaviones/restricción, permiso de sistema, prohibidas, pad grande, distancia de llegada, supply/demand mínimos, peligro máximo; barra de progreso del job (mercados descargados/cacheados); tabla de resultados, lista de compra/venta por tramo y detalle expandible con capital inicial pico.
+  - **Planificador:** modo `loops` activo (los otros deshabilitados "próximamente"), extremo origen/destino con selector estación/sistema, radio, bodega/créditos/rango (reales o simulación), frescura máxima, incluir antiguos/obsoletos, planetary, portaaviones/restricción, permiso de sistema, prohibidas, pad grande, distancia de llegada, supply/demand mínimos, peligro máximo; barra de progreso del job (mercados descargados/cacheados); tabla de resultados, tabla de compra/venta por tramo, capital inicial pico, frescura y peligro, copiar ruta y exportar CSV/JSON.
   - **Ajustes:** sincronización Spansh, TTL, simulación, estado del puente EDMC, logs/diagnóstico, datos.
 - **Componentes clave:** `FreshnessItem` (siempre visible), `DangerBadge`, `RouteResultCard`, `StationMarketTable`, `JobProgress`, `CmdrStateCard`.
 - **Gestión de estado:** fetch tipado con `AbortController`; polling ligero del estado y jobs (o SSE en fase posterior). Sin librería extra obligatoria; se puede usar TanStack Query si simplifica.
@@ -355,7 +355,7 @@ def classify_freshness(market_updated_at: datetime | None, now: datetime) -> Fre
 
 ---
 
-## 9. Configuración por defecto propuesta
+## 9. Configuración por defecto implementada
 
 | Ajuste | Valor por defecto |
 |---|---|
@@ -365,14 +365,15 @@ def classify_freshness(market_updated_at: datetime | None, now: datetime) -> Fre
 | TTL mercado en caché | `6 h` (prevalece fecha más reciente de EDMC/EDDN) |
 | Radio de búsqueda | `100 ly` |
 | Antigüedad máxima de precio | `30 días` (solo fresco/reciente) |
-| Filtros por defecto | `allow_planetary=true`, `allow_player_owned=false`, `allow_restricted_access=false`, `allow_permit_systems=false`, `allow_prohibited=false`, `requires_large_pad=false`, `max_distance_to_arrival_ls=null`, `min_supply=1`, `min_demand=1` |
+| Filtros por defecto | `allow_planetary=true`, `allow_player_owned=false`, `allow_restricted_access=false`, `allow_permit_systems=false`, `allow_prohibited=false`, `requires_large_pad=false`, `max_distance_to_arrival_ls=null`, `max_danger=null`, `min_supply=1`, `min_demand=1` |
 | `loop_size` | `2` (rango 2–5) |
 | `max_candidates` por sistema | `5` |
 | `top` loops | `5` |
 | Planificador MVP | local; sin llamadas `/trade/*`; `/trade/*` solo comparador opcional |
-| Polling job local | `1–2 s`; timeout global configurable |
+| Polling job local (Planificador) | `spansh.job_poll_seconds` (`2 s` por defecto) |
 | Polling job Spansh (comparador opcional) | `2 s` inicial, backoff hasta `5 s`, timeout `180 s` |
-| Polling frontend estado/jobs | `3 s` |
+| Polling de sincronización en Ajustes | `3 s` (mientras la pestaña está abierta) |
+| Límites del planificador | 500 candidatos, 12 tramos/estación, 5 oportunidades/tramo, 100 000 evaluaciones, 25 s, 10 refrescos/job |
 | Estaleness del estado | `15 min` sin actualización → "última sesión conocida" |
 
 Todos configurables desde Ajustes (sin editar código).

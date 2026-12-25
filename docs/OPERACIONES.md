@@ -1,7 +1,7 @@
 # Operaciones — instalación, ejecución y mantenimiento local
 
-- **Fecha:** 2026-12-24 (revisado con verificación en vivo de Spansh y locales)
-- **Nota:** los comandos de backend/frontend/scripts son el objetivo planificado (aún no existe código de aplicación). Las rutas de EDMC, journals, `INARA API.txt`, plugins instalados (`BGS-Tally`, `EDMCModernOverlay`) y datos del comandante están verificados en este equipo. `stations/search` ya devuelve mercados, así que la sincronización es una sola pasada larga (18 páginas, ~140–150 MB), no 1529 peticiones.
+- **Fecha:** 2026-12-25 (actualizado tras Fases 0–5; revisado con verificación en vivo de Spansh y locales)
+- **Nota:** backend, frontend, plugin EDMC y scripts están implementados (Fases 0–5). Las rutas de EDMC, journals, `INARA API.txt`, plugins instalados (`BGS-Tally`, `EDMCModernOverlay`) y datos del comandante están verificados en este equipo. `stations/search` ya devuelve mercados, así que la sincronización es una sola pasada larga (18 páginas, ~140–150 MB), no 1529 peticiones.
 - **Relacionados:** [Arquitectura](ARQUITECTURA.md), [API](API.md), [Roadmap](ROADMAP.md), [knowledge.md](../knowledge.md), [Herramientas](HERRAMIENTAS.md), [Brechas](BRECHAS.md)
 
 ---
@@ -22,7 +22,7 @@
 
 | Ruta | Contenido | ¿Se versiona? |
 |---|---|---|
-| `C:\Users\DeadW\dev\Elite` | Código y documentación | Sí (tras `git init` con `.gitignore`) |
+| `C:\Users\DeadW\dev\Elite` | Código y documentación | Sí (repo git ya inicializado; `.gitignore` presente) |
 | `C:\Users\DeadW\dev\Elite\INARA API.txt` | Key de Inara (secreto) | **Nunca** |
 | `%LOCALAPPDATA%\EliteTradePlanner\config.json` | Ajustes no secretos | No |
 | `%LOCALAPPDATA%\EliteTradePlanner\bridge.json` | URL local + token del puente EDMC (**secreto**) | No |
@@ -53,7 +53,7 @@ logs/
 
 ---
 
-## 3. Puesta en marcha (desarrollo, planificado)
+## 3. Puesta en marcha (desarrollo y producción local)
 
 ```powershell
 # 1) Backend
@@ -74,7 +74,8 @@ uvicorn app.main:app --host 127.0.0.1 --port 8787
 
 - Abrir `http://127.0.0.1:8787/` (o `http://127.0.0.1:5173/` en desarrollo).
 - Al primer arranque se crean `config.json`, `bridge.json` y la base de datos con migraciones.
-- Scripts objetivo: `scripts\dev.ps1` (backend + frontend dev) y `scripts\run.ps1` (producción local).
+- Scripts disponibles: `scripts\dev.ps1` (backend en 8787 + Vite en 5173), `scripts\run.ps1` (producción local en 8787 con el frontend compilado) y `scripts\install_plugin.ps1` (plugin EDMC).
+- `frontend/dist` está ignorado por git: tras clonar o cambiar el frontend, ejecutar `cd frontend; npm install; npm run build`. Si `dist` no existe, el backend responde en `/` con un mensaje de estado en JSON en lugar de la interfaz.
 - **Nunca** usar `--host 0.0.0.0` ni exponer el puerto en el router.
 
 ---
@@ -107,7 +108,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8787
 2. `GET /api/commander/state` → muestra Mandalay, Rajito, rango ~53.51 ly (o el estado actual si se jugó después).
 3. Lanzar sincronización Spansh (`POST /api/sync/spansh` o botón en Ajustes/Estaciones); tarda ~1–2 min a ≤1 req/s y descarga ~140–150 MB. Al terminar, `GET /api/sync/status` debe mostrar cifras coherentes con el censo (referencia 2026-12-25: `systems_uc=522`, `stations_uc=1738`, `stations_with_market=1529` (flag), `stations_with_market_data=1399`, `market_quotes=266940`, `extra_systems=19` sistemas no UC con estaciones UC, `skipped_stations=0`). Comprobar `GET /api/stations/3224557824/market` (Reeves Orbital) y `GET /api/stations?origin=3382588642010`.
 4. Abrir `http://127.0.0.1:8787/` en el navegador: **Panel** muestra estado del comandante, salud y resumen UC; **Estaciones UC** lista con filtros; **Planificador** crea jobs; **Ajustes** guarda configuración, sincroniza y muestra diagnóstico.
-5. Planificador por API: `POST /api/routes/loops` con `{"origin":{"type":"system","system_id64":3382588642010},"loop_size":2}` devuelve `202` y `job_id`; `GET /api/routes/jobs/{job_id}` hasta `status=done`. Como los mercados UC pueden tener datos antiguos y el origen del comandante puede no tener ciclos cerrados en el grafo acotado, probar también con una estación con ciclo conocido (referencia 2026-12-25: `origin={"type":"station","market_id":4209187843}` (Wise Beacon) → 3 loops de 2 paradas, 57 024 CR, 27 320 CR de capital pico). Un job debe terminar en segundos si no hay que refrescar mercados; si refresca, respeta ≤1 req/s y el máximo de 10 descargas por job.
+5. Planificador por API: `POST /api/routes/loops` con `{"origin":{"type":"system","system_id64":3382588642010},"loop_size":2}` devuelve `202` y `job_id`; `GET /api/routes/jobs/{job_id}` hasta `status=done`. Como los mercados UC pueden tener datos antiguos y el grafo acotado puede no tener un ciclo cerrado hacia el ancla según filtros, probar también con una estación con ciclo conocido (referencia 2026-12-25: `origin={"type":"station","market_id":4209187843}` (Wise Beacon) → 3 loops de 2 paradas, 57 024 CR, 27 320 CR de capital pico; con los ajustes por defecto y origen Rajito → 5 loops reales). Un job debe terminar en segundos si no hay que refrescar mercados; si refresca, respeta ≤1 req/s y el máximo de 10 descargas por job.
 6. Abrir una estación conocida (p. ej. `market_id 3224557824`, Reeves Orbital en Rajito, ~85 commodities, `market_updated_at 2026-12-23T22:46:40Z`) y verificar mercado + **Frescura del mercado** (fecha, edad, estado, fuente).
 7. Planificar un loop desde la pestaña Planificador:
    - Origen: Rajito (sistema) o una estación (botón «Origen» en Estaciones UC).
@@ -132,7 +133,7 @@ Si se juega sin backend encendido y sin EDMC, los journals guardan los eventos; 
 
 ## 7. Mantenimiento y copias de seguridad
 
-- **Backup SQLite** con la app cerrada: copiar `%LOCALAPPDATA%\EliteTradePlanner\data\app.db*`, o usar exportación `VACUUM INTO` desde la app/CLI (planificado).
+- **Backup SQLite** con la app cerrada: copiar `%LOCALAPPDATA%\EliteTradePlanner\data\app.db*` (incluye `-wal`/`-shm`), o usar `VACUUM INTO 'backup.db'` con la CLI de SQLite si está disponible.
 - **Datos reconstruibles:** sistemas/estaciones/mercados se pueden volver a sincronizar desde Spansh (respetando rate limit). El estado del comandante se reconstruye desde journals recientes; el outbox pendiente conviene no borrarlo.
 - **Retención:** `ingest_events` ~30 días; `jobs` últimos 200/7 días; `sync_runs` últimos 100; logs rotados por tamaño/día.
 - **Actualizar config:** editar Ajustes de la app (`PUT /api/settings`) o `config.json` con la app cerrada; no tocar `bridge.json` salvo rotación.
@@ -150,7 +151,7 @@ Si se juega sin backend encendido y sin EDMC, los journals guardan los eventos; 
 | `401` en ingesta | Token distinto o `bridge.json` regenerado | Reiniciar EDMC; si no, recopiar/verificar `bridge.json` (no pegarlo en chats/logs) |
 | Estado marcado "última sesión conocida" | Juego/EDMC cerrados o `Status.json` viejo | Normal si no se juega; al jugar se actualiza por EDMC/journal |
 | Sincronización Spansh incompleta | Timeout/rate limit, paginación mal hecha o corte durante ~140 MB | Reintentar; el backend pagina desde `page=0`, persiste cada página y tolera campos nulos; revisar logs; no bajar el intervalo de 1 s |
-| Estación UC sin coords/radio | Está en un sistema no controlado por UC (27 estaciones en 15 sistemas hoy) | El backend sincroniza esos sistemas con `GET /api/system/{id64}`; hasta entonces se excluyen del radio con advertencia |
+| Estación UC sin coords/radio | Está en un sistema no controlado por UC y falta el sistema en la BD (sincronización antigua o fallo de `GET /api/system/{id64}`) | Ejecutar sincronización `all` para traer los sistemas extra (19 el 2026-12-25); mientras falten coords, esas estaciones se excluyen del radio con advertencia |
 | `409` al sincronizar | Ya hay una sincronización en curso | Esperar y consultar `GET /api/sync/status` |
 | Mercados viejos o sin rutas | Filtro de frescura por defecto (30 días); 788 de 1399 estaciones UC con datos superan 180 días y solo 172 tienen ≤30 días (2026-12-24) | Ver el ítem de frescura; ampliar antigüedad/radio o activar "incluir antiguos/obsoletos" con advertencia |
 | El planificador `loops` tarda mucho | Refresco de mercados ausentes/vencidos bajo demanda (≤1 req/s); con la sincronización hecha casi todo está cacheado | Ver progreso del job (etapa/mercados); esperar o reducir radio/candidatos; no es cálculo Spansh |
@@ -164,6 +165,8 @@ Si se juega sin backend encendido y sin EDMC, los journals guardan los eventos; 
 | `429`/errores de Spansh | Límite de tasa o saturación | El cliente reintenta con backoff; no lanzar sincronizaciones simultáneas |
 | `KeyError 'Hot'` en log EDMC (inara.py:808) | Bug conocido del plugin de Inara de EDMC | No afecta a esta app; no es bloqueante |
 | Puerto 8787 ocupado | Otro proceso | Cambiar puerto en `config.json` y en `bridge.json` (`url`); reiniciar |
+| La raíz `/` devuelve JSON en vez de la interfaz | `frontend/dist` no existe (ignorado por git) | Ejecutar `cd frontend; npm install; npm run build` y recargar |
+| Job del planificador con error `INVALID_REQUEST` | La estación ancla/extremo no tiene datos de mercado o falló el refresco sin caché | Revisar la estación en Estaciones UC; sincronizar o refrescar su mercado; probar otro origen |
 | Dependencia falla en Python 3.14 | Incompatibilidad puntual | Crear venv con `py -3.13` |
 | `websearch`/fetch de Inara o EDSM bloqueado | Bot protection/Cloudflare | Usar API directa o `r.jina.ai` solo para docs; no afecta a la app |
 

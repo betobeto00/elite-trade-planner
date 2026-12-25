@@ -1,9 +1,9 @@
 # Investigación: datos públicos de Elite Dangerous para una app web de comercio
 
-- **Fecha:** 2026-12-24 (revisión y verificación en vivo: 2026-12-24)
-- **Estado:** investigación cerrada; datos verificados y corregidos; lista para iniciar el proyecto
+- **Fecha:** 2026-12-24 (revisión y verificación en vivo: 2026-12-24; estado del proyecto actualizado 2026-12-25)
+- **Estado:** investigación cerrada; datos verificados y corregidos; proyecto implementado en Fases 0–5 (backend, frontend y plugin EDMC; Fase 6 pendiente). Este documento conserva los datos de investigación del 2026-12-24
 - **Alcance:** fuentes de datos, APIs, límites de uso, estado del comandante, datos de la facción Union Cosmos y decisiones de diseño iniciales
-- **Sin código de aplicación todavía**
+- **Implementación:** ver [README](README.md) y [Roadmap](docs/ROADMAP.md)
 
 Documentos relacionados: [README](README.md), [knowledge.md](knowledge.md), [Requisitos](docs/REQUISITOS.md), [Arquitectura](docs/ARQUITECTURA.md), [Modelo de datos](docs/MODELO_DATOS.md), [API](docs/API.md), [Roadmap](docs/ROADMAP.md), [Operaciones](docs/OPERACIONES.md), [Decisiones](docs/DECISIONES.md), [Herramientas](docs/HERRAMIENTAS.md), [Brechas](docs/BRECHAS.md).
 

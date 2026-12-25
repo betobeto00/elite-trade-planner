@@ -29,7 +29,7 @@ Aplicación web **local** para Elite Dangerous que muestra el estado del comanda
 
 ## Resumen de decisiones
 
-- **Fuente principal:** Spansh para sistemas/estaciones UC y mercados. Censo verificado 2026-12-24: **521 sistemas** UC, **1738 estaciones** UC (1529 con flag `has_market=true`; **1399 con datos de mercado** reales y 267 168 cotas; 162 con flag sin datos; 27 en 15 sistemas no UC). `stations/search` **ya incluye el mercado**, así que una sola pasada paginada sincroniza todo. El planificador de rutas es **local** sobre mercados cacheados (los endpoints `/trade/*` de Spansh no filtran por facción; ver [BRECHAS](docs/BRECHAS.md)).
+- **Fuente principal:** Spansh para sistemas/estaciones UC y mercados. Censo de investigación 2026-12-24: **521 sistemas** UC, **1738 estaciones** UC (1529 con flag `has_market=true`; **1399 con datos de mercado** reales y 267 168 cotas; 162 con flag sin datos; 27 en 15 sistemas no UC). Sincronización real verificada 2026-12-25: **522 sistemas** UC, **1738 estaciones**, **1399 con datos**, **266 940 cotas** y **19 sistemas no UC extra** (los sistemas con estaciones UC no controladas por UC). `stations/search` **ya incluye el mercado**, así que una sola pasada paginada sincroniza todo. El planificador de rutas es **local** sobre mercados cacheados (los endpoints `/trade/*` de Spansh no filtran por facción; ver [BRECHAS](docs/BRECHAS.md)).
 - **Estado en vivo:** EDMC desde el primer día mediante plugin puente local (`EliteTradeBridge`) + journals locales como respaldo.
 - **Inara:** fuera del MVP; su API no da mercados/facciones y la key actual está ligada a `E:D Market Connector`.
 - **Spansh web/plugins:** sin sistema de plugins oficial; los plugins EDMC existentes son de navegación; ver [HERRAMIENTAS](docs/HERRAMIENTAS.md).
@@ -47,13 +47,13 @@ Aplicación web **local** para Elite Dangerous que muestra el estado del comanda
 ## Estado actual conocido del comandante
 
 - Comandante `TAJAPERRO`, escuadrón Union Cosmos (1253 miembros).
-- Nave **Mandalay**, rango de salto **53.514061 ly**, bodega **8 t**, créditos **9 624 271**, sistema **Rajito** (Union Cosmos, seguridad High). Último dato de vuelo: 2026-12-23. Último atraque: `Baird Plant` (Planetary Outpost, sin mercado). `Status.json`: `2026-12-24T20:15:59Z`, `Flags 0` (juego cerrado).
+- Nave **Mandalay**, rango de salto **53.514061 ly**, bodega **8 t** (carga 0), créditos **9 603 626**, sistema **Rajito** (Union Cosmos, seguridad High), estación **Baird Plant**. Último evento de journal: `2026-12-25T05:33:44Z`; recibido `2026-12-25T12:08:38Z`; etiqueta **"Última sesión conocida"** (estado de referencia, cambia al jugar o abrir EDMC).
 
 ## Seguridad
 
 - `INARA API.txt` contiene un secreto local: **no** debe versionarse, imprimirse en logs ni incluirse en respuestas o documentación.
 - El backend escucha solo en `127.0.0.1`; la ingesta EDMC usa token local (`bridge.json`).
-- Crear `.gitignore` antes de inicializar git.
+- `.gitignore` excluye `INARA API.txt`, `bridge.json`, logs, bases de datos, `frontend/dist`, `node_modules` y `.venv`; comprobar `git status` antes de cada commit.
 
 ## Arranque rápido (Fases 0–5)
 
@@ -74,7 +74,7 @@ cd frontend; npm install; npm run build; cd ..
 - Endpoints: `GET /api/health`, `GET /api/commander/state`, `GET/PUT /api/settings`, `GET /api/diagnostics`, `PUT/DELETE /api/commander/state/simulation`, `POST /api/ingest/edmc` (requiere `X-Bridge-Token`), `POST /api/sync/spansh`, `GET /api/sync/status`, `GET /api/stations`, `GET /api/stations/{market_id}`, `GET /api/stations/{market_id}/market`, `POST /api/stations/{market_id}/refresh`, `POST /api/routes/loops` (202 + `job_id`), `GET /api/routes/jobs/{job_id}`, `POST /api/routes/jobs/{job_id}/cancel`; `POST /api/routes/route` y `/enroute` responden `501` en el MVP. Ninguna respuesta devuelve el token.
 - Sincronización UC inicial (≈1–2 min, ≤1 req/s): `POST /api/sync/spansh` con `{"kind":"all"}`; el progreso se consulta en `GET /api/sync/status`.
 - Planificador de loops: crear job con `POST /api/routes/loops` (p. ej. `{"origin":{"type":"system","system_id64":3382588642010},"loop_size":2,"top":5}`) y consultar `GET /api/routes/jobs/{job_id}` hasta `status=done`; `cargo_capacity`, `credits` y `max_hop_distance_ly` omitidos usan el estado del comandante (`simulation=true` usa `simulation_overrides`). Si no hay resultados, la respuesta incluye `reasons` y `suggestions`.
-- Tests backend sin red: `cd backend; ..\.venv\Scripts\python -m pytest -q`.
+- Tests y comprobaciones: backend sin red `cd backend; ..\.venv\Scripts\python -m pytest -q` (117 tests) y `..\.venv\Scripts\python -m ruff check . ..\edmc_plugin`; frontend `cd frontend; npm run lint; npm run build`.
 
 ## Próximo paso
 
