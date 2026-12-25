@@ -3,6 +3,7 @@
 - **Base:** `http://127.0.0.1:8787`
 - **Formato:** JSON UTF-8; fechas ISO 8601 UTC; importes en créditos (enteros); distancias en años luz (números).
 - **Autenticación:** solo `POST /api/ingest/edmc` exige `X-Bridge-Token` (secreto local). El resto es accesible únicamente desde loopback.
+- **Acceso local:** se rechaza con `403` cualquier petición que no venga de loopback o cuyo `Host` no sea `127.0.0.1`, `localhost` o `[::1]` (mitiga DNS rebinding). CORS solo permite el origen exacto `http://127.0.0.1:5173` / `http://localhost:5173` de desarrollo.
 - **Relacionados:** [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [Requisitos](REQUISITOS.md), [Herramientas](HERRAMIENTAS.md), [Brechas](BRECHAS.md)
 
 ## 0. Objetos comunes
@@ -110,7 +111,7 @@ Reglas: estación requiere `market_id` (o `system_name`+`station_name` como alte
 }
 ```
 
-Códigos: `INVALID_REQUEST` (400), `UNAUTHORIZED` (401), `NOT_FOUND` (404), `CONFLICT` (409), `RATE_LIMITED` (429), `UPSTREAM_ERROR` (502), `NOT_IMPLEMENTED` (501).
+Códigos: `INVALID_REQUEST` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `UPSTREAM_ERROR` (502), `NOT_IMPLEMENTED` (501).
 
 ---
 
@@ -478,11 +479,11 @@ Devuelve solo ajustes no secretos: radio por defecto, antigüedad máxima, TTL, 
 
 ### `PUT /api/settings`
 
-Actualiza ajustes permitidos (lista blanca); valores inválidos → `400`.
+Actualiza ajustes permitidos (lista blanca: `defaults` y `spansh`); valores inválidos o claves desconocidas → `400 INVALID_REQUEST`. Persiste en `config.json` de forma atómica y devuelve la misma estructura que `GET /api/settings`; nunca tokens. `server.port` es de solo lectura.
 
 ### `GET /api/diagnostics`
 
-Resumen para soporte: versión, estado DB, últimas sincronizaciones, últimos jobs, contadores de ingesta, últimas líneas de log redactadas. Sin secretos ni tokens.
+Resumen para soporte: versión, estado DB (versión de esquema y tamaño), últimas sincronizaciones, últimos jobs, contadores de ingesta, últimas 30 líneas de log redactadas. Sin secretos, tokens ni rutas de archivos.
 
 ---
 

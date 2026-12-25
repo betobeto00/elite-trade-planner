@@ -142,10 +142,13 @@ Elite/
 - `config.py`: carga `%LOCALAPPDATA%\EliteTradePlanner\config.json` (no secreto): puerto, intervalo Spansh, TTLs, valores por defecto de radio/frescura, límites de candidatos.
 - `bridge.json`: `{ "url": "http://127.0.0.1:8787", "token": "<32 bytes hex>" }`; se crea al primer arranque con permisos de usuario. El plugin lo lee y no hardcodea host/puerto, lo que habilita la migración híbrida futura (D-019).
 - `security.py`:
-  - Bind exclusivo a `127.0.0.1` (rechazar `0.0.0.0`).
-  - Dependencia FastAPI que exige `X-Bridge-Token` en `/api/ingest/edmc` (comparación en tiempo constante).
-  - CORS: solo origen del frontend en desarrollo (`http://127.0.0.1:5173`) o ninguno en producción (mismo origen).
-  - Redacción de logs: nunca loguear `INARA API.txt`, tokens, cabeceras de autorización ni cuerpos CAPI completos.
+  - Bind exclusivo a `127.0.0.1`; middleware que rechaza (`403`) conexiones que no sean loopback y cabeceras `Host` distintas de `127.0.0.1`, `localhost` o `[::1]` (mitiga DNS rebinding).
+  - Dependencia FastAPI que exige exactamente una cabecera `X-Bridge-Token` en `/api/ingest/edmc` (comparación en tiempo constante sobre SHA-256); ausente/inválida/duplicada → `401 UNAUTHORIZED`.
+  - Límites de ingesta: 2 MB y 200 eventos por lote (`413 PAYLOAD_TOO_LARGE`), validación Pydantic con lista blanca de campos y dedupe por `event_uid` en `ingest_events`.
+  - CORS: solo origen exacto del frontend en desarrollo (`http://127.0.0.1:5173` / `http://localhost:5173`); producción es mismo origen.
+  - Cabeceras de seguridad (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, CSP, `Cache-Control: no-store` en `/api/*`).
+  - Logs: nunca loguear `INARA API.txt`, tokens, cabeceras de autorización ni cuerpos CAPI; filtro de redacción en `etp` y handlers de uvicorn, rotación `backend.log` (1 MB × 3).
+  - SQLite: conexiones cortas por operación (se cierran siempre), WAL, `synchronous=NORMAL`, `busy_timeout=5 s`, caché ~2 MB por conexión; sin llamadas externas en el arranque.
 
 ### 4.2 Cliente Spansh (`sources/spansh.py`)
 

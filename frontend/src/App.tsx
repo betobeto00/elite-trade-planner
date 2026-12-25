@@ -4,8 +4,8 @@ import './App.css'
 type Health = {
   status: string
   version: string
-  port: number
-  bridge_configured: boolean
+  db: string
+  edmc_bridge: { last_event_at: string | null; connected: boolean }
 }
 
 const TABS = ['Panel', 'Estaciones UC', 'Planificador', 'Ajustes'] as const
@@ -66,8 +66,8 @@ function App() {
                 <ul>
                   <li>Estado: {health.status}</li>
                   <li>Versión: {health.version}</li>
-                  <li>Puerto: {health.port}</li>
-                  <li>Puente EDMC configurado: {health.bridge_configured ? 'sí' : 'no'}</li>
+                  <li>Base de datos: {health.db}</li>
+                  <li>Puente EDMC: {health.edmc_bridge.connected ? 'conectado' : 'sin conexión'}</li>
                 </ul>
               )}
             </div>

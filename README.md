@@ -55,7 +55,7 @@ Aplicación web **local** para Elite Dangerous que muestra el estado del comanda
 - El backend escucha solo en `127.0.0.1`; la ingesta EDMC usa token local (`bridge.json`).
 - Crear `.gitignore` antes de inicializar git.
 
-## Arranque rápido (Fase 0)
+## Arranque rápido (Fases 0–1)
 
 ```powershell
 py -3.13 -m venv .venv
@@ -66,8 +66,9 @@ cd frontend; npm install; npm run build; cd ..
 
 - Desarrollo con recarga: `scripts\dev.ps1` (backend 8787 + Vite 5173).
 - Al primer arranque se crean `config.json`, `bridge.json` (secreto local) y `data/`/`logs/` en `%LOCALAPPDATA%\EliteTradePlanner\`.
-- `GET /api/health` y `GET /api/settings` están disponibles; `/api/bridge/status` nunca devuelve el token.
+- Endpoints base: `GET /api/health`, `GET/PUT /api/settings`, `GET /api/diagnostics` y `POST /api/ingest/edmc` (requiere `X-Bridge-Token`). Ninguna respuesta devuelve el token.
+- Tests backend sin red: `cd backend; ..\.venv\Scripts\python -m pytest -q`.
 
 ## Próximo paso
 
-Fase 1 (backend + SQLite + seguridad), Fase 2 (puente EDMC), Fase 3 (sincronización UC con mercados incluidos desde `stations/search` + refresco bajo demanda) y Fase 4 (planificador local de `loops`). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).
+Fase 2 (puente EDMC + estado del comandante): plugin `EliteTradeBridge`, actualización de `commander_state` y mercados desde `ingest_events`, lector de journals y `GET /api/commander/state`. Después, Fase 3 (sincronización UC con mercados desde `stations/search` + refresco bajo demanda) y Fase 4 (planificador local de `loops`). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).
