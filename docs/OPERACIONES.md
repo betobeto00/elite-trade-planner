@@ -82,17 +82,15 @@ uvicorn app.main:app --host 127.0.0.1 --port 8787
 ## 4. Instalación del plugin EDMC
 
 1. Arrancar el backend al menos una vez para que exista `%LOCALAPPDATA%\EliteTradePlanner\bridge.json`.
-2. Copiar el plugin:
+2. Instalar el plugin (copia `load.py` y `bridge.py`; no toca `config.toml` de EDMC):
 
 ```powershell
-# Planificado: scripts\install_plugin.ps1
-Copy-Item -Recurse -Force `
-  C:\Users\DeadW\dev\Elite\edmc_plugin\EliteTradeBridge `
-  "$env:LOCALAPPDATA\EDMarketConnector\plugins\EliteTradeBridge"
+.\scripts\install_plugin.ps1
+# Opcional: -PluginsDir <ruta> -DataDir <ruta> para instalaciones no estándar
 ```
 
-3. Reiniciar EDMC.
-4. Comprobar en el log de EDMC (`%LOCALAPPDATA%\EDMarketConnector\logs\EDMarketConnector-debug.log`) que el plugin carga sin errores y en la app que `GET /api/health` muestra `edmc_bridge.connected=true` y eventos recientes.
+3. Reiniciar EDMC (si estaba abierto, el plugin no se carga hasta reiniciar).
+4. Comprobar en el log del plugin (`%LOCALAPPDATA%\EliteTradePlanner\logs\plugin.log`) y en el de EDMC (`%LOCALAPPDATA%\EDMarketConnector\logs\EDMarketConnector-debug.log`) que el plugin carga sin errores, y en la app que `GET /api/health` muestra `edmc_bridge.connected=true` y eventos recientes tras jugar o abrir EDMC con el juego.
 5. Convive con los plugins existentes (`BGS-Tally`, `EDMCModernOverlay`, integrados de Inara/EDDN/EDSM); no se modifica `config.toml` de EDMC.
 
 **Notas:**
@@ -169,7 +167,8 @@ Si se juega sin backend encendido y sin EDMC, los journals guardan los eventos; 
 
 Logs:
 
-- Backend: `%LOCALAPPDATA%\EliteTradePlanner\logs\app.log` (redactado; sin tokens/claves).
+- Backend: `%LOCALAPPDATA%\EliteTradePlanner\logs\backend.log` (rotado 1 MB × 3, redactado; sin tokens/claves).
+- Plugin EDMC: `%LOCALAPPDATA%\EliteTradePlanner\logs\plugin.log` (rotado 500 KB × 2, redactado; sin tokens).
 - EDMC: `%LOCALAPPDATA%\EDMarketConnector\logs\EDMarketConnector-debug.log` (incluye líneas de plugins).
 - Outbox: `%LOCALAPPDATA%\EliteTradePlanner\plugin_outbox.jsonl` (no contiene secretos; evidencia eventos pendientes).
 

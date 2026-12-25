@@ -2,8 +2,8 @@
 
 Aplicación web **local** para Elite Dangerous que muestra el estado del comandante (ubicación, nave, rango de salto) y planifica rutas comerciales entre sistemas/estaciones controlados por la facción menor **Union Cosmos** con **mercado de mercancías**, mostrando costo, beneficio, saltos, **peligro** y **frescura del mercado**.
 
-- **Estado:** documentación completa, revisada y verificada en vivo contra Spansh y datos locales (2026-12-24); lista para iniciar desarrollo (sin código de aplicación todavía)
-- **Fecha:** 2026-12-24
+- **Estado:** Fases 0–2 implementadas: backend local con SQLite, seguridad, ingesta EDMC, estado del comandante, lector de journals y plugin `EliteTradeBridge` (2026-12-25)
+- **Fecha:** 2026-12-25
 - **Objetivo del MVP:** estado vía EDMC/journals + estaciones UC con mercado + frescura como ítem + planificador de `loops` con extremos estación/sistema
 - **Entorno objetivo:** Windows, `127.0.0.1:8787`, Python 3.13+, Node 24+, EDMC
 
@@ -55,20 +55,24 @@ Aplicación web **local** para Elite Dangerous que muestra el estado del comanda
 - El backend escucha solo en `127.0.0.1`; la ingesta EDMC usa token local (`bridge.json`).
 - Crear `.gitignore` antes de inicializar git.
 
-## Arranque rápido (Fases 0–1)
+## Arranque rápido (Fases 0–2)
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\pip install -e .\backend[dev]
 cd frontend; npm install; npm run build; cd ..
 .\scripts\run.ps1   # http://127.0.0.1:8787
+
+# En otra terminal, tras el primer arranque del backend (crea bridge.json):
+.\scripts\install_plugin.ps1   # copia el plugin a EDMC; reiniciar EDMC
 ```
 
 - Desarrollo con recarga: `scripts\dev.ps1` (backend 8787 + Vite 5173).
 - Al primer arranque se crean `config.json`, `bridge.json` (secreto local) y `data/`/`logs/` en `%LOCALAPPDATA%\EliteTradePlanner\`.
-- Endpoints base: `GET /api/health`, `GET/PUT /api/settings`, `GET /api/diagnostics` y `POST /api/ingest/edmc` (requiere `X-Bridge-Token`). Ninguna respuesta devuelve el token.
+- El backend lee los journals locales como respaldo (backfill de los últimos 10 al arrancar y luego cada 2 s) y el plugin EDMC envía estado en vivo con outbox persistente.
+- Endpoints: `GET /api/health`, `GET /api/commander/state`, `GET/PUT /api/settings`, `GET /api/diagnostics`, `PUT/DELETE /api/commander/state/simulation` y `POST /api/ingest/edmc` (requiere `X-Bridge-Token`). Ninguna respuesta devuelve el token.
 - Tests backend sin red: `cd backend; ..\.venv\Scripts\python -m pytest -q`.
 
 ## Próximo paso
 
-Fase 2 (puente EDMC + estado del comandante): plugin `EliteTradeBridge`, actualización de `commander_state` y mercados desde `ingest_events`, lector de journals y `GET /api/commander/state`. Después, Fase 3 (sincronización UC con mercados desde `stations/search` + refresco bajo demanda) y Fase 4 (planificador local de `loops`). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).
+Fase 3 (sincronización UC con mercados desde `stations/search` + refresco bajo demanda) y Fase 4 (planificador local de `loops`). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).

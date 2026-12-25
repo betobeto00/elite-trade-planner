@@ -129,6 +129,9 @@ Códigos: `INVALID_REQUEST` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT
 }
 ```
 
+- `edmc_bridge` refleja solo eventos del plugin (`source='edmc'`), no el backfill de journals; `connected=true` si hubo un evento en los últimos 5 min.
+- `bridge.outbox_pending` en `/api/settings` cuenta las líneas de `plugin_outbox.jsonl` (caché por mtime/tamaño).
+
 ---
 
 ## 2. Ingesta EDMC
@@ -180,7 +183,9 @@ Códigos: `INVALID_REQUEST` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT
 Reglas:
 
 - Dedupe por `event_uid` en `ingest_events`; duplicados no son error.
-- `journal` `Market` event actualiza `markets` con `source="edmc"` y `quote_updated_at = event_timestamp` solo si es más reciente.
+- `journal` `Market` event actualiza `markets` con `source="edmc"` y `quote_updated_at = event_timestamp` solo si es más reciente. Solo aplica si el evento trae `Items[]` (algunas versiones del juego solo envían la cabecera; en ese caso no se toca el mercado).
+- El lector de journals locales aplica la misma lógica con `source="journal"` para el estado y `source="edmc"` para las cotas de mercado (esquema permitido).
+- La respuesta `202` implica que el estado del comandante ya quedó actualizado (precedencia por timestamp; empate `edmc` > `journal` > `capi` > `manual`).
 - `cmdr_data` puede incluir un **resumen de mercado CAPI sanitizado** de la estación atracada (commodities, precios, stock, demanda, fecha); si no viene, el evento sigue siendo válido como estado del comandante. Aceptar solo campos permitidos; nunca tokens/cuerpos completos.
 - Normalizar fechas a ISO UTC y commodities a `commodity_key`; guardar `display_name`.
 - Un token inválido devuelve `401` sin revelar detalles.
@@ -214,11 +219,13 @@ Reglas:
 ```
 
 - Si no hay estado: `404` con `code="NOT_FOUND"`.
-- `is_stale=true` si han pasado >15 min desde la última evidencia o si la fuente es un journal cerrado.
+- `is_stale=true` si han pasado >15 min desde la última evidencia (`event_timestamp`). `label` es `"En vivo"` cuando no está obsoleto y `"Última sesión conocida"` cuando sí.
+- `source` ∈ `edmc` (plugin en vivo) | `journal` (lector local/backfill) | `capi` | `manual`.
+- La respuesta incluye `simulation_overrides`: `null` o un objeto con los overrides fijados.
 
 ### `PUT /api/commander/state/simulation` (opcional MVP)
 
-Permite fijar overrides de simulación devueltos junto al estado real (`simulation_overrides`); `DELETE` los limpia. El frontend puede simular sin backend, pero este endpoint facilita compartir ajustes.
+Permite fijar overrides de simulación devueltos junto al estado real (`simulation_overrides`); `DELETE` los limpia. Campos permitidos (lista blanca): `credits` (entero ≥0), `cargo_capacity` (entero ≥1), `cargo_count` (entero ≥0), `max_jump_range` (número >0). Valores inválidos o claves desconocidas → `400 INVALID_REQUEST`; sin estado → `404`. El frontend puede simular sin backend, pero este endpoint facilita compartir ajustes.
 
 ---
 
@@ -511,3 +518,5 @@ Resumen para soporte: versión, estado DB (versión de esquema y tamaño), últi
 - En `cmdr_data`: solo resumen (commander, credits, ship, docked, system/station si están); opcionalmente resumen de mercado CAPI sanitizado si está disponible; nunca tokens.
 - En `dashboard_entry`: Flags, Fuel, Cargo, LegalState, timestamp.
 - `plugin_start3` debe ser rápido: no hacer red síncrona en el arranque; el worker se inicia en hilo daemon.
+- El plugin solo envía por HTTP a loopback (o HTTPS si la URL no es loopback), sin proxies del sistema, con timeout de 2 s y lotes de hasta 20 eventos / 512 KB.
+- El outbox `plugin_outbox.jsonl` guarda `{"commander": ..., "event": {...}}` por línea, se compacta tras `202` y tiene límites de 5000 eventos / 5 MB; nunca contiene el token.

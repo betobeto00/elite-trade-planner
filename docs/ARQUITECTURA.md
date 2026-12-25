@@ -167,7 +167,8 @@ Elite/
 
 ### 4.3 Lector de journals (`sources/journals.py`)
 
-- Localiza `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`.
+- **Implementado:** `backend/app/sources/journals.py` con backfill de los últimos 10 journals al arrancar y monitor daemon cada 2 s (conexiones SQLite cortas); `journal_cursors` se actualiza en la misma transacción que los eventos. Sobrescribe el estado con `source="journal"`; las cotas de `Market` se guardan con `source="edmc"` (el CHECK de `markets` no admite `journal`). Los eventos `Market` sin `Items[]` no modifican el mercado.
+- Localiza `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous` (override `ETP_JOURNALS_DIR` para tests).
 - Lee el journal más reciente y, al arrancar, hace un recorrido hacia atrás (p. ej. últimos 10 journals) hasta reconstruir último `Loadout`, `Location`/`FSDJump`/`Docked`, `Cargo`, créditos.
 - Vigila cambios (polling 1–2 s o `watchdog`; para MVP polling es suficiente) y `Status.json`.
 - Eventos relevantes: `Fileheader`, `Loadout`, `Location`, `FSDJump`, `Docked`, `Undocked`, `Cargo`, `Market`, `MarketBuy`, `MarketSell`, `NavRoute`, `Shutdown`, `Commander`, `Statistics` (solo subset).

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sqlite3
 import uuid
 from typing import Any
 
@@ -14,6 +15,7 @@ from app.db import connection, utc_now_iso
 from app.errors import ApiError
 from app.schemas import IngestBatch
 from app.security import require_bridge_token
+from app.services.commander import apply_event
 from app.services.freshness import to_iso_utc
 
 logger = logging.getLogger("etp.ingest")
@@ -111,6 +113,26 @@ async def ingest_edmc(request: Request) -> dict[str, Any]:
                 )
                 if cursor.rowcount == 1:
                     accepted += 1
+                    try:
+                        apply_event(
+                            conn,
+                            commander=batch.commander,
+                            source="edmc",
+                            kind=event.kind,
+                            event_type=event.event_type,
+                            entry=event.entry,
+                            summary=event.summary,
+                            state=event.state,
+                            event_timestamp=event_timestamp,
+                            received_at=received_at,
+                        )
+                    except sqlite3.Error:
+                        raise
+                    except Exception:
+                        logger.exception(
+                            "No se pudo aplicar el evento %s a estado/mercado",
+                            event.event_uid,
+                        )
                 else:
                     duplicates += 1
 

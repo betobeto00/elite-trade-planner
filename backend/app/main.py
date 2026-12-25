@@ -16,11 +16,12 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import VERSION
-from app.api import diagnostics, ingest, settings
+from app.api import commander, diagnostics, ingest, settings
 from app.config import load_bridge
 from app.db import connection, ensure_db
 from app.errors import ApiError
 from app.security import SecurityMiddleware, setup_logging
+from app.sources.journals import journal_monitor
 
 logger = logging.getLogger("etp.main")
 
@@ -53,9 +54,13 @@ HTTP_MESSAGES = {
 async def lifespan(_: FastAPI):
     setup_logging()
     ensure_db()
+    journal_monitor.start()
     logger.info("Backend iniciado (versión %s)", VERSION)
-    yield
-    logger.info("Backend detenido")
+    try:
+        yield
+    finally:
+        journal_monitor.stop()
+        logger.info("Backend detenido")
 
 
 def _health() -> dict[str, Any]:
@@ -96,7 +101,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=DEV_CORS_ORIGINS,
     allow_credentials=False,
-    allow_methods=["GET", "PUT", "POST", "OPTIONS"],
+    allow_methods=["GET", "PUT", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "X-Bridge-Token"],
     max_age=600,
 )
@@ -166,6 +171,7 @@ def health() -> dict[str, Any]:
 
 # Rutas de la API (siempre antes del montaje estático).
 app.include_router(ingest.router)
+app.include_router(commander.router)
 app.include_router(settings.router)
 app.include_router(diagnostics.router)
 

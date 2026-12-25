@@ -13,6 +13,10 @@ from app.main import app
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     monkeypatch.setenv("ETP_DATA_DIR", str(tmp_path))
+    # Aislar de los journals reales del equipo: el monitor no debe leer datos del usuario en tests.
+    empty_journals = tmp_path / "journals-empty"
+    empty_journals.mkdir()
+    monkeypatch.setenv("ETP_JOURNALS_DIR", str(empty_journals))
     reset_initialization_cache()
     yield tmp_path
     reset_initialization_cache()
