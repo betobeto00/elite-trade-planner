@@ -301,6 +301,8 @@ def classify_freshness(market_updated_at: datetime | None, now: datetime) -> Fre
 
 ## 5. Frontend
 
+**Implementado en Fase 5** (`frontend/src/`): `App.tsx` con pestañas y estado de precarga origen/destino; `api.ts` (cliente tipado y errores); `format.ts` (créditos/fechas/CSV/descargas); `components/FreshnessItem.tsx`, `DangerBadge.tsx`, `JobProgress.tsx`; `pages/Panel.tsx`, `Stations.tsx`, `Planner.tsx`, `Settings.tsx`. Sin router ni librerías extra: React 19 + TypeScript + Vite. El planificador hace polling de `GET /api/routes/jobs/{id}` con el intervalo `spansh.job_poll_seconds` y permite cancelar; el build (`frontend/dist`, ignorado por git) lo sirve FastAPI en `/`.
+
 - **Vistas:**
   - **Panel:** estado del comandante (con badges de fuente y antigüedad), resumen de UC (nº sistemas/estaciones), accesos rápidos.
   - **Estaciones UC:** tabla filtrable (radio, sistema, tipo, pad grande, frescura, peligro, distancia); detalle con mercado y badges; botón "usar como origen/destino".

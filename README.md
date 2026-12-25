@@ -2,9 +2,9 @@
 
 Aplicación web **local** para Elite Dangerous que muestra el estado del comandante (ubicación, nave, rango de salto) y planifica rutas comerciales entre sistemas/estaciones controlados por la facción menor **Union Cosmos** con **mercado de mercancías**, mostrando costo, beneficio, saltos, **peligro** y **frescura del mercado**.
 
-- **Estado:** Fases 0–4 implementadas: backend local con SQLite, seguridad, ingesta EDMC, estado del comandante, lector de journals, plugin `EliteTradeBridge`, sincronización UC desde Spansh con mercados, API de estaciones/mercados y planificador local de `loops` con jobs asíncronos (2026-12-25)
+- **Estado:** Fases 0–5 implementadas: backend local con SQLite, seguridad, ingesta EDMC, estado del comandante, lector de journals, plugin `EliteTradeBridge`, sincronización UC desde Spansh con mercados, API de estaciones/mercados, planificador local de `loops` con jobs asíncronos y frontend MVP (Panel, Estaciones UC, Planificador y Ajustes) (2026-12-25)
 - **Fecha:** 2026-12-25
-- **Objetivo del MVP:** estado vía EDMC/journals + estaciones UC con mercado + frescura como ítem + planificador de `loops` con extremos estación/sistema
+- **Objetivo del MVP:** estado vía EDMC/journals + estaciones UC con mercado + frescura como ítem + planificador de `loops` con extremos estación/sistema, usable desde el navegador local en `http://127.0.0.1:8787`
 - **Entorno objetivo:** Windows, `127.0.0.1:8787`, Python 3.13+, Node 24+, EDMC
 
 ---
@@ -55,7 +55,7 @@ Aplicación web **local** para Elite Dangerous que muestra el estado del comanda
 - El backend escucha solo en `127.0.0.1`; la ingesta EDMC usa token local (`bridge.json`).
 - Crear `.gitignore` antes de inicializar git.
 
-## Arranque rápido (Fases 0–4)
+## Arranque rápido (Fases 0–5)
 
 ```powershell
 py -3.13 -m venv .venv
@@ -70,6 +70,7 @@ cd frontend; npm install; npm run build; cd ..
 - Desarrollo con recarga: `scripts\dev.ps1` (backend 8787 + Vite 5173).
 - Al primer arranque se crean `config.json`, `bridge.json` (secreto local) y `data/`/`logs/` en `%LOCALAPPDATA%\EliteTradePlanner\`.
 - El backend lee los journals locales como respaldo (backfill de los últimos 10 al arrancar y luego cada 2 s) y el plugin EDMC envía estado en vivo con outbox persistente.
+- Frontend (React + TypeScript + Vite, sin librerías extra): pestañas **Panel** (estado del comandante, salud, resumen UC), **Estaciones UC** (filtros, tabla con frescura/peligro, detalle con mercado y refresco, usar como origen/destino), **Planificador** (`loops` con extremos estación/sistema, filtros, bodega/créditos/rango reales o simulación, progreso del job, cancelación, resultados con compras/ventas por tramo, frescura, peligro, exportar CSV/JSON) y **Ajustes** (valores por defecto, intervalo Spansh/TTL/polling, sincronización, simulación del comandante y diagnóstico). `route`/`enroute` se muestran como próximamente.
 - Endpoints: `GET /api/health`, `GET /api/commander/state`, `GET/PUT /api/settings`, `GET /api/diagnostics`, `PUT/DELETE /api/commander/state/simulation`, `POST /api/ingest/edmc` (requiere `X-Bridge-Token`), `POST /api/sync/spansh`, `GET /api/sync/status`, `GET /api/stations`, `GET /api/stations/{market_id}`, `GET /api/stations/{market_id}/market`, `POST /api/stations/{market_id}/refresh`, `POST /api/routes/loops` (202 + `job_id`), `GET /api/routes/jobs/{job_id}`, `POST /api/routes/jobs/{job_id}/cancel`; `POST /api/routes/route` y `/enroute` responden `501` en el MVP. Ninguna respuesta devuelve el token.
 - Sincronización UC inicial (≈1–2 min, ≤1 req/s): `POST /api/sync/spansh` con `{"kind":"all"}`; el progreso se consulta en `GET /api/sync/status`.
 - Planificador de loops: crear job con `POST /api/routes/loops` (p. ej. `{"origin":{"type":"system","system_id64":3382588642010},"loop_size":2,"top":5}`) y consultar `GET /api/routes/jobs/{job_id}` hasta `status=done`; `cargo_capacity`, `credits` y `max_hop_distance_ly` omitidos usan el estado del comandante (`simulation=true` usa `simulation_overrides`). Si no hay resultados, la respuesta incluye `reasons` y `suggestions`.
@@ -77,4 +78,4 @@ cd frontend; npm install; npm run build; cd ..
 
 ## Próximo paso
 
-Fase 5 (frontend: estado del comandante, ajustes, estaciones y planificador de `loops` con polling del job). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).
+Fase 6 (endurecimiento y release local: tests de integración con fixtures Spansh/EDMC, pruebas de outbox/replay y seguridad, scripts y checklist de aceptación del MVP). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).

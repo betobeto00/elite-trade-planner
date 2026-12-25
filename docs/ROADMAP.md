@@ -1,6 +1,6 @@
 # Roadmap y plan de trabajo — Elite Trade Planner
 
-- **Versión:** 1.2 (2026-12-25; Fases 0–4 completadas en backend, Fase 5 siguiente)
+- **Versión:** 1.3 (2026-12-25; Fases 0–5 completadas, Fase 6 siguiente)
 - **Objetivo del MVP:** estado del comandante vía EDMC/journals + estaciones UC con mercado + frescura como ítem + planificador local de `loops` con extremos estación/sistema en las 4 combinaciones.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Brechas](BRECHAS.md), [Herramientas](HERRAMIENTAS.md)
 
@@ -102,7 +102,17 @@
 
 ## Fase 5 — Frontend MVP
 
-**Estado:** siguiente fase (pendiente).
+**Estado:** completada y verificada en navegador local (2026-12-25).
+
+Implementación real (React 19 + TypeScript + Vite, sin librerías adicionales; `frontend/src/`):
+
+- Cliente API tipado (`api.ts`) con manejo uniforme de errores `{error:{code,message}}`, tipos de estaciones, mercados, comandante, ajustes, sincronización, jobs y resultados; utilidades de formato español y exportación CSV/JSON (`format.ts`).
+- Componentes reutilizables: `FreshnessItem` (fecha, edad, estado y fuente), `DangerBadge` (índice con desglose) y `JobProgress` (etapa, contadores, barra de progreso y estado).
+- **Panel**: estado del comandante con etiqueta/fuente/antigüedad y overrides de simulación, salud del backend y puente EDMC, resumen de la última sincronización y accesos rápidos.
+- **Estaciones UC**: filtros de origen, radio, antigüedad (ajuste/días/sin límite con aviso), pad, planetarias, portaaviones/acceso restringido, permiso, prohibidas, frescura desconocida, distancia de llegada y peligro; tabla paginada con frescura y peligro; detalle con mercado, refresco manual, avisos de `cache_stale` y botones «Origen»/«Destino» que abren el Planificador con la estación precargada.
+- **Planificador**: modo `loops` (los otros dos como «próximamente»); extremos estación/sistema (market_id, id64 o nombres); destino opcional; búsqueda, bodega, créditos, rango y simulación; filtros y límites con semántica ajuste/sin límite/valor; polling del job, cancelación, barra de progreso; resultados con totales, capital pico, saltos, frescura/peligro por tramo, avisos, motivos/sugerencias sin resultados, copiar ruta y exportar CSV/JSON.
+- **Ajustes**: edición de valores por defecto y de Spansh/TTL/polling; sincronización `all`/`systems`/`stations` con progreso automático; overrides de simulación (guardar/limpiar); diagnóstico con contadores, últimos jobs y log redactado.
+- Build servido por FastAPI en `/` (`frontend/dist`, ignorado por git; requiere `npm run build` tras clonar). Verificado con `npm run lint`, `npm run build` (`tsc -b && vite build`) y navegador headless contra el backend real: Panel, Estaciones con detalle de mercado, Planificador lanzando un job real con resultados y Ajustes; el botón «Origen» precarga la estación en el Planificador.
 
 - Cliente API tipado; vistas Panel, Estaciones UC, Planificador, Ajustes.
 - `FreshnessItem` y `DangerBadge` reutilizables; frescura visible en todas las estaciones, tramos, ruta y tabla.
@@ -111,11 +121,13 @@
 - Progreso de job, estados vacíos con motivo y filtros a relajar, error/reintento; polling de estado y jobs.
 - Build servido por FastAPI en producción local; sin secretos en el bundle.
 
-**Criterio de salida:** recorrido completo en navegador local: ver estado actual → listar estaciones UC cercanas con frescura → planificar loop → ver resultados con todos los ítems.
+**Criterio de salida:** recorrido completo en navegador local: ver estado actual → listar estaciones UC cercanas con frescura → planificar loop → ver resultados con todos los ítems. **Cumplido (2026-12-25).**
 
 ---
 
 ## Fase 6 — Endurecimiento y release local
+
+**Estado:** siguiente fase (pendiente).
 
 - Tests de integración con fixtures Spansh (página 0/1, 400, job queued→done) y EDMC.
 - Pruebas de outbox/replay, dedupe, estado obsoleto, datos viejos y seguridad (token, bind).

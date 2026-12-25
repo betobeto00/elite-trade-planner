@@ -152,7 +152,7 @@ Deben existir en API, modelo y UI (con defaults conservadores revisables):
 
 ## 5. Lista mínima antes de programar el MVP
 
-**Estado (2026-12-25): puntos 1–6 y 8–10 implementados y verificados en backend (Fases 0–4); el punto 7 (atributos visibles y advertencias de navegación en UI) queda para el frontend (Fase 5), igual que la parte visual de 9 y de 8.**
+**Estado (2026-12-25): puntos 1–10 implementados y verificados en backend y frontend (Fases 0–5).**
 
 1. Planificador UC local + caché de mercados bajo demanda (no depender de `/trade/loops`). *(Fase 4)*
 2. Filtros de elegibilidad (planetary, player-owned/restricted, permit, prohibited, pads, distance to arrival). *(Fase 4)*
@@ -160,7 +160,7 @@ Deben existir en API, modelo y UI (con defaults conservadores revisables):
 4. Commodities normalizadas (clave + display). *(Fase 3)*
 5. Frescura como ítem en estación/tramo/ruta, con timestamps normalizados y fuente. *(Fases 3–4)*
 6. Peligro actual con desglose; campos Thargoid/Powerplay guardados pero fuera del score. *(Fases 3–4)*
-7. Atributos de estación visibles y advertencias de navegación (saltos, combustible, distancia LS). *(backend listo; UI en Fase 5)*
-8. EDMC enviando estado y mercados visitados; journals como respaldo. *(Fases 2–3 backend; UI en Fase 5)*
-9. Mensajes de “sin resultados” con motivos y opción de relajar filtros. *(`reasons`/`suggestions` en Fase 4; UI en Fase 5)*
+7. Atributos de estación visibles y advertencias de navegación (saltos, combustible, distancia LS). *(Fases 3–5)*
+8. EDMC enviando estado y mercados visitados; journals como respaldo. *(Fases 2–5)*
+9. Mensajes de “sin resultados” con motivos y opción de relajar filtros. *(Fases 4–5)*
 10. Tests con fixtures Spansh/EDMC y verificación de que ningún secreto entra en repo/logs/respuestas. *(117 tests sin red)*

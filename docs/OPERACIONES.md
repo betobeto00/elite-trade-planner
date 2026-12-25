@@ -106,15 +106,16 @@ uvicorn app.main:app --host 127.0.0.1 --port 8787
 1. `GET /api/health` → `status: ok`.
 2. `GET /api/commander/state` → muestra Mandalay, Rajito, rango ~53.51 ly (o el estado actual si se jugó después).
 3. Lanzar sincronización Spansh (`POST /api/sync/spansh` o botón en Ajustes/Estaciones); tarda ~1–2 min a ≤1 req/s y descarga ~140–150 MB. Al terminar, `GET /api/sync/status` debe mostrar cifras coherentes con el censo (referencia 2026-12-25: `systems_uc=522`, `stations_uc=1738`, `stations_with_market=1529` (flag), `stations_with_market_data=1399`, `market_quotes=266940`, `extra_systems=19` sistemas no UC con estaciones UC, `skipped_stations=0`). Comprobar `GET /api/stations/3224557824/market` (Reeves Orbital) y `GET /api/stations?origin=3382588642010`.
-4. Planificador: `POST /api/routes/loops` con `{"origin":{"type":"system","system_id64":3382588642010},"loop_size":2,"max_price_age_days":null}` devuelve `202` y `job_id`; `GET /api/routes/jobs/{job_id}` hasta `status=done`. Como los mercados UC pueden tener datos antiguos y el origen del comandante puede no tener ciclos cerrados en el grafo acotado, probar también con una estación con ciclo conocido (referencia 2026-12-25: `origin={"type":"station","market_id":4209187843}` (Wise Beacon) → 3 loops de 2 paradas, 57 024 CR, 27 320 CR de capital pico). Un job debe terminar en segundos si no hay que refrescar mercados; si refresca, respeta ≤1 req/s y el máximo de 10 descargas por job.
-4. Abrir una estación conocida (p. ej. `market_id 3224557824`, Reeves Orbital en Rajito, ~85 commodities, `market_updated_at 2026-12-23T22:46:40Z`) y verificar mercado + **Frescura del mercado** (fecha, edad, estado, fuente).
-5. Planificar un loop:
-   - Origen: Rajito (sistema) o Reeves Orbital (estación).
+4. Abrir `http://127.0.0.1:8787/` en el navegador: **Panel** muestra estado del comandante, salud y resumen UC; **Estaciones UC** lista con filtros; **Planificador** crea jobs; **Ajustes** guarda configuración, sincroniza y muestra diagnóstico.
+5. Planificador por API: `POST /api/routes/loops` con `{"origin":{"type":"system","system_id64":3382588642010},"loop_size":2}` devuelve `202` y `job_id`; `GET /api/routes/jobs/{job_id}` hasta `status=done`. Como los mercados UC pueden tener datos antiguos y el origen del comandante puede no tener ciclos cerrados en el grafo acotado, probar también con una estación con ciclo conocido (referencia 2026-12-25: `origin={"type":"station","market_id":4209187843}` (Wise Beacon) → 3 loops de 2 paradas, 57 024 CR, 27 320 CR de capital pico). Un job debe terminar en segundos si no hay que refrescar mercados; si refresca, respeta ≤1 req/s y el máximo de 10 descargas por job.
+6. Abrir una estación conocida (p. ej. `market_id 3224557824`, Reeves Orbital en Rajito, ~85 commodities, `market_updated_at 2026-12-23T22:46:40Z`) y verificar mercado + **Frescura del mercado** (fecha, edad, estado, fuente).
+7. Planificar un loop desde la pestaña Planificador:
+   - Origen: Rajito (sistema) o una estación (botón «Origen» en Estaciones UC).
    - Destino: vacío o una estación/sistema UC; probar las 4 combinaciones.
    - Radio 100 ly, antigüedad máxima 30 días (solo 172 estaciones UC con datos cumplen ≤30 días; si no hay resultados, ampliar con advertencia).
-   - Resultado con estación concreta, beneficio, saltos, frescura y peligro.
-6. Apagar backend, jugar/abrir EDMC un momento, arrancar backend: confirmar reenvío desde outbox y estado actualizado.
-7. Apagar EDMC y abrir backend: confirmar lectura de journals y etiqueta de estado/antigüedad.
+   - Resultado con estación concreta, beneficio, capital pico, saltos, frescura y peligro por tramo; exportar CSV/JSON.
+8. Apagar backend, jugar/abrir EDMC un momento, arrancar backend: confirmar reenvío desde outbox y estado actualizado.
+9. Apagar EDMC y abrir backend: confirmar lectura de journals y etiqueta de estado/antigüedad.
 
 ---
 
