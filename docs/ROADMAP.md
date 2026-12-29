@@ -1,8 +1,8 @@
 # Roadmap y plan de trabajo — Elite Trade Planner
 
-- **Versión:** 1.3 (2026-12-25; Fases 0–5 completadas, Fase 6 siguiente)
+- **Versión:** 1.6 (2026-12-29; Fases 0–5 del MVP completadas, Fase 6 siguiente; anexo Guía de Ingeniería con E0 aprobada y E1 implementado)
 - **Objetivo del MVP:** estado del comandante vía EDMC/journals + estaciones UC con mercado + frescura como ítem + planificador local de `loops` con extremos estación/sistema en las 4 combinaciones.
-- **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Brechas](BRECHAS.md), [Herramientas](HERRAMIENTAS.md)
+- **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Brechas](BRECHAS.md), [Herramientas](HERRAMIENTAS.md), [Roadmap del anexo de Ingeniería](ingenieria/ROADMAP.md)
 
 ---
 
@@ -151,6 +151,16 @@ Implementación real (React 19 + TypeScript + Vite, sin librerías adicionales; 
 8. **Mapa/gráfico** de sistemas UC y radio; exportar CSV.
 9. **Overlay EDMC** o notificación al llegar a estación con frescura.
 10. **Migración híbrida opcional a Railway (D-019):** backend + SQLite con volumen single replica, plugin EDMC local por HTTPS, autenticación de UI/API, TLS y backups; fuera del MVP local-first.
+
+---
+
+## Anexo — Guía de Ingeniería (módulo separado)
+
+**Estado:** E0 aprobada y E1 (fundaciones locales) implementado el 2026-12-29; E2–E8 pendientes. No forma parte del MVP local ni modifica sus fases.
+
+- **Qué es:** módulo anexo que importa builds de EDSY/SLEF/journal y calcula en vivo materiales, ingenieros y cadenas de desbloqueo usando los journals del comandante. Sustituye la consulta manual representada por [INGENIERIA_KRATI.md](INGENIERIA_KRATI.md).
+- **Encuadre:** mismo repo, carpeta `engineering/`, backend/SQLite/frontend propios; prototipo 100 % local y sin auth (E1–E6); nube Railway + Supabase solo en E7 (D-024, D-029).
+- **Documentación completa y fases E0–E8:** [docs/ingenieria/ROADMAP.md](ingenieria/ROADMAP.md), [requisitos](ingenieria/REQUISITOS.md), [arquitectura](ingenieria/ARQUITECTURA.md), [modelo de datos](ingenieria/MODELO_DATOS.md), [API](ingenieria/API.md), [fuentes](ingenieria/FUENTES_DATOS.md), [operaciones](ingenieria/OPERACIONES.md).
 
 ---
 

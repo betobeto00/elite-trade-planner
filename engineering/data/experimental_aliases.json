@@ -1,0 +1,1146 @@
+{
+  "version": "2026-12-29",
+  "aliases": [
+    {
+      "module_type": "Armour",
+      "alias_key": "angled-plating",
+      "experimental_id": "armour-angled-plating",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Angled Plating)"
+    },
+    {
+      "module_type": "Armour",
+      "alias_key": "deep-plating",
+      "experimental_id": "armour-deep-plating",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Deep Plating)"
+    },
+    {
+      "module_type": "Armour",
+      "alias_key": "layered-plating",
+      "experimental_id": "armour-layered-plating",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Layered Plating)"
+    },
+    {
+      "module_type": "Armour",
+      "alias_key": "reflective-plating",
+      "experimental_id": "armour-reflective-plating",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Reflective Plating)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "concordant-sequence",
+      "experimental_id": "beam-laser-concordant-sequence",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Concordant Sequence)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "double-braced",
+      "experimental_id": "beam-laser-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "flow-control",
+      "experimental_id": "beam-laser-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "oversized",
+      "experimental_id": "beam-laser-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "regeneration-sequence",
+      "experimental_id": "beam-laser-regeneration-sequence",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Regeneration Sequence)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "special-beamlaser-thermalvent",
+      "experimental_id": "beam-laser-thermal-vent",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "stripped-down",
+      "experimental_id": "beam-laser-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "thermal-conduit",
+      "experimental_id": "beam-laser-thermal-conduit",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Conduit)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "thermal-shock",
+      "experimental_id": "beam-laser-thermal-shock",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Shock)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "thermal-vent",
+      "experimental_id": "beam-laser-thermal-vent",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Vent)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "concordant-sequence",
+      "experimental_id": "burst-laser-concordant-sequence",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Concordant Sequence)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "double-braced",
+      "experimental_id": "burst-laser-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "flow-control",
+      "experimental_id": "burst-laser-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "inertial-impact",
+      "experimental_id": "burst-laser-inertial-impact",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Inertial Impact)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "multi-servos",
+      "experimental_id": "burst-laser-multi-servos",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-Servos)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "oversized",
+      "experimental_id": "burst-laser-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "phasing-sequence",
+      "experimental_id": "burst-laser-phasing-sequence",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Phasing Sequence)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "scramble-spectrum",
+      "experimental_id": "burst-laser-scramble-spectrum",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Scramble Spectrum)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "stripped-down",
+      "experimental_id": "burst-laser-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "thermal-shock",
+      "experimental_id": "burst-laser-thermal-shock",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Shock)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "auto-loader",
+      "experimental_id": "cannon-auto-loader",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Auto Loader)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "dispersal-field",
+      "experimental_id": "cannon-dispersal-field",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Dispersal Field)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "double-braced",
+      "experimental_id": "cannon-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "flow-control",
+      "experimental_id": "cannon-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "force-shell",
+      "experimental_id": "cannon-force-shell",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Force Shell)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "high-yield-shell",
+      "experimental_id": "cannon-high-yield-shell",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (High Yield Shell)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "multi-servos",
+      "experimental_id": "cannon-multi-servos",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-Servos)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "oversized",
+      "experimental_id": "cannon-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "smart-rounds",
+      "experimental_id": "cannon-smart-rounds",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Smart Rounds)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "stripped-down",
+      "experimental_id": "cannon-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "thermal-cascade",
+      "experimental_id": "cannon-thermal-cascade",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Cascade)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "corrosive-shell",
+      "experimental_id": "fragment-cannon-corrosive-shell",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Corrosive Shell)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "dazzle-shell",
+      "experimental_id": "fragment-cannon-dazzle-shell",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Dazzle Shell)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "double-braced",
+      "experimental_id": "fragment-cannon-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "drag-munition",
+      "experimental_id": "fragment-cannon-drag-munition",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Drag Munition)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "flow-control",
+      "experimental_id": "fragment-cannon-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "incendiary-rounds",
+      "experimental_id": "fragment-cannon-incendiary-rounds",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Incendiary Rounds)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "multi-servos",
+      "experimental_id": "fragment-cannon-multi-servos",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-Servos)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "oversized",
+      "experimental_id": "fragment-cannon-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "screening-shell",
+      "experimental_id": "fragment-cannon-screening-shell",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Screening Shell)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "stripped-down",
+      "experimental_id": "fragment-cannon-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "deep-charge",
+      "experimental_id": "frame-shift-drive-deep-charge",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Deep Charge)"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "double-braced",
+      "experimental_id": "frame-shift-drive-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "mass-manager",
+      "experimental_id": "frame-shift-drive-mass-manager",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Mass Manager)"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "special-fsd-heavy",
+      "experimental_id": "frame-shift-drive-deep-charge",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "special-fsd-mass-manager",
+      "experimental_id": "frame-shift-drive-mass-manager",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "stripped-down",
+      "experimental_id": "frame-shift-drive-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "thermal-spread",
+      "experimental_id": "frame-shift-drive-thermal-spread",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Spread)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "angled-plating",
+      "experimental_id": "hull-reinforcement-package-angled-plating",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Angled Plating)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "deep-plating",
+      "experimental_id": "hull-reinforcement-package-deep-plating",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Deep Plating)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "layered-plating",
+      "experimental_id": "hull-reinforcement-package-layered-plating",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Layered Plating)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "reflective-plating",
+      "experimental_id": "hull-reinforcement-package-reflective-plating",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Reflective Plating)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "double-braced",
+      "experimental_id": "mine-launcher-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "emissive-munitions",
+      "experimental_id": "mine-launcher-emissive-munitions",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Emissive Munitions)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "flow-control",
+      "experimental_id": "mine-launcher-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "ion-disruptor",
+      "experimental_id": "mine-launcher-ion-disruptor",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Ion Disruptor)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "overload-munitions",
+      "experimental_id": "mine-launcher-overload-munitions",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Overload Munitions)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "oversized",
+      "experimental_id": "mine-launcher-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "radiant-canister",
+      "experimental_id": "mine-launcher-radiant-canister",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Radiant Canister)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "reverberating-cascade",
+      "experimental_id": "mine-launcher-reverberating-cascade",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Reverberating Cascade)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "shift-lock-canister",
+      "experimental_id": "mine-launcher-shift-lock-canister",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Shift-Lock Canister)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "stripped-down",
+      "experimental_id": "mine-launcher-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "double-braced",
+      "experimental_id": "missile-rack-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "drag-munition-seeker-only",
+      "experimental_id": "missile-rack-drag-munition-seeker-only",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Drag Munition (Seeker only))"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "emissive-munitions",
+      "experimental_id": "missile-rack-emissive-munitions",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Emissive Munitions)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "flow-control",
+      "experimental_id": "missile-rack-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "fsd-interrupt-dumbfire-only",
+      "experimental_id": "missile-rack-fsd-interrupt-dumbfire-only",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (FSD Interrupt (Dumbfire only))"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "multi-servos",
+      "experimental_id": "missile-rack-multi-servos",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-Servos)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "overload-munitions",
+      "experimental_id": "missile-rack-overload-munitions",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Overload Munitions)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "oversized",
+      "experimental_id": "missile-rack-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "penetrator-munitions-dumbfire-only",
+      "experimental_id": "missile-rack-penetrator-munitions-dumbfire-only",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Penetrator Munitions (Dumbfire only))"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "stripped-down",
+      "experimental_id": "missile-rack-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "thermal-cascade",
+      "experimental_id": "missile-rack-thermal-cascade",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Cascade)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "auto-loader",
+      "experimental_id": "multi-cannon-auto-loader",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Auto Loader)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "corrosive-shell",
+      "experimental_id": "multi-cannon-corrosive-shell",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Corrosive Shell)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "double-braced",
+      "experimental_id": "multi-cannon-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "emissive-munitions",
+      "experimental_id": "multi-cannon-emissive-munitions",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Emissive Munitions)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "flow-control",
+      "experimental_id": "multi-cannon-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "incendiary-rounds",
+      "experimental_id": "multi-cannon-incendiary-rounds",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Incendiary Rounds)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "multi-servos",
+      "experimental_id": "multi-cannon-multi-servos",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-Servos)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "oversized",
+      "experimental_id": "multi-cannon-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "smart-rounds",
+      "experimental_id": "multi-cannon-smart-rounds",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Smart Rounds)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "special-multicannon-autoloader",
+      "experimental_id": "multi-cannon-auto-loader",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "special-multicannon-corrosiveshell",
+      "experimental_id": "multi-cannon-corrosive-shell",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "stripped-down",
+      "experimental_id": "multi-cannon-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "thermal-shock",
+      "experimental_id": "multi-cannon-thermal-shock",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Shock)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "dazzle-shell",
+      "experimental_id": "plasma-accelerator-dazzle-shell",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Dazzle Shell)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "dispersal-field",
+      "experimental_id": "plasma-accelerator-dispersal-field",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Dispersal Field)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "double-braced",
+      "experimental_id": "plasma-accelerator-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "flow-control",
+      "experimental_id": "plasma-accelerator-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "multi-servos",
+      "experimental_id": "plasma-accelerator-multi-servos",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-Servos)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "oversized",
+      "experimental_id": "plasma-accelerator-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "phasing-sequence",
+      "experimental_id": "plasma-accelerator-phasing-sequence",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Phasing Sequence)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "plasma-slug",
+      "experimental_id": "plasma-accelerator-plasma-slug",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Plasma Slug)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "stripped-down",
+      "experimental_id": "plasma-accelerator-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "target-lock-breaker",
+      "experimental_id": "plasma-accelerator-target-lock-breaker",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Target Lock Breaker)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "thermal-conduit",
+      "experimental_id": "plasma-accelerator-thermal-conduit",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Conduit)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "cluster-capacitor",
+      "experimental_id": "power-distributor-cluster-capacitor",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Cluster Capacitor)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "double-braced",
+      "experimental_id": "power-distributor-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "flow-control",
+      "experimental_id": "power-distributor-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "stripped-down",
+      "experimental_id": "power-distributor-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "super-conduits",
+      "experimental_id": "power-distributor-super-conduits",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Super Conduits)"
+    },
+    {
+      "module_type": "Power Plant",
+      "alias_key": "double-braced",
+      "experimental_id": "power-plant-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Power Plant",
+      "alias_key": "monstered",
+      "experimental_id": "power-plant-monstered",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Monstered)"
+    },
+    {
+      "module_type": "Power Plant",
+      "alias_key": "stripped-down",
+      "experimental_id": "power-plant-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Power Plant",
+      "alias_key": "thermal-spread",
+      "experimental_id": "power-plant-thermal-spread",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Spread)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "concordant-sequence",
+      "experimental_id": "pulse-laser-concordant-sequence",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Concordant Sequence)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "double-braced",
+      "experimental_id": "pulse-laser-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "emissive-munitions",
+      "experimental_id": "pulse-laser-emissive-munitions",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Emissive Munitions)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "flow-control",
+      "experimental_id": "pulse-laser-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "multi-servos",
+      "experimental_id": "pulse-laser-multi-servos",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-Servos)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "oversized",
+      "experimental_id": "pulse-laser-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "phasing-sequence",
+      "experimental_id": "pulse-laser-phasing-sequence",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Phasing Sequence)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "scramble-spectrum",
+      "experimental_id": "pulse-laser-scramble-spectrum",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Scramble Spectrum)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "stripped-down",
+      "experimental_id": "pulse-laser-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "thermal-shock",
+      "experimental_id": "pulse-laser-thermal-shock",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Shock)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "double-braced",
+      "experimental_id": "rail-gun-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "feedback-cascade",
+      "experimental_id": "rail-gun-feedback-cascade",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Feedback Cascade)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "flow-control",
+      "experimental_id": "rail-gun-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "multi-servos",
+      "experimental_id": "rail-gun-multi-servos",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-Servos)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "oversized",
+      "experimental_id": "rail-gun-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "plasma-slug",
+      "experimental_id": "rail-gun-plasma-slug",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Plasma Slug)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "stripped-down",
+      "experimental_id": "rail-gun-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "super-penetrator",
+      "experimental_id": "rail-gun-super-penetrator",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Super Penetrator)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "blast-block",
+      "experimental_id": "shield-booster-blast-block",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Blast Block)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "double-braced",
+      "experimental_id": "shield-booster-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "flow-control",
+      "experimental_id": "shield-booster-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "force-block",
+      "experimental_id": "shield-booster-force-block",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Force Block)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "special-shieldbooster-blastblock",
+      "experimental_id": "shield-booster-blast-block",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "special-shieldbooster-forceblock",
+      "experimental_id": "shield-booster-force-block",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "special-shieldbooster-supercapacitor",
+      "experimental_id": "shield-booster-super-capacitor",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "special-shieldbooster-thermoblock",
+      "experimental_id": "shield-booster-thermo-block",
+      "source": "journal",
+      "notes": "Alias de ExperimentalEffect/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "super-capacitor",
+      "experimental_id": "shield-booster-super-capacitor",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Super Capacitor)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "thermo-block",
+      "experimental_id": "shield-booster-thermo-block",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermo Block)"
+    },
+    {
+      "module_type": "Shield Cell Bank",
+      "alias_key": "boss-cells",
+      "experimental_id": "shield-cell-bank-boss-cells",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Boss Cells)"
+    },
+    {
+      "module_type": "Shield Cell Bank",
+      "alias_key": "double-braced",
+      "experimental_id": "shield-cell-bank-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Shield Cell Bank",
+      "alias_key": "flow-control",
+      "experimental_id": "shield-cell-bank-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Shield Cell Bank",
+      "alias_key": "recycling-cells",
+      "experimental_id": "shield-cell-bank-recycling-cells",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Recycling Cells)"
+    },
+    {
+      "module_type": "Shield Cell Bank",
+      "alias_key": "stripped-down",
+      "experimental_id": "shield-cell-bank-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "double-braced",
+      "experimental_id": "shield-generator-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "fast-charge",
+      "experimental_id": "shield-generator-fast-charge",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Fast Charge)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "force-block",
+      "experimental_id": "shield-generator-force-block",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Force Block)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "hi-cap",
+      "experimental_id": "shield-generator-hi-cap",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Hi-cap)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "lo-draw",
+      "experimental_id": "shield-generator-lo-draw",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Lo-draw)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "multi-weave",
+      "experimental_id": "shield-generator-multi-weave",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Multi-weave)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "stripped-down",
+      "experimental_id": "shield-generator-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "thermo-block",
+      "experimental_id": "shield-generator-thermo-block",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermo Block)"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "double-braced",
+      "experimental_id": "thrusters-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "drag-drives",
+      "experimental_id": "thrusters-drag-drives",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Drag Drives)"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "drive-distributors",
+      "experimental_id": "thrusters-drive-distributors",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Drive Distributors)"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "stripped-down",
+      "experimental_id": "thrusters-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "thermal-spread",
+      "experimental_id": "thrusters-thermal-spread",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Thermal Spread)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "double-braced",
+      "experimental_id": "torpedo-pylon-double-braced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Double Braced)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "flow-control",
+      "experimental_id": "torpedo-pylon-flow-control",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Flow Control)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "mass-lock-munition",
+      "experimental_id": "torpedo-pylon-mass-lock-munition",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Mass Lock Munition)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "oversized",
+      "experimental_id": "torpedo-pylon-oversized",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Oversized)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "penetrator-payload",
+      "experimental_id": "torpedo-pylon-penetrator-payload",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Penetrator Payload)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "reverberating-cascade",
+      "experimental_id": "torpedo-pylon-reverberating-cascade",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Reverberating Cascade)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "stripped-down",
+      "experimental_id": "torpedo-pylon-stripped-down",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del experimental (Stripped Down)"
+    }
+  ]
+}

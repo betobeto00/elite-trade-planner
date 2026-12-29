@@ -5,6 +5,7 @@
 - **Autenticación:** solo `POST /api/ingest/edmc` exige `X-Bridge-Token` (secreto local). El resto es accesible únicamente desde loopback.
 - **Acceso local:** se rechaza con `403` cualquier petición que no venga de loopback o cuyo `Host` no sea `127.0.0.1`, `localhost` o `[::1]` (mitiga DNS rebinding). CORS solo permite el origen exacto `http://127.0.0.1:5173` / `http://localhost:5173` de desarrollo.
 - **Relacionados:** [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [Requisitos](REQUISITOS.md), [Herramientas](HERRAMIENTAS.md), [Brechas](BRECHAS.md)
+- **Anexo:** el módulo Guía de Ingeniería tiene su propio contrato en `http://127.0.0.1:8788/api` (servicio separado); ver [docs/ingenieria/API.md](ingenieria/API.md).
 
 ## 0. Objetos comunes
 

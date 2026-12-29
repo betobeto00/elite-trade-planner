@@ -1,8 +1,8 @@
 # Requisitos — Elite Trade Planner (Union Cosmos)
 
-- **Versión:** 1.2 (2026-12-25; Fases 0–5 implementadas en backend y frontend; Fase 6 pendiente)
-- **Estado:** requisitos implementados y verificados hasta Fase 5; ver "Estado de implementación" en §8
-- **Documentos relacionados:** [Investigación](../INVESTIGACION.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Roadmap](ROADMAP.md), [Herramientas](HERRAMIENTAS.md), [Brechas](BRECHAS.md)
+- **Versión:** 1.3 (2026-12-29; Fases 0–5 del MVP implementadas, Fase 6 pendiente; añadida referencia al anexo Guía de Ingeniería)
+- **Estado:** requisitos del MVP implementados y verificados hasta Fase 5; ver "Estado de implementación" en §8. El anexo de Ingeniería tiene requisitos propios en [docs/ingenieria/REQUISITOS.md](ingenieria/REQUISITOS.md)
+- **Documentos relacionados:** [Investigación](../INVESTIGACION.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Modelo de datos](MODELO_DATOS.md), [Roadmap](ROADMAP.md), [Herramientas](HERRAMIENTAS.md), [Brechas](BRECHAS.md), [Guía de Ingeniería](ingenieria/README.md)
 
 ---
 
@@ -266,7 +266,7 @@ La app corre solo en el equipo del usuario (`127.0.0.1`), sin backend remoto ni 
 - Descarga de dumps galácticos de Spansh (~1.09 GB).
 - Multiusuario, acceso remoto, autenticación de usuarios web y despliegue cloud (Railway con volumen solo como migración híbrida futura, D-019).
 - Peligro basado en datos Thargoid en vivo (se puede añadir como factor futuro).
-- Optimización de naves/outfitting, ingeniería, materiales, exploración.
+- Optimización de naves/outfitting, ingeniería, materiales, exploración en el MVP. La **Guía de Ingeniería** (importar builds EDSY, materiales, ingenieros y desbloqueos) es un **módulo anexo separado**, con su propia documentación en [docs/ingenieria/REQUISITOS.md](ingenieria/REQUISITOS.md) y su propio roadmap (E0–E8), fuera de las fases de este MVP.
 
 ---
 

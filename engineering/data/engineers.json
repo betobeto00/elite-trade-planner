@@ -1,0 +1,929 @@
+{
+  "verified_at": "2026-12-29",
+  "engineers": [
+    {
+      "id": "bill-turner",
+      "ed_id": 300010,
+      "edengineer_name": "Bill Turner",
+      "display_name": "Bill Turner",
+      "journal_name": null,
+      "system": "Alioth",
+      "station": "Turner Metallics Inc",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Selene Jean",
+      "requirements": [
+        {
+          "kind": "faction_reputation",
+          "auto_detectable": false,
+          "target": "Alliance",
+          "value": "Friendly"
+        },
+        {
+          "kind": "permit",
+          "auto_detectable": false,
+          "target": "Alioth",
+          "value": "Aliado con Alioth Independents",
+          "notes": "Permiso de sistema: Aliado con Alioth Independents"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 50,
+          "unit": "t",
+          "item_name": "Bromellite"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Bill_Turner",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "broo-tarquin",
+      "ed_id": 300030,
+      "edengineer_name": "Broo Tarquin",
+      "display_name": "Broo Tarquin",
+      "journal_name": null,
+      "system": "Muang",
+      "station": "Broo's Legacy",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Hera Tani",
+      "requirements": [
+        {
+          "kind": "activity_rank",
+          "auto_detectable": false,
+          "target": "combat",
+          "value": "Competent",
+          "notes": "Rango de combat Competent o superior"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 50,
+          "unit": "t",
+          "item_name": "Fujin Tea"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Broo_Tarquin",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "chloe-sedesi",
+      "ed_id": 300300,
+      "edengineer_name": "Chloe Sedesi",
+      "display_name": "Chloe Sedesi",
+      "journal_name": null,
+      "system": "Shenve",
+      "station": "Cinder Dock",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Marco Qwent",
+      "requirements": [
+        {
+          "kind": "distance_ly",
+          "auto_detectable": false,
+          "value": "5000",
+          "quantity": 5000,
+          "unit": "ly",
+          "notes": "Alcanzar al menos 5000 años luz desde el sistema de inicio"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 25,
+          "unit": "t",
+          "item_name": "Sensor Fragments"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Chloe_Sedesi",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "colonel-bris-dekker",
+      "ed_id": 300140,
+      "edengineer_name": "Colonel Bris Dekker",
+      "display_name": "Colonel Bris Dekker",
+      "journal_name": null,
+      "system": "Sol",
+      "station": "Dekker's Yard",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Juri Ishmaak",
+      "requirements": [
+        {
+          "kind": "faction_reputation",
+          "auto_detectable": false,
+          "target": "Federation",
+          "value": "Friendly"
+        },
+        {
+          "kind": "permit",
+          "auto_detectable": false,
+          "target": "Sol",
+          "value": "Permiso de sistema"
+        },
+        {
+          "kind": "credits",
+          "auto_detectable": false,
+          "target": "federal_combat_bonds",
+          "value": "1000000",
+          "quantity": 1000000,
+          "unit": "cr",
+          "notes": "Entregar 1.000.000 o 10.000.000 CR en bonos de combate federales"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Colonel_Bris_Dekker",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "didi-vatermann",
+      "ed_id": 300000,
+      "edengineer_name": "Didi Vatermann",
+      "display_name": "Didi Vatermann",
+      "journal_name": null,
+      "system": "Leesti",
+      "station": "Vatermann LLC",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Selene Jean",
+      "requirements": [
+        {
+          "kind": "activity_rank",
+          "auto_detectable": false,
+          "target": "trade",
+          "value": "Merchant",
+          "notes": "Rango de trade Merchant o superior"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 50,
+          "unit": "t",
+          "item_name": "Lavian Brandy"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Didi_Vatermann",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "elvira-martuuk",
+      "ed_id": 300160,
+      "edengineer_name": "Elvira Martuuk",
+      "display_name": "Elvira Martuuk",
+      "journal_name": null,
+      "system": "Khun",
+      "station": "Long Sight Base",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Pública",
+      "requirements": [
+        {
+          "kind": "distance_ly",
+          "auto_detectable": false,
+          "value": "300",
+          "quantity": 300,
+          "unit": "ly",
+          "notes": "Alcanzar al menos 300 años luz desde el sistema de inicio"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 3,
+          "unit": "t",
+          "item_name": "Soontill Relics"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Elvira_Martuuk",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "etienne-dorn",
+      "ed_id": 300290,
+      "edengineer_name": "Etienne Dorn",
+      "display_name": "Etienne Dorn",
+      "journal_name": null,
+      "system": "Los",
+      "station": "Kraken's Retreat",
+      "region": "colonia",
+      "domain": "ship",
+      "discovered": "Referido por Liz Ryder",
+      "requirements": [
+        {
+          "kind": "activity_rank",
+          "auto_detectable": false,
+          "target": "trade",
+          "value": "Dealer",
+          "notes": "Rango de trade Dealer o superior"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 25,
+          "unit": "t",
+          "item_name": "Occupied Escape Pods"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Etienne_Dorn",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "felicity-farseer",
+      "ed_id": 300100,
+      "edengineer_name": "Felicity Farseer",
+      "display_name": "Felicity Farseer",
+      "journal_name": null,
+      "system": "Deciat",
+      "station": "Farseer Inc",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Pública",
+      "requirements": [
+        {
+          "kind": "activity_rank",
+          "auto_detectable": false,
+          "target": "exploration",
+          "value": "Scout",
+          "notes": "Rango de exploration Scout o superior"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 1,
+          "unit": "t",
+          "item_name": "Meta-alloys"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Felicity_Farseer",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "hera-tani",
+      "ed_id": 300090,
+      "edengineer_name": "Hera Tani",
+      "display_name": "Hera Tani",
+      "journal_name": null,
+      "system": "Kuwemaki",
+      "station": "The Jet's Hole",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Liz Ryder",
+      "requirements": [
+        {
+          "kind": "superpower_rank",
+          "auto_detectable": false,
+          "target": "imperial",
+          "value": "Outsider",
+          "notes": "Rango Outsider o superior en la superpotencia imperial"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 50,
+          "unit": "t",
+          "item_name": "Kamitra Cigars"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Hera_Tani",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "juri-ishmaak",
+      "ed_id": 300250,
+      "edengineer_name": "Juri Ishmaak",
+      "display_name": "Juri Ishmaak",
+      "journal_name": null,
+      "system": "Giryak",
+      "station": "Pater's Memorial",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Felicity Farseer",
+      "requirements": [
+        {
+          "kind": "bounty_bonds",
+          "auto_detectable": false,
+          "target": "combat_bonds",
+          "value": "50",
+          "quantity": 50,
+          "unit": "bonds",
+          "notes": "Más de 50 bonos de combate"
+        },
+        {
+          "kind": "credits",
+          "auto_detectable": false,
+          "target": "combat_bonds",
+          "value": "100000",
+          "quantity": 100000,
+          "unit": "cr",
+          "notes": "100.000 o 1.000.000 CR en bonos de combate (según condición)"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Juri_Ishmaak",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "lei-cheung",
+      "ed_id": 300120,
+      "edengineer_name": "Lei Cheung",
+      "display_name": "Lei Cheung",
+      "journal_name": null,
+      "system": "Laksak",
+      "station": "Trader's Rest",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por The Dweller",
+      "requirements": [
+        {
+          "kind": "markets_visited",
+          "auto_detectable": false,
+          "target": "markets",
+          "value": "50",
+          "quantity": 50,
+          "unit": "markets",
+          "notes": "Comerciar en más de 50 mercados distintos"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 200,
+          "unit": "t",
+          "item_name": "Gold"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Lei_Cheung",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "liz-ryder",
+      "ed_id": 300080,
+      "edengineer_name": "Liz Ryder",
+      "display_name": "Liz Ryder",
+      "journal_name": null,
+      "system": "Eurybia",
+      "station": "Demolition Unlimited",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Pública",
+      "requirements": [
+        {
+          "kind": "faction_reputation",
+          "auto_detectable": false,
+          "target": "Eurybia Blue Mafia",
+          "value": "Cordial"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 200,
+          "unit": "t",
+          "item_name": "Landmines"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Liz_Ryder",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "lori-jameson",
+      "ed_id": 300230,
+      "edengineer_name": "Lori Jameson",
+      "display_name": "Lori Jameson",
+      "journal_name": null,
+      "system": "Shinrarta Dezhra",
+      "station": "Jameson Base",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Marco Qwent",
+      "requirements": [
+        {
+          "kind": "activity_rank",
+          "auto_detectable": false,
+          "target": "combat",
+          "value": "Dangerous",
+          "notes": "Rango de combat Dangerous o superior"
+        },
+        {
+          "kind": "permit",
+          "auto_detectable": false,
+          "target": "Shinrarta Dezhra",
+          "value": "Permiso de sistema"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 25,
+          "unit": "t",
+          "item_name": "Kongga Ale"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Lori_Jameson",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "marco-qwent",
+      "ed_id": 300200,
+      "edengineer_name": "Marco Qwent",
+      "display_name": "Marco Qwent",
+      "journal_name": null,
+      "system": "Sirius",
+      "station": "Qwent Research Base",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Elvira Martuuk",
+      "requirements": [
+        {
+          "kind": "permit",
+          "auto_detectable": false,
+          "target": "Sirius",
+          "value": "Invitación de Sirius Corporation",
+          "notes": "Permiso de sistema Sirius (invitación de Sirius Corporation)"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 25,
+          "unit": "t",
+          "item_name": "Modular Terminals"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Marco_Qwent",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "marsha-hicks",
+      "ed_id": 300150,
+      "edengineer_name": "Marsha Hicks",
+      "display_name": "Marsha Hicks",
+      "journal_name": null,
+      "system": "Tir",
+      "station": "The Watchtower",
+      "region": "colonia",
+      "domain": "ship",
+      "discovered": "Referido por The Dweller",
+      "requirements": [
+        {
+          "kind": "activity_rank",
+          "auto_detectable": false,
+          "target": "exploration",
+          "value": "Surveyor",
+          "notes": "Rango de exploration Surveyor o superior"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 10,
+          "unit": "t",
+          "item_name": "Osmium",
+          "notes": "Debe ser minado (no comprado)"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Marsha_Hicks",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "mel-brandon",
+      "ed_id": 300280,
+      "edengineer_name": "Mel Brandon",
+      "display_name": "Mel Brandon",
+      "journal_name": null,
+      "system": "Luchtaine",
+      "station": "The Brig",
+      "region": "colonia",
+      "domain": "ship",
+      "discovered": "Referido por Elvira Martuuk",
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "target": "Colonia Council",
+          "value": "Invitación",
+          "notes": "Obtener invitación del Colonia Council"
+        },
+        {
+          "kind": "credits",
+          "auto_detectable": false,
+          "target": "bounty_vouchers",
+          "value": "100000",
+          "quantity": 100000,
+          "unit": "cr",
+          "notes": "Entregar 100.000 CR en bonos de recompensa"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Mel_Brandon",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "petra-olmanova",
+      "ed_id": 300130,
+      "edengineer_name": "Petra Olmanova",
+      "display_name": "Petra Olmanova",
+      "journal_name": null,
+      "system": "Asura",
+      "station": "Sanctuary",
+      "region": "colonia",
+      "domain": "ship",
+      "discovered": "Referido por Tod McQuinn",
+      "requirements": [
+        {
+          "kind": "activity_rank",
+          "auto_detectable": false,
+          "target": "combat",
+          "value": "Expert",
+          "notes": "Rango de combat Expert o superior"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 200,
+          "unit": "t",
+          "item_name": "Progenitor Cells"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Petra_Olmanova",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "professor-palin",
+      "ed_id": 300220,
+      "edengineer_name": "Professor Palin",
+      "display_name": "Professor Palin",
+      "journal_name": null,
+      "system": "Arque",
+      "station": "Abel Laboratory",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Marco Qwent",
+      "requirements": [
+        {
+          "kind": "distance_ly",
+          "auto_detectable": false,
+          "value": "5000",
+          "quantity": 5000,
+          "unit": "ly",
+          "notes": "Alcanzar al menos 5000 años luz desde el sistema de inicio"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 25,
+          "unit": "t",
+          "item_name": "Sensor Fragments"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Professor_Palin",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "ram-tah",
+      "ed_id": 300110,
+      "edengineer_name": "Ram Tah",
+      "display_name": "Ram Tah",
+      "journal_name": null,
+      "system": "Meene",
+      "station": "Phoenix Base",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Lei Cheung",
+      "requirements": [
+        {
+          "kind": "activity_rank",
+          "auto_detectable": false,
+          "target": "exploration",
+          "value": "Surveyor",
+          "notes": "Rango de exploration Surveyor o superior"
+        },
+        {
+          "kind": "material_item",
+          "auto_detectable": true,
+          "quantity": 50,
+          "unit": "units",
+          "item_key": "scandatabanks",
+          "item_name": "Classified Scan Databanks",
+          "notes": "Se compara con el inventario de Materials"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Ram_Tah",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "selene-jean",
+      "ed_id": 300210,
+      "edengineer_name": "Selene Jean",
+      "display_name": "Selene Jean",
+      "journal_name": null,
+      "system": "Kuk",
+      "station": "Prospector's Rest",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Tod McQuinn",
+      "requirements": [
+        {
+          "kind": "mining_tonnes",
+          "auto_detectable": false,
+          "target": "ore",
+          "value": "500",
+          "quantity": 500,
+          "unit": "t",
+          "notes": "Minar al menos 500 t de mineral"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 10,
+          "unit": "t",
+          "item_name": "Painite",
+          "notes": "Debe ser minado (no comprado)"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Selene_Jean",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "the-dweller",
+      "ed_id": 300180,
+      "edengineer_name": "The Dweller",
+      "display_name": "The Dweller",
+      "journal_name": null,
+      "system": "Wyrd",
+      "station": "Black Hide",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Pública",
+      "requirements": [
+        {
+          "kind": "markets_visited",
+          "auto_detectable": false,
+          "target": "black_markets",
+          "value": "5",
+          "quantity": 5,
+          "unit": "markets",
+          "notes": "Comerciar en al menos 5 mercados negros"
+        },
+        {
+          "kind": "credits",
+          "auto_detectable": false,
+          "target": "credits",
+          "value": "500000",
+          "quantity": 500000,
+          "unit": "cr",
+          "notes": "Pagar 500.000 CR"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_The_Dweller",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "the-sarge",
+      "ed_id": 300040,
+      "edengineer_name": "The Sarge",
+      "display_name": "The Sarge",
+      "journal_name": null,
+      "system": "Beta-3 Tucani",
+      "station": "The Beach",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Juri Ishmaak",
+      "requirements": [
+        {
+          "kind": "superpower_rank",
+          "auto_detectable": false,
+          "target": "federation",
+          "value": "Midshipman",
+          "notes": "Rango Midshipman o superior en la superpotencia federation"
+        },
+        {
+          "kind": "material_item",
+          "auto_detectable": true,
+          "quantity": 50,
+          "unit": "units",
+          "item_key": "shieldpatternanalysis",
+          "item_name": "Aberrant Shield Pattern Analysis",
+          "notes": "Se compara con el inventario de Materials"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_The_Sarge",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "tiana-fortune",
+      "ed_id": 300270,
+      "edengineer_name": "Tiana Fortune",
+      "display_name": "Tiana Fortune",
+      "journal_name": null,
+      "system": "Achenar",
+      "station": "Fortune's Loss",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Hera Tani",
+      "requirements": [
+        {
+          "kind": "faction_reputation",
+          "auto_detectable": false,
+          "target": "Empire",
+          "value": "Friendly"
+        },
+        {
+          "kind": "permit",
+          "auto_detectable": false,
+          "target": "Achenar",
+          "value": "Permiso de sistema"
+        },
+        {
+          "kind": "material_item",
+          "auto_detectable": true,
+          "quantity": 50,
+          "unit": "units",
+          "item_key": "decodedemissiondata",
+          "item_name": "Decoded Emission Data",
+          "notes": "Se compara con el inventario de Materials"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Tiana_Fortune",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "tod-mcquinn",
+      "ed_id": 300260,
+      "edengineer_name": "Tod McQuinn",
+      "display_name": "Tod \"The Blaster\" McQuinn",
+      "journal_name": "Tod \"The Blaster\" McQuinn",
+      "system": "Wolf 397",
+      "station": "Trophy Camp",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Pública",
+      "requirements": [
+        {
+          "kind": "bounty_bonds",
+          "auto_detectable": false,
+          "target": "bounty_vouchers",
+          "value": "15",
+          "quantity": 15,
+          "unit": "vouchers",
+          "notes": "Más de 15 bonos de recompensa"
+        },
+        {
+          "kind": "credits",
+          "auto_detectable": false,
+          "target": "bounty_vouchers",
+          "value": "100000",
+          "quantity": 100000,
+          "unit": "cr",
+          "notes": "Entregar 100.000 CR en bonos de recompensa"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Tod_McQuinn",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "id": "zacariah-nemo",
+      "ed_id": 300050,
+      "edengineer_name": "Zacariah Nemo",
+      "display_name": "Zacariah Nemo",
+      "journal_name": null,
+      "system": "Yoru",
+      "station": "Nemo Cyber Party Base",
+      "region": "bubble",
+      "domain": "ship",
+      "discovered": "Referido por Elvira Martuuk",
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "target": "Party of Yoru",
+          "value": "Invitación",
+          "notes": "Obtener invitación de Party of Yoru"
+        },
+        {
+          "kind": "commodity",
+          "auto_detectable": false,
+          "quantity": 25,
+          "unit": "t",
+          "item_name": "Xihe Companions"
+        }
+      ],
+      "source_url": "https://edfieldmanual.com/wiki/Unlocking_Zacariah_Nemo",
+      "verified_at": "2026-12-29"
+    }
+  ],
+  "referrals": [
+    {
+      "engineer_id": "bill-turner",
+      "referrer_id": "selene-jean",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "broo-tarquin",
+      "referrer_id": "hera-tani",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "chloe-sedesi",
+      "referrer_id": "marco-qwent",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "colonel-bris-dekker",
+      "referrer_id": "juri-ishmaak",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "didi-vatermann",
+      "referrer_id": "selene-jean",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "etienne-dorn",
+      "referrer_id": "liz-ryder",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "hera-tani",
+      "referrer_id": "liz-ryder",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "juri-ishmaak",
+      "referrer_id": "felicity-farseer",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "lei-cheung",
+      "referrer_id": "the-dweller",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "lori-jameson",
+      "referrer_id": "marco-qwent",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "marco-qwent",
+      "referrer_id": "elvira-martuuk",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "marsha-hicks",
+      "referrer_id": "the-dweller",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "mel-brandon",
+      "referrer_id": "elvira-martuuk",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "petra-olmanova",
+      "referrer_id": "tod-mcquinn",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "professor-palin",
+      "referrer_id": "marco-qwent",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "ram-tah",
+      "referrer_id": "lei-cheung",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "selene-jean",
+      "referrer_id": "tod-mcquinn",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "the-sarge",
+      "referrer_id": "juri-ishmaak",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "tiana-fortune",
+      "referrer_id": "hera-tani",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    },
+    {
+      "engineer_id": "zacariah-nemo",
+      "referrer_id": "elvira-martuuk",
+      "rank_required": 3,
+      "rank_progress_required": 33.34
+    }
+  ]
+}

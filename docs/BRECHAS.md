@@ -147,6 +147,7 @@ Deben existir en API, modelo y UI (con defaults conservadores revisables):
 - Overlay HUD, alertas, mapas/gráficos, sincronización pública.
 - Inara (solo perfil/CG con app propia registrada).
 - Migración híbrida opcional a Railway (backend + volumen single replica y plugin EDMC local por HTTPS; requiere auth/TLS/backups; ver D-019).
+- **Anexo Guía de Ingeniería (módulo separado):** cubre la brecha de ingeniería/materiales/desbloqueo fuera del MVP. Documentación completa en [docs/ingenieria/README.md](ingenieria/README.md); fases E0–E8 en [docs/ingenieria/ROADMAP.md](ingenieria/ROADMAP.md) (prototipo local sin auth primero; Railway + Supabase en E7; D-024 a D-030).
 
 ---
 

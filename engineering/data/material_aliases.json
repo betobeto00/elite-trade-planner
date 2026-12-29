@@ -1,0 +1,700 @@
+{
+  "version": "2026-12-29",
+  "aliases": [
+    {
+      "alias_key": "aberrantshieldpatternanalysis",
+      "material_key": "shieldpatternanalysis",
+      "note": "Alineado con la clave del journal (Análisis de patrones de escudo aberrantes)"
+    },
+    {
+      "alias_key": "adaptiveencryptorscapture",
+      "material_key": "adaptiveencryptorscapture",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ancientbiologicaldata",
+      "material_key": "ancientbiologicaldata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ancientculturaldata",
+      "material_key": "ancientculturaldata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ancienthistoricaldata",
+      "material_key": "ancienthistoricaldata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ancientlanguagedata",
+      "material_key": "ancientlanguagedata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ancienttechnologicaldata",
+      "material_key": "ancienttechnologicaldata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "anomalousbulkscandata",
+      "material_key": "bulkscandata",
+      "note": "Alineado con la clave del journal (Datos de escáner en bruto anómalos)"
+    },
+    {
+      "alias_key": "anomalousfsdtelemetry",
+      "material_key": "fsdtelemetry",
+      "note": "Alineado con la clave del journal (Telemetría de MDD anómala)"
+    },
+    {
+      "alias_key": "antimony",
+      "material_key": "antimony",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "archivedemissiondata",
+      "material_key": "archivedemissiondata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "arsenic",
+      "material_key": "arsenic",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "atypicaldisruptedwakeechoes",
+      "material_key": "disruptedwakeechoes",
+      "note": "Alineado con la clave del journal (Ecos de estelas interrumpidas atípicos)"
+    },
+    {
+      "alias_key": "atypicalencryptionarchives",
+      "material_key": "atypicalencryptionarchives",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "basicconductors",
+      "material_key": "basicconductors",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "biotechconductors",
+      "material_key": "biotechconductors",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "boron",
+      "material_key": "boron",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "cadmium",
+      "material_key": "cadmium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "carbon",
+      "material_key": "carbon",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicaldistillery",
+      "material_key": "chemicaldistillery",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalmanipulators",
+      "material_key": "chemicalmanipulators",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalprocessors",
+      "material_key": "chemicalprocessors",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalstorageunits",
+      "material_key": "chemicalstorageunits",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chromium",
+      "material_key": "chromium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "classifiedscandata",
+      "material_key": "classifiedscandata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "compactcomposites",
+      "material_key": "compactcomposites",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "compactemissionsdata",
+      "material_key": "compactemissionsdata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "compoundshielding",
+      "material_key": "compoundshielding",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "conductiveceramics",
+      "material_key": "conductiveceramics",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "conductivecomponents",
+      "material_key": "conductivecomponents",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "conductivepolymers",
+      "material_key": "conductivepolymers",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "configurablecomponents",
+      "material_key": "configurablecomponents",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "crackedindustrialfirmware",
+      "material_key": "crackedindustrialfirmware",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "crystalshards",
+      "material_key": "crystalshards",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "dataminedwakeexceptions",
+      "material_key": "dataminedwake",
+      "note": "Alineado con la clave del journal (Excepciones de estela dataminadas)"
+    },
+    {
+      "alias_key": "decodedemissiondata",
+      "material_key": "decodedemissiondata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "distortedshieldcyclerecordings",
+      "material_key": "distortedshieldcyclerecordings",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "eccentrichyperspacetrajectories",
+      "material_key": "hyperspacetrajectories",
+      "note": "Alineado con la clave del journal (Trayectorias de hiperespacio excéntricas)"
+    },
+    {
+      "alias_key": "electrochemicalarrays",
+      "material_key": "electrochemicalarrays",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "emissiondata",
+      "material_key": "emissiondata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "encodedscandata",
+      "material_key": "encodedscandata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "exceptionalscrambledemissiondata",
+      "material_key": "exceptionalscrambledemissiondata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "exquisitefocuscrystals",
+      "material_key": "exquisitefocuscrystals",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "fedcorecomposites",
+      "material_key": "fedcorecomposites",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "fedproprietarycomposites",
+      "material_key": "fedproprietarycomposites",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "filamentcomposites",
+      "material_key": "filamentcomposites",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "focuscrystals",
+      "material_key": "focuscrystals",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "galvanisingalloys",
+      "material_key": "galvanisingalloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "germanium",
+      "material_key": "germanium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "gridresistors",
+      "material_key": "gridresistors",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "guardian_moduleblueprint",
+      "material_key": "guardian_moduleblueprint",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "guardian_powercell",
+      "material_key": "guardian_powercell",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "guardian_powerconduit",
+      "material_key": "guardian_powerconduit",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "guardian_sentinel_weaponparts",
+      "material_key": "guardian_sentinel_weaponparts",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "guardian_sentinel_wreckagecomponents",
+      "material_key": "guardian_sentinel_wreckagecomponents",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "guardian_techcomponent",
+      "material_key": "guardian_techcomponent",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "guardian_vesselblueprint",
+      "material_key": "guardian_vesselblueprint",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "guardian_weaponblueprint",
+      "material_key": "guardian_weaponblueprint",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "heatconductionwiring",
+      "material_key": "heatconductionwiring",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "heatdispersionplate",
+      "material_key": "heatdispersionplate",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "heatexchangers",
+      "material_key": "heatexchangers",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "heatresistantceramics",
+      "material_key": "heatresistantceramics",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "heatvanes",
+      "material_key": "heatvanes",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "highdensitycomposites",
+      "material_key": "highdensitycomposites",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "hybridcapacitors",
+      "material_key": "hybridcapacitors",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "imperialshielding",
+      "material_key": "imperialshielding",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "improvisedcomponents",
+      "material_key": "improvisedcomponents",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "inconsistentshieldsoakanalysis",
+      "material_key": "shieldsoakanalysis",
+      "note": "Alineado con la clave del journal (Análisis de absorción de escudos inconsistente)"
+    },
+    {
+      "alias_key": "iron",
+      "material_key": "iron",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "lead",
+      "material_key": "lead",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "manganese",
+      "material_key": "manganese",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "mechanicalcomponents",
+      "material_key": "mechanicalcomponents",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "mechanicalequipment",
+      "material_key": "mechanicalequipment",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "mechanicalscrap",
+      "material_key": "mechanicalscrap",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "mercury",
+      "material_key": "mercury",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "militarygradealloys",
+      "material_key": "militarygradealloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "militarysupercapacitors",
+      "material_key": "militarysupercapacitors",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "modifiedconsumerfirmware",
+      "material_key": "modifiedconsumerfirmware",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "modifiedembeddedfirmware",
+      "material_key": "modifiedembeddedfirmware",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "molybdenum",
+      "material_key": "molybdenum",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "nickel",
+      "material_key": "nickel",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "niobium",
+      "material_key": "niobium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "opensymmetrickeys",
+      "material_key": "opensymmetrickeys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "peculiarshieldfrequencydata",
+      "material_key": "shieldfrequencydata",
+      "note": "Alineado con la clave del journal (Datos de frecuencias de escudo peculiares)"
+    },
+    {
+      "alias_key": "pharmaceuticalisolators",
+      "material_key": "pharmaceuticalisolators",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "phasealloys",
+      "material_key": "phasealloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "phosphorus",
+      "material_key": "phosphorus",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "polonium",
+      "material_key": "polonium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "polymercapacitors",
+      "material_key": "polymercapacitors",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "precipitatedalloys",
+      "material_key": "precipitatedalloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "protoheatradiators",
+      "material_key": "protoheatradiators",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "protolightalloys",
+      "material_key": "protolightalloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "protoradiolicalloys",
+      "material_key": "protoradiolicalloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "refinedfocuscrystals",
+      "material_key": "refinedfocuscrystals",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "rhenium",
+      "material_key": "rhenium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ruthenium",
+      "material_key": "ruthenium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "salvagedalloys",
+      "material_key": "salvagedalloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "scandatabanks",
+      "material_key": "scandatabanks",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "securityfirmwarepatch",
+      "material_key": "securityfirmwarepatch",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "selenium",
+      "material_key": "selenium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "shielddensityreports",
+      "material_key": "shielddensityreports",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "shieldemitters",
+      "material_key": "shieldemitters",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "shieldingsensors",
+      "material_key": "shieldingsensors",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "specialisedlegacyfirmware",
+      "material_key": "specialisedlegacyfirmware",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "strangewakesolutions",
+      "material_key": "wakesolutions",
+      "note": "Alineado con la clave del journal (Extrañas soluciones de estelas)"
+    },
+    {
+      "alias_key": "sulphur",
+      "material_key": "sulphur",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "taggedencryptioncodes",
+      "material_key": "taggedencryptioncodes",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "technetium",
+      "material_key": "technetium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tellurium",
+      "material_key": "tellurium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "temperedalloys",
+      "material_key": "temperedalloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_biomechanicalconduits",
+      "material_key": "tg_biomechanicalconduits",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_compositiondata",
+      "material_key": "tg_compositiondata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_interdictiondata",
+      "material_key": "tg_interdictiondata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_propulsionelement",
+      "material_key": "tg_propulsionelement",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_residuedata",
+      "material_key": "tg_residuedata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_shipflightdata",
+      "material_key": "tg_shipflightdata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_shipsystemsdata",
+      "material_key": "tg_shipsystemsdata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_shutdowndata",
+      "material_key": "tg_shutdowndata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_structuraldata",
+      "material_key": "tg_structuraldata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_weaponparts",
+      "material_key": "tg_weaponparts",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tg_wreckagecomponents",
+      "material_key": "tg_wreckagecomponents",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "thermicalloys",
+      "material_key": "thermicalloys",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tin",
+      "material_key": "tin",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tungsten",
+      "material_key": "tungsten",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "uncutfocuscrystals",
+      "material_key": "uncutfocuscrystals",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "unidentifiedscanarchives",
+      "material_key": "scanarchives",
+      "note": "Alineado con la clave del journal (Archivos de escáner no identificados)"
+    },
+    {
+      "alias_key": "unknowncarapace",
+      "material_key": "unknowncarapace",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "unknownenergycell",
+      "material_key": "unknownenergycell",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "unknownenergysource",
+      "material_key": "unknownenergysource",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "unknownorganiccircuitry",
+      "material_key": "unknownorganiccircuitry",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "unknownshipsignature",
+      "material_key": "unknownshipsignature",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "unknowntechnologycomponents",
+      "material_key": "unknowntechnologycomponents",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "unknownwakedata",
+      "material_key": "unknownwakedata",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "unusualencryptedfiles",
+      "material_key": "unusualencryptedfiles",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "vanadium",
+      "material_key": "vanadium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "wornshieldemitters",
+      "material_key": "wornshieldemitters",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "yttrium",
+      "material_key": "yttrium",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "zinc",
+      "material_key": "zinc",
+      "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "zirconium",
+      "material_key": "zirconium",
+      "note": "Identidad: FormattedName = clave del journal"
+    }
+  ]
+}

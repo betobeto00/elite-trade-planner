@@ -2,8 +2,8 @@
 
 Aplicación web **local** para Elite Dangerous que muestra el estado del comandante (ubicación, nave, rango de salto) y planifica rutas comerciales entre sistemas/estaciones controlados por la facción menor **Union Cosmos** con **mercado de mercancías**, mostrando costo, beneficio, saltos, **peligro** y **frescura del mercado**.
 
-- **Estado:** Fases 0–5 implementadas: backend local con SQLite, seguridad, ingesta EDMC, estado del comandante, lector de journals, plugin `EliteTradeBridge`, sincronización UC desde Spansh con mercados, API de estaciones/mercados, planificador local de `loops` con jobs asíncronos y frontend MVP (Panel, Estaciones UC, Planificador y Ajustes) (2026-12-25)
-- **Fecha:** 2026-12-25
+- **Estado:** Fases 0–5 implementadas: backend local con SQLite, seguridad, ingesta EDMC, estado del comandante, lector de journals, plugin `EliteTradeBridge`, sincronización UC desde Spansh con mercados, API de estaciones/mercados, planificador local de `loops` con jobs asíncronos y frontend MVP (Panel, Estaciones UC, Planificador y Ajustes) (2026-12-25). **Anexo con E0 aprobada y E1 implementado (fundaciones locales):** Guía de Ingeniería (módulo separado local, futuro Railway + Supabase); ver [docs/ingenieria/README.md](docs/ingenieria/README.md) (2026-12-29)
+- **Fecha:** 2026-12-25 (actualizado 2026-12-29 con la documentación del anexo de Ingeniería)
 - **Objetivo del MVP:** estado vía EDMC/journals + estaciones UC con mercado + frescura como ítem + planificador de `loops` con extremos estación/sistema, usable desde el navegador local en `http://127.0.0.1:8787`
 - **Entorno objetivo:** Windows, `127.0.0.1:8787`, Python 3.13+, Node 24+, EDMC
 
@@ -24,6 +24,8 @@ Aplicación web **local** para Elite Dangerous que muestra el estado del comanda
 | [docs/DECISIONES.md](docs/DECISIONES.md) | Registro de decisiones (ADR) y valores por defecto |
 | [docs/HERRAMIENTAS.md](docs/HERRAMIENTAS.md) | Spansh web/plugins, plugins EDMC y apps existentes: qué se puede reutilizar y qué no |
 | [docs/BRECHAS.md](docs/BRECHAS.md) | Análisis de “qué más no puede faltar” y prioridades para el MVP |
+| [docs/ingenieria/README.md](docs/ingenieria/README.md) | **Anexo — Guía de Ingeniería:** módulo separado que importa builds de EDSY y calcula materiales, ingenieros y cadenas de desbloqueo en vivo. Incluye [requisitos](docs/ingenieria/REQUISITOS.md), [arquitectura](docs/ingenieria/ARQUITECTURA.md), [modelo de datos](docs/ingenieria/MODELO_DATOS.md), [API](docs/ingenieria/API.md), [fuentes](docs/ingenieria/FUENTES_DATOS.md), [roadmap](docs/ingenieria/ROADMAP.md) y [operaciones](docs/ingenieria/OPERACIONES.md) |
+| [docs/INGENIERIA_KRATI.md](docs/INGENIERIA_KRATI.md) | Informe de referencia de ingeniería de la Krait Mk II `TA-27K` (caso dorado del anexo) |
 
 ---
 
@@ -78,4 +80,5 @@ cd frontend; npm install; npm run build; cd ..
 
 ## Próximo paso
 
-Fase 6 (endurecimiento y release local: tests de integración con fixtures Spansh/EDMC, pruebas de outbox/replay y seguridad, scripts y checklist de aceptación del MVP). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).
+- **MVP:** Fase 6 (endurecimiento y release local: tests de integración con fixtures Spansh/EDMC, pruebas de outbox/replay y seguridad, scripts y checklist de aceptación del MVP). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).
+- **Anexo Guía de Ingeniería:** E1 completado (2026-12-29); siguiente E2 (catálogo y seed) según [docs/ingenieria/ROADMAP.md](docs/ingenieria/ROADMAP.md). Prototipo 100 % local sin auth; nube Railway + Supabase en E7.

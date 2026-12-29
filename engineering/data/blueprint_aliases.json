@@ -1,0 +1,1671 @@
+{
+  "version": "2026-12-29",
+  "aliases": [
+    {
+      "module_type": "Armour",
+      "alias_key": "blast-resistant",
+      "blueprint_id": "armour-blast-resistant",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Blast Resistant)"
+    },
+    {
+      "module_type": "Armour",
+      "alias_key": "heavy-duty",
+      "blueprint_id": "armour-heavy-duty",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Heavy Duty)"
+    },
+    {
+      "module_type": "Armour",
+      "alias_key": "kinetic-resistant",
+      "blueprint_id": "armour-kinetic-resistant",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Kinetic Resistant)"
+    },
+    {
+      "module_type": "Armour",
+      "alias_key": "lightweight",
+      "blueprint_id": "armour-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Armour",
+      "alias_key": "thermal-resistant",
+      "blueprint_id": "armour-thermal-resistant",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Thermal Resistant)"
+    },
+    {
+      "module_type": "Auto Field-Maintenance Unit",
+      "alias_key": "shielded",
+      "blueprint_id": "auto-field-maintenance-unit-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "beamlaser-efficient",
+      "blueprint_id": "beam-laser-efficient-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "efficient-weapon",
+      "blueprint_id": "beam-laser-efficient-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Efficient Weapon)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "beam-laser-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "long-range-weapon",
+      "blueprint_id": "beam-laser-long-range-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Weapon)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "overcharged-weapon",
+      "blueprint_id": "beam-laser-overcharged-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Overcharged Weapon)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "short-range-blaster",
+      "blueprint_id": "beam-laser-short-range-blaster",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Short Range Blaster)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "beam-laser-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "weapon-efficient",
+      "blueprint_id": "beam-laser-efficient-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "beam-laser-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "weapon-longrange",
+      "blueprint_id": "beam-laser-long-range-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "weapon-overcharged",
+      "blueprint_id": "beam-laser-overcharged-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "weapon-shortrange",
+      "blueprint_id": "beam-laser-short-range-blaster",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Beam Laser",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "beam-laser-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "efficient-weapon",
+      "blueprint_id": "burst-laser-efficient-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Efficient Weapon)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "focused-weapon",
+      "blueprint_id": "burst-laser-focused-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Focused Weapon)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "burst-laser-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "long-range-weapon",
+      "blueprint_id": "burst-laser-long-range-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Weapon)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "overcharged-weapon",
+      "blueprint_id": "burst-laser-overcharged-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Overcharged Weapon)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "rapid-fire-modification",
+      "blueprint_id": "burst-laser-rapid-fire-modification",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Fire Modification)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "short-range-blaster",
+      "blueprint_id": "burst-laser-short-range-blaster",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Short Range Blaster)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "burst-laser-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "weapon-efficient",
+      "blueprint_id": "burst-laser-efficient-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "weapon-focused",
+      "blueprint_id": "burst-laser-focused-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "burst-laser-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "weapon-longrange",
+      "blueprint_id": "burst-laser-long-range-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "weapon-overcharged",
+      "blueprint_id": "burst-laser-overcharged-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "weapon-rapidfire",
+      "blueprint_id": "burst-laser-rapid-fire-modification",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "weapon-shortrange",
+      "blueprint_id": "burst-laser-short-range-blaster",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Burst Laser",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "burst-laser-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "efficient-weapon",
+      "blueprint_id": "cannon-efficient-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Efficient Weapon)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "high-capacity-magazine",
+      "blueprint_id": "cannon-high-capacity-magazine",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (High Capacity Magazine)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "cannon-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "long-range-weapon",
+      "blueprint_id": "cannon-long-range-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Weapon)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "overcharged-weapon",
+      "blueprint_id": "cannon-overcharged-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Overcharged Weapon)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "rapid-fire-modification",
+      "blueprint_id": "cannon-rapid-fire-modification",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Fire Modification)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "short-range-blaster",
+      "blueprint_id": "cannon-short-range-blaster",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Short Range Blaster)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "cannon-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "weapon-efficient",
+      "blueprint_id": "cannon-efficient-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "cannon-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "weapon-longrange",
+      "blueprint_id": "cannon-long-range-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "weapon-overcharged",
+      "blueprint_id": "cannon-overcharged-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "weapon-rapidfire",
+      "blueprint_id": "cannon-rapid-fire-modification",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "weapon-shortrange",
+      "blueprint_id": "cannon-short-range-blaster",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Cannon",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "cannon-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Chaff Launcher",
+      "alias_key": "ammo-capacity",
+      "blueprint_id": "chaff-launcher-ammo-capacity",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Ammo Capacity)"
+    },
+    {
+      "module_type": "Chaff Launcher",
+      "alias_key": "chafflauncher-ammocapacity",
+      "blueprint_id": "chaff-launcher-ammo-capacity",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Chaff Launcher",
+      "alias_key": "lightweight",
+      "blueprint_id": "chaff-launcher-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Chaff Launcher",
+      "alias_key": "reinforced",
+      "blueprint_id": "chaff-launcher-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Chaff Launcher",
+      "alias_key": "shielded",
+      "blueprint_id": "chaff-launcher-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Collector Limpet Controller",
+      "alias_key": "lightweight",
+      "blueprint_id": "collector-limpet-controller-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Collector Limpet Controller",
+      "alias_key": "reinforced",
+      "blueprint_id": "collector-limpet-controller-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Collector Limpet Controller",
+      "alias_key": "shielded",
+      "blueprint_id": "collector-limpet-controller-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Electronic Countermeasure",
+      "alias_key": "lightweight",
+      "blueprint_id": "electronic-countermeasure-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Electronic Countermeasure",
+      "alias_key": "reinforced",
+      "blueprint_id": "electronic-countermeasure-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Electronic Countermeasure",
+      "alias_key": "shielded",
+      "blueprint_id": "electronic-countermeasure-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "double-shot",
+      "blueprint_id": "fragment-cannon-double-shot",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Double Shot)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "efficient-weapon",
+      "blueprint_id": "fragment-cannon-efficient-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Efficient Weapon)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "high-capacity-magazine",
+      "blueprint_id": "fragment-cannon-high-capacity-magazine",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (High Capacity Magazine)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "fragment-cannon-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "overcharged-weapon",
+      "blueprint_id": "fragment-cannon-overcharged-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Overcharged Weapon)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "rapid-fire-modification",
+      "blueprint_id": "fragment-cannon-rapid-fire-modification",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Fire Modification)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "fragment-cannon-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "weapon-efficient",
+      "blueprint_id": "fragment-cannon-efficient-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "fragment-cannon-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "weapon-overcharged",
+      "blueprint_id": "fragment-cannon-overcharged-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "weapon-rapidfire",
+      "blueprint_id": "fragment-cannon-rapid-fire-modification",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Fragment Cannon",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "fragment-cannon-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "faster-fsd-boot-sequence",
+      "blueprint_id": "frame-shift-drive-faster-fsd-boot-sequence",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Faster FSD Boot Sequence)"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "fsd-longrange",
+      "blueprint_id": "frame-shift-drive-increased-fsd-range",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "increased-fsd-range",
+      "blueprint_id": "frame-shift-drive-increased-fsd-range",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Increased FSD Range)"
+    },
+    {
+      "module_type": "Frame Shift Drive",
+      "alias_key": "shielded-fsd",
+      "blueprint_id": "frame-shift-drive-shielded-fsd",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded FSD)"
+    },
+    {
+      "module_type": "Frame Shift Drive Interdictor",
+      "alias_key": "expanded-fsd-interdictor-capture-arc",
+      "blueprint_id": "frame-shift-drive-interdictor-expanded-fsd-interdictor-capture-arc",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Expanded FSD Interdictor Capture Arc)"
+    },
+    {
+      "module_type": "Frame Shift Drive Interdictor",
+      "alias_key": "long-range-fsd-interdictor",
+      "blueprint_id": "frame-shift-drive-interdictor-long-range-fsd-interdictor",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range FSD Interdictor)"
+    },
+    {
+      "module_type": "Fuel Scoop",
+      "alias_key": "shielded",
+      "blueprint_id": "fuel-scoop-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Fuel Transfer Limpet Controller",
+      "alias_key": "lightweight",
+      "blueprint_id": "fuel-transfer-limpet-controller-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Fuel Transfer Limpet Controller",
+      "alias_key": "reinforced",
+      "blueprint_id": "fuel-transfer-limpet-controller-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Fuel Transfer Limpet Controller",
+      "alias_key": "shielded",
+      "blueprint_id": "fuel-transfer-limpet-controller-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Hatch Breaker Limpet Controller",
+      "alias_key": "lightweight",
+      "blueprint_id": "hatch-breaker-limpet-controller-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Hatch Breaker Limpet Controller",
+      "alias_key": "reinforced",
+      "blueprint_id": "hatch-breaker-limpet-controller-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Hatch Breaker Limpet Controller",
+      "alias_key": "shielded",
+      "blueprint_id": "hatch-breaker-limpet-controller-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Heat Sink Launcher",
+      "alias_key": "ammo-capacity",
+      "blueprint_id": "heat-sink-launcher-ammo-capacity",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Ammo Capacity)"
+    },
+    {
+      "module_type": "Heat Sink Launcher",
+      "alias_key": "heatsink-ammocapacity",
+      "blueprint_id": "heat-sink-launcher-ammo-capacity",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Heat Sink Launcher",
+      "alias_key": "heatsinklauncher-ammocapacity",
+      "blueprint_id": "heat-sink-launcher-ammo-capacity",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Heat Sink Launcher",
+      "alias_key": "lightweight",
+      "blueprint_id": "heat-sink-launcher-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Heat Sink Launcher",
+      "alias_key": "reinforced",
+      "blueprint_id": "heat-sink-launcher-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Heat Sink Launcher",
+      "alias_key": "shielded",
+      "blueprint_id": "heat-sink-launcher-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "blast-resistant-hull-reinforcement",
+      "blueprint_id": "hull-reinforcement-package-blast-resistant-hull-reinforcement",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Blast Resistant Hull Reinforcement)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "heavy-duty-hull-reinforcement",
+      "blueprint_id": "hull-reinforcement-package-heavy-duty-hull-reinforcement",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Heavy Duty Hull Reinforcement)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "kinetic-resistant-hull-reinforcement",
+      "blueprint_id": "hull-reinforcement-package-kinetic-resistant-hull-reinforcement",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Kinetic Resistant Hull Reinforcement)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "lightweight-hull-reinforcement",
+      "blueprint_id": "hull-reinforcement-package-lightweight-hull-reinforcement",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Hull Reinforcement)"
+    },
+    {
+      "module_type": "Hull Reinforcement Package",
+      "alias_key": "thermal-resistant-hull-reinforcement",
+      "blueprint_id": "hull-reinforcement-package-thermal-resistant-hull-reinforcement",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Thermal Resistant Hull Reinforcement)"
+    },
+    {
+      "module_type": "Kill Warrant Scanner",
+      "alias_key": "fast-scanner",
+      "blueprint_id": "kill-warrant-scanner-fast-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Fast Scanner)"
+    },
+    {
+      "module_type": "Kill Warrant Scanner",
+      "alias_key": "lightweight",
+      "blueprint_id": "kill-warrant-scanner-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Kill Warrant Scanner",
+      "alias_key": "long-range-scanner",
+      "blueprint_id": "kill-warrant-scanner-long-range-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Scanner)"
+    },
+    {
+      "module_type": "Kill Warrant Scanner",
+      "alias_key": "reinforced",
+      "blueprint_id": "kill-warrant-scanner-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Kill Warrant Scanner",
+      "alias_key": "shielded",
+      "blueprint_id": "kill-warrant-scanner-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Kill Warrant Scanner",
+      "alias_key": "wide-angle-scanner",
+      "blueprint_id": "kill-warrant-scanner-wide-angle-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Wide Angle Scanner)"
+    },
+    {
+      "module_type": "Life Support",
+      "alias_key": "lightweight",
+      "blueprint_id": "life-support-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Life Support",
+      "alias_key": "reinforced",
+      "blueprint_id": "life-support-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Life Support",
+      "alias_key": "shielded",
+      "blueprint_id": "life-support-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Manifest Scanner",
+      "alias_key": "fast-scanner",
+      "blueprint_id": "manifest-scanner-fast-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Fast Scanner)"
+    },
+    {
+      "module_type": "Manifest Scanner",
+      "alias_key": "lightweight",
+      "blueprint_id": "manifest-scanner-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Manifest Scanner",
+      "alias_key": "long-range-scanner",
+      "blueprint_id": "manifest-scanner-long-range-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Scanner)"
+    },
+    {
+      "module_type": "Manifest Scanner",
+      "alias_key": "reinforced",
+      "blueprint_id": "manifest-scanner-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Manifest Scanner",
+      "alias_key": "shielded",
+      "blueprint_id": "manifest-scanner-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Manifest Scanner",
+      "alias_key": "wide-angle-scanner",
+      "blueprint_id": "manifest-scanner-wide-angle-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Wide Angle Scanner)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "high-capacity-magazine",
+      "blueprint_id": "mine-launcher-high-capacity-magazine",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (High Capacity Magazine)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "mine-launcher-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "rapid-fire-modification",
+      "blueprint_id": "mine-launcher-rapid-fire-modification",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Fire Modification)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "mine-launcher-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "mine-launcher-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "weapon-rapidfire",
+      "blueprint_id": "mine-launcher-rapid-fire-modification",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Mine Launcher",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "mine-launcher-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "high-capacity-magazine",
+      "blueprint_id": "missile-rack-high-capacity-magazine",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (High Capacity Magazine)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "missile-rack-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "rapid-fire-modification",
+      "blueprint_id": "missile-rack-rapid-fire-modification",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Fire Modification)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "missile-rack-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "missile-rack-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "weapon-rapidfire",
+      "blueprint_id": "missile-rack-rapid-fire-modification",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Missile Rack",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "missile-rack-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "efficient-weapon",
+      "blueprint_id": "multi-cannon-efficient-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Efficient Weapon)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "high-capacity-magazine",
+      "blueprint_id": "multi-cannon-high-capacity-magazine",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (High Capacity Magazine)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "multi-cannon-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "long-range-weapon",
+      "blueprint_id": "multi-cannon-long-range-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Weapon)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "multicannon-overcharged",
+      "blueprint_id": "multi-cannon-overcharged-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "overcharged-weapon",
+      "blueprint_id": "multi-cannon-overcharged-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Overcharged Weapon)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "rapid-fire-modification",
+      "blueprint_id": "multi-cannon-rapid-fire-modification",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Fire Modification)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "short-range-blaster",
+      "blueprint_id": "multi-cannon-short-range-blaster",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Short Range Blaster)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "multi-cannon-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "weapon-efficient",
+      "blueprint_id": "multi-cannon-efficient-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "multi-cannon-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "weapon-longrange",
+      "blueprint_id": "multi-cannon-long-range-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "weapon-overcharged",
+      "blueprint_id": "multi-cannon-overcharged-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "weapon-rapidfire",
+      "blueprint_id": "multi-cannon-rapid-fire-modification",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "weapon-shortrange",
+      "blueprint_id": "multi-cannon-short-range-blaster",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Multi-cannon",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "multi-cannon-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "efficient-weapon",
+      "blueprint_id": "plasma-accelerator-efficient-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Efficient Weapon)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "focused-weapon",
+      "blueprint_id": "plasma-accelerator-focused-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Focused Weapon)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "plasma-accelerator-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "long-range-weapon",
+      "blueprint_id": "plasma-accelerator-long-range-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Weapon)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "overcharged-weapon",
+      "blueprint_id": "plasma-accelerator-overcharged-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Overcharged Weapon)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "rapid-fire-modification",
+      "blueprint_id": "plasma-accelerator-rapid-fire-modification",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Fire Modification)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "short-range-blaster",
+      "blueprint_id": "plasma-accelerator-short-range-blaster",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Short Range Blaster)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "plasma-accelerator-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "weapon-efficient",
+      "blueprint_id": "plasma-accelerator-efficient-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "weapon-focused",
+      "blueprint_id": "plasma-accelerator-focused-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "plasma-accelerator-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "weapon-longrange",
+      "blueprint_id": "plasma-accelerator-long-range-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "weapon-overcharged",
+      "blueprint_id": "plasma-accelerator-overcharged-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "weapon-rapidfire",
+      "blueprint_id": "plasma-accelerator-rapid-fire-modification",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "weapon-shortrange",
+      "blueprint_id": "plasma-accelerator-short-range-blaster",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Plasma Accelerator",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "plasma-accelerator-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Point Defence",
+      "alias_key": "ammo-capacity",
+      "blueprint_id": "point-defence-ammo-capacity",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Ammo Capacity)"
+    },
+    {
+      "module_type": "Point Defence",
+      "alias_key": "lightweight",
+      "blueprint_id": "point-defence-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Point Defence",
+      "alias_key": "pointdefence-ammocapacity",
+      "blueprint_id": "point-defence-ammo-capacity",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Point Defence",
+      "alias_key": "pointdefence-lightweight",
+      "blueprint_id": "point-defence-lightweight",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Point Defence",
+      "alias_key": "pointdefense-lightweight",
+      "blueprint_id": "point-defence-lightweight",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Point Defence",
+      "alias_key": "reinforced",
+      "blueprint_id": "point-defence-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Point Defence",
+      "alias_key": "shielded",
+      "blueprint_id": "point-defence-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "charge-enhanced",
+      "blueprint_id": "power-distributor-charge-enhanced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Charge Enhanced)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "engine-focused",
+      "blueprint_id": "power-distributor-engine-focused",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Engine Focused)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "high-charge-capacity",
+      "blueprint_id": "power-distributor-high-charge-capacity",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (High Charge Capacity)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "powerdistributor-highfrequency",
+      "blueprint_id": "power-distributor-high-charge-capacity",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "shielded",
+      "blueprint_id": "power-distributor-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "system-focused",
+      "blueprint_id": "power-distributor-system-focused",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (System Focused)"
+    },
+    {
+      "module_type": "Power Distributor",
+      "alias_key": "weapon-focused",
+      "blueprint_id": "power-distributor-weapon-focused",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Weapon Focused)"
+    },
+    {
+      "module_type": "Power Plant",
+      "alias_key": "armoured",
+      "blueprint_id": "power-plant-armoured",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Armoured)"
+    },
+    {
+      "module_type": "Power Plant",
+      "alias_key": "low-emissions",
+      "blueprint_id": "power-plant-low-emissions",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Low Emissions)"
+    },
+    {
+      "module_type": "Power Plant",
+      "alias_key": "overcharged",
+      "blueprint_id": "power-plant-overcharged",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Overcharged)"
+    },
+    {
+      "module_type": "Prospector Limpet Controller",
+      "alias_key": "lightweight",
+      "blueprint_id": "prospector-limpet-controller-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Prospector Limpet Controller",
+      "alias_key": "reinforced",
+      "blueprint_id": "prospector-limpet-controller-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Prospector Limpet Controller",
+      "alias_key": "shielded",
+      "blueprint_id": "prospector-limpet-controller-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "efficient-weapon",
+      "blueprint_id": "pulse-laser-efficient-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Efficient Weapon)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "focused-weapon",
+      "blueprint_id": "pulse-laser-focused-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Focused Weapon)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "pulse-laser-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "long-range-weapon",
+      "blueprint_id": "pulse-laser-long-range-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Weapon)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "overcharged-weapon",
+      "blueprint_id": "pulse-laser-overcharged-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Overcharged Weapon)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "rapid-fire-modification",
+      "blueprint_id": "pulse-laser-rapid-fire-modification",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Fire Modification)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "pulse-laser-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "weapon-efficient",
+      "blueprint_id": "pulse-laser-efficient-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "weapon-focused",
+      "blueprint_id": "pulse-laser-focused-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "pulse-laser-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "weapon-longrange",
+      "blueprint_id": "pulse-laser-long-range-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "weapon-overcharged",
+      "blueprint_id": "pulse-laser-overcharged-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "weapon-rapidfire",
+      "blueprint_id": "pulse-laser-rapid-fire-modification",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Pulse Laser",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "pulse-laser-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "high-capacity-magazine",
+      "blueprint_id": "rail-gun-high-capacity-magazine",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (High Capacity Magazine)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "rail-gun-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "long-range-weapon",
+      "blueprint_id": "rail-gun-long-range-weapon",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Weapon)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "short-range-blaster",
+      "blueprint_id": "rail-gun-short-range-blaster",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Short Range Blaster)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "rail-gun-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "rail-gun-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "weapon-longrange",
+      "blueprint_id": "rail-gun-long-range-weapon",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "weapon-shortrange",
+      "blueprint_id": "rail-gun-short-range-blaster",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Rail Gun",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "rail-gun-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Refinery",
+      "alias_key": "shielded",
+      "blueprint_id": "refinery-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Sensors",
+      "alias_key": "light-weight-scanner",
+      "blueprint_id": "sensors-light-weight-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Light Weight Scanner)"
+    },
+    {
+      "module_type": "Sensors",
+      "alias_key": "long-range-scanner",
+      "blueprint_id": "sensors-long-range-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Scanner)"
+    },
+    {
+      "module_type": "Sensors",
+      "alias_key": "wide-angle-scanner",
+      "blueprint_id": "sensors-wide-angle-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Wide Angle Scanner)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "blast-resistant",
+      "blueprint_id": "shield-booster-blast-resistant",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Blast Resistant)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "heavy-duty",
+      "blueprint_id": "shield-booster-heavy-duty",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Heavy Duty)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "kinetic-resistant",
+      "blueprint_id": "shield-booster-kinetic-resistant",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Kinetic Resistant)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "resistance-augmented",
+      "blueprint_id": "shield-booster-resistance-augmented",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Resistance Augmented)"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "shieldbooster-blast",
+      "blueprint_id": "shield-booster-blast-resistant",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "shieldbooster-kinetic",
+      "blueprint_id": "shield-booster-kinetic-resistant",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "shieldbooster-resistanceaugmented",
+      "blueprint_id": "shield-booster-resistance-augmented",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "shieldbooster-resistive",
+      "blueprint_id": "shield-booster-resistance-augmented",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "shieldbooster-thermic",
+      "blueprint_id": "shield-booster-thermal-resistant",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Booster",
+      "alias_key": "thermal-resistant",
+      "blueprint_id": "shield-booster-thermal-resistant",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Thermal Resistant)"
+    },
+    {
+      "module_type": "Shield Cell Bank",
+      "alias_key": "rapid-charge",
+      "blueprint_id": "shield-cell-bank-rapid-charge",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Rapid Charge)"
+    },
+    {
+      "module_type": "Shield Cell Bank",
+      "alias_key": "specialised",
+      "blueprint_id": "shield-cell-bank-specialised",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Specialised)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "enhanced-low-power-shields",
+      "blueprint_id": "shield-generator-enhanced-low-power-shields",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Enhanced, Low Power Shields)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "kinetic-resistant-shields",
+      "blueprint_id": "shield-generator-kinetic-resistant-shields",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Kinetic Resistant Shields)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "reinforced-shields",
+      "blueprint_id": "shield-generator-reinforced-shields",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced Shields)"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "shieldgenerator-kinetic",
+      "blueprint_id": "shield-generator-kinetic-resistant-shields",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "shieldgenerator-thermic",
+      "blueprint_id": "shield-generator-thermal-resistant-shields",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Shield Generator",
+      "alias_key": "thermal-resistant-shields",
+      "blueprint_id": "shield-generator-thermal-resistant-shields",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Thermal Resistant Shields)"
+    },
+    {
+      "module_type": "Surface Scanner",
+      "alias_key": "expanded-probe-scanning-radius",
+      "blueprint_id": "surface-scanner-expanded-probe-scanning-radius",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Expanded Probe Scanning Radius)"
+    },
+    {
+      "module_type": "Surface Scanner",
+      "alias_key": "sensor-expanded",
+      "blueprint_id": "surface-scanner-expanded-probe-scanning-radius",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "clean-drive-tuning",
+      "blueprint_id": "thrusters-clean-drive-tuning",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Clean Drive Tuning)"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "dirty-drive-tuning",
+      "blueprint_id": "thrusters-dirty-drive-tuning",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Dirty Drive Tuning)"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "drive-strengthening",
+      "blueprint_id": "thrusters-drive-strengthening",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Drive Strengthening)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "lightweight-mount",
+      "blueprint_id": "torpedo-pylon-lightweight-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight Mount)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "sturdy-mount",
+      "blueprint_id": "torpedo-pylon-sturdy-mount",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Sturdy Mount)"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "weapon-lightweight",
+      "blueprint_id": "torpedo-pylon-lightweight-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Torpedo Pylon",
+      "alias_key": "weapon-sturdy",
+      "blueprint_id": "torpedo-pylon-sturdy-mount",
+      "source": "journal",
+      "notes": "Alias de BlueprintName/EDSY normalizado"
+    },
+    {
+      "module_type": "Wake Scanner",
+      "alias_key": "fast-scanner",
+      "blueprint_id": "wake-scanner-fast-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Fast Scanner)"
+    },
+    {
+      "module_type": "Wake Scanner",
+      "alias_key": "lightweight",
+      "blueprint_id": "wake-scanner-lightweight",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Lightweight)"
+    },
+    {
+      "module_type": "Wake Scanner",
+      "alias_key": "long-range-scanner",
+      "blueprint_id": "wake-scanner-long-range-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Long Range Scanner)"
+    },
+    {
+      "module_type": "Wake Scanner",
+      "alias_key": "reinforced",
+      "blueprint_id": "wake-scanner-reinforced",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Reinforced)"
+    },
+    {
+      "module_type": "Wake Scanner",
+      "alias_key": "shielded",
+      "blueprint_id": "wake-scanner-shielded",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Shielded)"
+    },
+    {
+      "module_type": "Wake Scanner",
+      "alias_key": "wide-angle-scanner",
+      "blueprint_id": "wake-scanner-wide-angle-scanner",
+      "source": "edsy-name",
+      "notes": "Nombre normalizado del blueprint (Wide Angle Scanner)"
+    }
+  ]
+}

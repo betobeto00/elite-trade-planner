@@ -16,9 +16,10 @@ __pycache__/
 .mypy_cache/
 node_modules/
 frontend/dist/
+engineering/frontend/dist/
 
 # Datos de ejecución
-data/
+/data/
 *.db
 *.db-wal
 *.db-shm

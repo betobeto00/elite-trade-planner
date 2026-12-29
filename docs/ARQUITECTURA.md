@@ -377,3 +377,9 @@ def classify_freshness(market_updated_at: datetime | None, now: datetime) -> Fre
 | Estaleness del estado | `15 min` sin actualización → "última sesión conocida" |
 
 Todos configurables desde Ajustes (sin editar código).
+
+---
+
+## 10. Anexo — Guía de Ingeniería (módulo separado)
+
+El anexo de ingeniería **no forma parte de esta arquitectura del MVP local**: vive en `engineering/` como servicio FastAPI propio (`127.0.0.1:8788`), con SQLite, frontend y runtime separados (`%LOCALAPPDATA%\EliteTradePlanner\engineering\`), sin importar `backend/app` ni tocar la BD del MVP. Su diseño (prototipo local sin auth y evolución a Railway + Supabase) está en [docs/ingenieria/ARQUITECTURA.md](ingenieria/ARQUITECTURA.md); decisiones D-024 a D-030 en [DECISIONES.md](DECISIONES.md).

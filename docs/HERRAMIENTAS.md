@@ -1,9 +1,9 @@
 # Herramientas y reutilización — Spansh, EDMC y aplicaciones existentes
 
-- **Fecha:** 2026-12-24 (revisado 2026-12-25)
-- **Estado:** investigación complementaria; app implementada en Fases 0–5 (backend, frontend y plugin EDMC)
+- **Fecha:** 2026-12-24 (revisado 2026-12-25; añadido §7 del anexo de Ingeniería el 2026-12-29)
+- **Estado:** investigación complementaria; app implementada en Fases 0–5 (backend, frontend y plugin EDMC); §7 cubre fuentes del anexo Guía de Ingeniería
 - **Objetivo:** responder si `spansh.co.uk` tiene plugins/extensión que podamos usar y qué herramientas existentes conviene reutilizar para no construir todo desde cero.
-- **Relacionados:** [Investigación](../INVESTIGACION.md), [Brechas](BRECHAS.md), [Arquitectura](ARQUITECTURA.md), [Requisitos](REQUISITOS.md)
+- **Relacionados:** [Investigación](../INVESTIGACION.md), [Brechas](BRECHAS.md), [Arquitectura](ARQUITECTURA.md), [Requisitos](REQUISITOS.md), [Guía de Ingeniería](ingenieria/README.md)
 
 ---
 
@@ -110,3 +110,14 @@ No se encontró una app/plugin listo que cumpla: solo estaciones UC con mercado,
 - **Live journal de Spansh:** no es una integración local reutilizable; no prometer que alimente nuestra app.
 - **Licencias:** si en el futuro se reutiliza código de `EDMC-SpanshTools` (GPL-3.0) habría que evaluar obligaciones; de momento no se copia.
 - **Seguridad:** no incluir tokens/keys en documentación, logs ni repositorio; mantener `INARA API.txt` fuera de git.
+
+---
+
+## 7. Anexo — fuentes de herramientas para la Guía de Ingeniería
+
+Investigación complementaria (2026-12-29) para el módulo anexo de ingeniería:
+
+- **EDEngineer (`msarilar/EDEngineer`, MIT):** `blueprints.json` (grados, ingredientes, experimentales y ingenieros por grado) y `entryData.json` (materiales, grupos, rareza, alias). Se reutilizan datos con snapshot fijado y atribución; no se copia código. Ver [docs/ingenieria/FUENTES_DATOS.md](ingenieria/FUENTES_DATOS.md).
+- **EDSY:** soporta intercambio de builds por enlace (`#/I=` = JSON `Loadout`/SLEF gzip + base64url) y SLEF JSON; no hay API oficial. La Guía de Ingeniería decodifica el enlace en local y acepta SLEF/`Loadout` como fallback, sin hacer scraping ni peticiones a EDSY.
+- **Guías comunitarias de desbloqueo:** `edfieldmanual.com` y `EliteNexus` se usan como verificación de requisitos de ingenieros; los datos se curan en `engineers.json` con URL y fecha de verificación.
+- **No reutilizable:** overlays/plugins de EDMC para ingeniería o materiales no cubren el caso de uso de cruzar build + inventario + cadenas de desbloqueo; el motor de la Guía de Ingeniería es propio.

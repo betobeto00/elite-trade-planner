@@ -2,6 +2,7 @@
 
 - **Estado:** esquema implementado en `backend/migrations/001_init.sql` (Fases 1–4); datos reales sincronizados el 2026-12-25 (Fase 3)
 - **Motor:** SQLite 3 (archivo local `%LOCALAPPDATA%\EliteTradePlanner\data\app.db`)
+- **Anexo:** el módulo Guía de Ingeniería tiene esquema y BD propios en `engineering/` (`%LOCALAPPDATA%\EliteTradePlanner\engineering\engineering.db`); ver [docs/ingenieria/MODELO_DATOS.md](ingenieria/MODELO_DATOS.md)
 - **Convenciones:**
   - Fechas/horas en texto ISO 8601 UTC (`YYYY-MM-DDTHH:MM:SSZ` o con milisegundos cuando la fuente los dé).
   - Booleanos como `INTEGER` 0/1.

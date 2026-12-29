@@ -1,0 +1,19 @@
+{
+  "source": "EDEngineer",
+  "repository": "https://github.com/msarilar/EDEngineer",
+  "commit": "2cadd66d19509221ea2e5c2c132b8f04dc8167c8",
+  "version": "2026-12-29",
+  "downloaded_at": "2026-12-29",
+  "files": {
+    "blueprints.json": {
+      "url": "https://raw.githubusercontent.com/msarilar/EDEngineer/2cadd66d19509221ea2e5c2c132b8f04dc8167c8/EDEngineer/Resources/Data/blueprints.json",
+      "sha256": "787e6bd0579264d7b4615a281318792cb212285786f4ae07f61ec1cc464cdec0",
+      "rows": 1172
+    },
+    "entryData.json": {
+      "url": "https://raw.githubusercontent.com/msarilar/EDEngineer/2cadd66d19509221ea2e5c2c132b8f04dc8167c8/EDEngineer/Resources/Data/entryData.json",
+      "sha256": "b3773c4423daf833979a891a772c70cdeb5b93e97e52497cf825fa6fb5c90aa5",
+      "rows": 371
+    }
+  }
+}

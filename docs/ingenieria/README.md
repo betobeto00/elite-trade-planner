@@ -1,0 +1,64 @@
+# Guía de Ingeniería — anexo de Elite Trade Planner
+
+- **Versión:** 0.6 (2026-12-29) — E1–E4 implementados; prototipo local sin auth en construcción
+- **Estado:** E0 aprobada, E1, E2, E3 y E4 completados el 2026-12-29; E5–E8 pendientes ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md); siguiente paso E5 (lector de journals + UI local).
+- **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Fuentes de datos](FUENTES_DATOS.md), [Roadmap](ROADMAP.md), [Operaciones](OPERACIONES.md), [Decisiones](../DECISIONES.md), [Informe de referencia](../INGENIERIA_KRATI.md)
+
+---
+
+## Qué es
+
+**Guía de Ingeniería** es un módulo anexo de Elite Trade Planner que, dada una build de nave importada desde EDSY (o JSON/SLEF) y el estado real del comandante (materiales, progreso de ingenieros y loadout leídos de los journals), calcula en vivo:
+
+1. Qué módulos de la build requieren ingeniería: blueprint, grado objetivo, experimental e ingeniero.
+2. Qué ingenieros hay que desbloquear o subir de rango, con su cadena completa de referidos y requisitos de desbloqueo.
+3. Qué materiales y datos se necesitan (desglosados por blueprint, grado y experimental) y cuáles faltan respecto al inventario actual.
+
+Es la versión calculable y reutilizable del informe [INGENIERIA_KRATI.md](../INGENIERIA_KRATI.md), que se conserva como caso de referencia y prueba dorada del motor.
+
+**No es** un planificador de rutas ni de comercio: no sustituye al MVP local de [Elite Trade Planner](../../README.md), sino que lo acompaña.
+
+---
+
+## Decisiones de encuadre
+
+- **Mismo repo, app separada (D-024):** vive en `engineering/` dentro de este repositorio, como servicio propio; no importa ni modifica el backend SQLite del MVP local.
+- **Prototipo 100 % local y sin auth primero (D-024):** `127.0.0.1:8788`, SQLite propio, lectura de journals en solo lectura y frontend estático local. Sin nube, sin cuentas, sin secretos.
+- **Nube después, como evolución (D-029):** Railway (FastAPI + frontend) + Supabase (Postgres + Auth + RLS) y un agente local de sincronización autenticado. Auth solo en esa fase.
+- **EDSY/SLEF como entrada principal (D-026):** se acepta el enlace de EDSY (`#/I=...`, gzip + base64url de un `Loadout`), SLEF JSON y `Loadout` de journal. Sin API oficial de EDSY; validación con builds reales en fase E3.
+- **Catálogo reproducible y atribuido (D-025):** recetas/experimentales de EDEngineer (MIT, snapshot fijado); requisitos de desbloqueo curados y verificados con fecha; alias de materiales normalizados.
+- **Alcance del prototipo:** ingeniería de **naves**. Ingenieros e ingeniería **a pie (Odyssey)** quedan fuera (se muestran como fuera de alcance si aparecen).
+
+---
+
+## Documentación del módulo
+
+| Documento | Contenido |
+|---|---|
+| [REQUISITOS.md](REQUISITOS.md) | Propósito, alcance, actores, requisitos funcionales y no funcionales, reglas de negocio (tiradas, selección de ingeniero, cadenas, agregación) y criterios de aceptación |
+| [ARQUITECTURA.md](ARQUITECTURA.md) | Componentes, estructura de carpetas, flujos (import EDSY, lectura de journals, cálculo de plan), seguridad local y evolución a Railway + Supabase |
+| [MODELO_DATOS.md](MODELO_DATOS.md) | Esquema de catálogo, estado del comandante, builds y planes; tablas, claves y equivalencia SQLite/Postgres |
+| [API.md](API.md) | Contrato REST local del prototipo: import, builds, plan, estado, ingenieros, catálogo y ajustes |
+| [FUENTES_DATOS.md](FUENTES_DATOS.md) | EDEngineer, EDSY/SLEF/journal, datos de desbloqueo, alias, licencias y procedimiento de actualización |
+| [ROADMAP.md](ROADMAP.md) | Fases E0–E8: documentación, catálogo, import, motor, estado/UI local, endurecimiento, nube y mejoras |
+| [OPERACIONES.md](OPERACIONES.md) | Ejecución local del prototipo, rutas de datos, backups, diagnóstico y runbook futuro de Railway/Supabase |
+
+---
+
+## Resumen del flujo (objetivo)
+
+```mermaid
+flowchart LR
+    EDSY[Enlace EDSY / SLEF / Loadout] --> IMP[Importador]
+    JOUR[Journals locales] --> EST[Lector de estado]
+    CAT[Catálogo: EDEngineer + curado] --> MOT[Motor de plan]
+    IMP --> BUILD[(Builds)]
+    BUILD --> MOT
+    EST --> MOT
+    MOT --> PLAN[Plan: materiales, ingenieros, cadena de desbloqueo]
+    PLAN --> UI[UI local :8788]
+```
+
+## Caso de referencia
+
+`docs/INGENIERIA_KRATI.md` (Krait Mk II `TA-27K`, 2026-12-29) define las expectativas de salida para la build de ejemplo y el snapshot de materiales/ingenieros de esa fecha: 33 tipos de material faltantes, cadenas Liz Ryder → Hera Tani → Broo Tarquin, Tod McQuinn → Selene Jean → Didi Vatermann y The Dweller → Lei Cheung → Ram Tah. El prototipo debe reproducir esos resultados sin red.
