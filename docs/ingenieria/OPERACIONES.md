@@ -1,7 +1,7 @@
 # Operaciones — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.5 (2026-12-29) — runbook del prototipo local y de la futura fase cloud
-- **Estado:** E1–E4 implementados (fundaciones, catálogo/seed, importación de builds y motor de plan); E5–E6 pendientes; la sección cloud es diseño (E7). Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
+- **Versión:** 0.6 (2026-12-29) — runbook del prototipo local y de la futura fase cloud
+- **Estado:** E1–E5 implementados (fundaciones, catálogo/seed, importación de builds, motor de plan y estado del comandante + UI local); E6 pendiente; la sección cloud es diseño (E7). Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
 - **Relacionados:** [README](README.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Roadmap](ROADMAP.md), [Operaciones del MVP](../OPERACIONES.md)
 
 ---
@@ -30,9 +30,9 @@
 
 ---
 
-## 3. Puesta en marcha local (E1–E4)
+## 3. Puesta en marcha local (E1–E5)
 
-> Comandos verificados en E1; endpoints de catálogo/importación disponibles desde E2–E3 y `GET /api/builds/{id}/plan` desde E4; el lector de journals y las pantallas de comandante/plan/UI llegan en E5 (en E4 los planes usan el último snapshot que haya en la BD).
+> Comandos verificados en E1; endpoints de catálogo/importación desde E2–E3, `GET /api/builds/{id}/plan` desde E4 y lector de journals/ajustes/UI completa desde E5.
 
 ```powershell
 # Desde la raíz del repo: venv propio del módulo (no usar el .venv del MVP:
@@ -97,11 +97,13 @@ npm run lint
 npm run build
 ```
 
-- Base E1–E4: 30 tests verdes (runtime/migración, health, diagnostics/settings, precedencia de ajustes, rechazo loopback/Host, error uniforme, raíz estática/fallback, integridad del seed, alias del journal, endpoints de catálogo/materiales/ingenieros, refresco/conflicto, script de mantenimiento, importación/CRUD de builds y motor de plan).
+- Base E1–E5: 36 tests verdes (runtime/migración, health, diagnostics/settings, precedencia de ajustes, rechazo loopback/Host, error uniforme, raíz estática/fallback, integridad del seed, alias del journal, endpoints de catálogo/materiales/ingenieros, refresco/conflicto, script de mantenimiento, importación/CRUD de builds, motor de plan, lector de journals, refresh/import de comandante y ajustes).
 
 - Pruebas E3 en `engineering/tests/test_builds.py`: helpers offline con enlace EDSY (gzip+base64url y `%3D`), SLEF, journal `Loadout`, JSON normalizado, build dorada `TA-27K` (9 módulos), errores tipificados, módulos/blueprints desconocidos, CRUD y persistencia.
 - Pruebas E4 en `engineering/tests/test_plan.py`: snapshot dorado congelado insertado en `commander_snapshots`/`commander_materials`/`commander_engineers` (sin lector de journals todavía), plan dorado `TA-27K` completo (9 módulos, 41/33/8 tipos de material, `by_kind` 12/12-110/104, 24/17-250/175, 5/4-45/33, cadenas y `unlock_order`, `scandatabanks` 12→38, 6 mercancías), determinismo, `404 BUILD_NOT_FOUND`, `409 NO_COMMANDER_STATE`, Colonia por defecto vs `include_colonia=true`, actualización de rango/inventario y `unmatched`/experimental inválido. Los fixtures de journals para E5 irán en `engineering/tests/fixtures/` anonimizados.
-- **Retomar desarrollo:** E4 cerrado; el siguiente trabajo es E5 (lector de journals + UI local) según el handoff de [ROADMAP](ROADMAP.md).
+- Pruebas E5 en `engineering/tests/test_commander.py`: lectura/acumulación de journals (último `Materials`/`Loadout`, estados y `Rank` sin `Progress`, materiales desconocidos), `POST /api/commander/refresh`, `GET /api/commander/materials`, `POST /api/commander/import` (objeto envoltorio, lista, `events`, errores), `GET/PUT /api/settings`, snapshot dorado desde journals reales (`TA-27K`) con plan y recálculo tras cambiar inventario/rangos.
+- Flujo UI verificado en Chrome headless (DevTools Protocol) con `ETP_ENGINEERING_HOME` y `ETP_ENGINEERING_PORT` temporales: ajustes, refresh de journals, importación de build, plan, recálculo al refrescar e importar snapshot, sin errores de consola ni HTTP >=400. En esa revisión se corrigió el refresco del estado de la carpeta tras guardar ajustes y el puerto mostrado en el pie.
+- **Retomar desarrollo:** E5 cerrado; el siguiente trabajo es E6 (endurecimiento del prototipo local) según el handoff de [ROADMAP](ROADMAP.md).
 - No incluir journals personales sin anonimizar ni secretos.
 
 ---

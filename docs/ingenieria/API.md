@@ -1,6 +1,6 @@
 # API — Guía de Ingeniería (prototipo local)
 
-- **Versión:** 0.5 (2026-12-29) — contrato E1–E4 implementado; fases E5–E6 pendientes
+- **Versión:** 0.6 (2026-12-29) — contrato E1–E5 implementado; E6 pendiente
 - **Base local:** `http://127.0.0.1:8788/api`
 - **Autenticación:** ninguna en el prototipo local (bind loopback). En E7 se añade Supabase Auth para el frontend y bearer token para el agente de sync.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md)
@@ -322,7 +322,14 @@ Importa snapshots manuales (para pruebas o portabilidad). Acepta un objeto con e
 
 ### `GET /api/commander/materials`
 
-Lista el inventario del último snapshot: `{"snapshot_id":3,"materials":[{"key","display_name","display_name_en","kind","group","count","in_catalog"}]}`. Incluye todas las claves del `Materials` (45 en el snapshot dorado), ordenadas por `kind`, `group`, `key`; las desconocidas usan `display_name=key`, `in_catalog=false`. `404 NO_SNAPSHOT` si no hay snapshot.
+Lista el inventario del último snapshot: `{"snapshot_id":3,"materials":[{"key","display_name","display_name_en","kind","group","count","in_catalog"}]}`. Incluye todas las claves del `Materials` (45 en el snapshot dorado), ordenadas por `kind` (raw, manufactured, encoded), `group`, `key`; las desconocidas usan `display_name=key`, `in_catalog=false` y conservan la categoría del journal. `404 NO_SNAPSHOT` si no hay snapshot.
+
+Notas de implementación E5:
+- `active_ship` es `null` si el snapshot no trae datos de nave; `engineers` se ordena por `ed_id` ascendente.
+- `POST /api/commander/refresh` acepta body vacío o `{}` (usa `journal_dir` persistido en ajustes) y también `{"journal_dir": "..."}` como override solo para esa llamada. Errores: `400 JOURNAL_DIR_NOT_FOUND`, `400 JOURNAL_DIR_NOT_READABLE`, `422 NO_JOURNAL_DATA`.
+- `POST /api/commander/import` acepta además un evento único con `event`; los eventos desconocidos con `event` válido se ignoran; `422 INVALID_EVENT` si algún elemento no es un objeto con `event`, `422 EMPTY_SNAPSHOT` si no queda ningún evento aprovechable.
+- `PUT /api/settings` valida `journal_dir` (debe existir y ser legible) con `400 JOURNAL_DIR_NOT_FOUND`/`JOURNAL_DIR_NOT_READABLE`; `port` o campos desconocidos producen `422 VALIDATION_ERROR` por `extra=forbid`.
+- Los snapshots conservan solo los últimos 20; los hijos se borran en cascada y `plan_runs.snapshot_id` queda `NULL`.
 
 ---
 

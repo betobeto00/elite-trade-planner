@@ -156,3 +156,12 @@ class ImportBuildRequest(SeedModel):
 class BuildRenameRequest(SeedModel):
     name: str = Field(min_length=1)
 
+
+class CommanderRefreshRequest(SeedModel):
+    journal_dir: str | None = None
+
+
+class SettingsUpdate(SeedModel):
+    journal_dir: str | None = None
+    include_colonia_default: bool | None = None
+

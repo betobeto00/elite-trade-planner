@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import VERSION
-from app.api import builds, catalog, health, plan
+from app.api import builds, catalog, commander, health, plan, settings
 from app.catalog_loader import CatalogLoadError, ensure_catalog_loaded
 from app.config import DEFAULT_HOST, effective_port
 from app.db import ensure_db
@@ -141,6 +141,8 @@ app.include_router(health.router)
 app.include_router(catalog.router)
 app.include_router(builds.router)
 app.include_router(plan.router)
+app.include_router(commander.router)
+app.include_router(settings.router)
 
 
 if FRONTEND_DIST.is_dir():

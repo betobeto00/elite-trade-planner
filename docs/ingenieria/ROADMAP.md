@@ -1,7 +1,7 @@
 # Roadmap — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.6 (2026-12-29)
-- **Estado:** E0 aprobada, E1, E2, E3 y E4 completados el 2026-12-29; E5–E8 pendientes
+- **Versión:** 0.7 (2026-12-29)
+- **Estado:** E0 aprobada, E1, E2, E3, E4 y E5 completados el 2026-12-29; E6–E8 pendientes
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Operaciones](OPERACIONES.md), [Roadmap del MVP](../ROADMAP.md)
 
 ---
@@ -15,7 +15,7 @@
 | E2 | Catálogo y seed | Completado 2026-12-29 | Snapshot EDEngineer + curaduría de ingenieros/módulos/alias + carga y tests |
 | E3 | Importación de builds (EDSY/SLEF/Loadout) | Completado 2026-12-29 | Decodificador, normalizador, persistencia y endpoints de builds |
 | E4 | Motor de plan de ingeniería | Completado 2026-12-29 | Motor de materiales, ingenieros, desbloqueos y `GET /api/builds/{id}/plan`; 7 tests nuevos (30 en total) |
-| E5 | Estado del comandante + UI local | Pendiente | Lector de journals/upload, UI import/plan/comandante/ajustes, sin auth |
+| E5 | Estado del comandante + UI local | Completado 2026-12-29 | Lector de journals/upload, endpoints de comandante y ajustes, UI import/plan/comandante/ajustes; 6 tests nuevos (36 en total) |
 | E6 | Endurecimiento del prototipo local | Pendiente | Tests, errores, docs de operaciones y checklist de aceptación |
 | E7 | Nube: Railway + Supabase | Pendiente | Postgres/RLS, Auth magic link, deploy y agente local de sync |
 | E8 | Mejoras post-prototype | Backlog | Descuento por grado actual, farmeo, EDMC, multi-build, etc. |
@@ -24,15 +24,27 @@
 
 ## Estado de traspaso (handoff) — 2026-12-29
 
-**Última fase cerrada:** E4. **No se ha iniciado E5.**
+**Última fase cerrada:** E5. **No se ha iniciado E6.**
 
-- **Código E4 implementado (working tree, sin commit):**
+- **Código E5 implementado (en main):**
+  - `engineering/app/sources/journals.py`: lector solo lectura de `Journal*.log` (JSON Lines tolerante a líneas inválidas) para `Materials`, `EngineerProgress` y `Loadout`; último `Materials`/`Loadout` por timestamp; acumulación de `EngineerProgress` por `EngineerID` y timestamp (lista o entrada individual; `Unlocked/Known/Invited/Acquainted/Barred`; `Rank` sin `Progress` = `unlocked` si no había estado o conserva `unlocked`); materiales desconocidos tolerados; parseo de importación para objeto con `materials`/`engineer_progress`/`loadout`, `{"events":[...]}`, lista o evento único; errores tipificados `JOURNAL_DIR_NOT_FOUND`, `JOURNAL_DIR_NOT_READABLE`, `NO_JOURNAL_DATA`, `INVALID_EVENT`, `EMPTY_SNAPSHOT`.
+  - `engineering/app/services/commander.py`: persistencia de snapshots en `commander_snapshots`/`commander_materials`/`commander_engineers`/`commander_loadout_modules`, resolución de `engineer_id` por `EngineerID`/nombre (a pie o sin ficha = `null`, `in_catalog=false`), retención de los últimos 20 snapshots (cascada en hijos, `plan_runs.snapshot_id` queda `NULL`) y payloads de estado/inventario.
+  - `engineering/app/api/commander.py`: `GET /api/commander/state` (`{"snapshot": null}` sin datos), `POST /api/commander/refresh` (body opcional `{"journal_dir": ...}` solo para esa llamada; `201` con `refreshed: true`), `POST /api/commander/import` (`201`, `source=upload`) y `GET /api/commander/materials` (`404 NO_SNAPSHOT`).
+  - `engineering/app/api/settings.py`: `GET/PUT /api/settings` con precedencia `settings > config.json > defaults`, validación de `journal_dir` (`400 JOURNAL_DIR_NOT_FOUND`/`JOURNAL_DIR_NOT_READABLE`), `port` de solo lectura y `extra=forbid`.
+  - Frontend (`engineering/frontend/src/App.tsx` y `App.css`): pestañas Importar/Builds (EDSY/SLEF/journal/normalizado, listar, abrir plan, renombrar, borrar), Plan (resumen, módulos, ingenieros/pasos/cadenas, materiales, cubiertos, desbloqueo, avisos), Comandante (estado, nave activa, ingenieros, inventario, releer journals, importar JSON) y Catálogo/Ajustes (conteos, versión/fuentes, ruta de journals, incluir Colonia, puerto). El plan se recalcula al refrescar/importar el estado del comandante.
+  - `engineering/tests/test_commander.py`: 6 tests (lector y acumulación de journals, refresh + materiales + settings, directorio ilegible, variantes/errores de import, validación de ajustes y flujo completo con journals dorados `TA-27K` → plan → inventario/rangos actualizados → plan recalculado).
+- **Verificación al cerrar sesión:** desde `engineering/`, `.venv/Scripts/python -m pytest tests -q` → **36 tests verdes**; `.venv/Scripts/python -m ruff check .` limpio. Frontend: `npm run lint` (0 errores, 0 avisos) y `npm run build` correcto. Flujo UI verificado con Chrome headless + DevTools Protocol sobre un entorno temporal aislado y journals de prueba: carga vacía, ajustes, refresh (#1), importación de build, plan dorado (41/33/8), refresh actualizado (#2), recálculo (41/0/41), importación de snapshot (#3) y recálculo (41/41/0); 9 capturas revisadas, sin errores de consola ni respuestas HTTP >=400. Sin migraciones nuevas; esquema `001_init.sql` intacto; MVP sin cambios.
+- **Decisiones E5 para E6:**
+  - `active_ship` es `null` en `/api/commander/state` si el snapshot no trae datos de nave; los ingenieros se devuelven ordenados por `ed_id` ascendente.
+  - `GET /api/commander/materials` ordena por `kind` semántico (`raw`, `manufactured`, `encoded`), `group`, `key`; materiales desconocidos conservan la categoría del journal y usan `display_name=key`.
+  - La verificación UI encontró y corrigió dos fallos: el estado de la carpeta no se refrescaba tras guardar ajustes y el pie fijaba el puerto 8788; ahora muestra el estado real y el puerto de ajustes. También añade estado vacío cuando un snapshot no trae ingenieros y elimina los avisos de lint de efectos.
+- **Código E4 implementado (commit 497edbb):**
   - `engineering/app/services/recipes.py`: tiradas por grado del modelo `rank5` (G1=1..G5=5), receta por grado, experimental una vez por módulo y agregación total/por módulo.
   - `engineering/app/services/engineer_choice.py`: elegibilidad por `max_grade` y `experimental_engineers`, respeto del ingeniero declarado solo si es elegible, preferencia determinista (desbloqueado, rango suficiente, mayor rango, burbuja antes que Colonia, orden alfabético) y alternativas con estado/rango/región (incluye Colonia como alternativa). Colonia excluida como principal por defecto; `include_colonia=true` la permite (también si está declarada). Experimental inválido o no ofrecido → advertencia, `experimental: null`, sin sumar ingredientes y `unmatched`.
   - `engineering/app/services/unlock.py`: índice de estados del snapshot (`unlocked` es el único desbloqueado; ausente = `unknown`), `referral_ready` con rango 3 + 33.34 %, `rank_required` por ingeniero = máximo grado directo (`null` si solo refiere), `rank_ok`, cadenas `unlock_chain`, requisitos `material_item` vs inventario y `commodity` como `manual_check`, pasos `referral`/curados/`engineer_rank`, y `unlock_order` topológico estable solo con ingenieros no desbloqueados.
   - `engineering/app/services/planner.py` y `engineering/app/api/plan.py`: cruce build + último snapshot, `have/missing/covered`, totales y `by_kind`, `unlock_materials`, `summary`, `warnings`, `unmatched`, `assumptions`; endpoint `GET /api/builds/{id}/plan` con `include_colonia` (default `false`), `roll_model` (`rank5`), `404 BUILD_NOT_FOUND` y `409 NO_COMMANDER_STATE`. No persiste `plan_runs` (el plan se recalcula bajo demanda).
   - `engineering/tests/test_plan.py`: snapshot dorado congelado insertado en `commander_snapshots`/`commander_materials`/`commander_engineers` (45 materiales, 4 ingenieros de nave desbloqueados + 6 a pie), plan dorado `TA-27K` completo, determinismo, 404/409, Colonia por defecto vs `include_colonia=true`, actualización de rango/inventario y `unmatched`/experimental inválido.
-- **Verificación al cerrar sesión:** desde `engineering/`, `.venv/Scripts/python -m pytest tests -q` → **30 tests verdes**; `.venv/Scripts/python -m ruff check .` limpio. Sin migraciones nuevas; esquema `001_init.sql` intacto. Frontend sin cambios.
+- **Verificación E4 (commit 497edbb):** desde `engineering/`, `.venv/Scripts/python -m pytest tests -q` → **30 tests verdes**; `.venv/Scripts/python -m ruff check .` limpio. Sin migraciones nuevas; esquema `001_init.sql` intacto.
 - **Decisiones E4 para E5/E6:**
   - `roll_model` distinto de `rank5` responde `422 VALIDATION_ERROR` (query tipada `Literal["rank5"]`).
   - La tabla `plan_runs` queda sin uso en el prototipo: cada `GET plan` recalcula y no escribe; el chequeo de conflicto de catálogo sigue escaneando `plan_runs` si existiera alguna fila.
@@ -51,7 +63,7 @@
   - Módulo/blueprint/experimental desconocidos no rompen la importación: se guardan con `warnings` y `unmatched` (`[{"slot","item_symbol","reason"}]`); ingeniero desconocido solo genera aviso y queda `declared_engineer_id=null`.
   - `builds.raw_import_json` guarda el payload original serializado; `builds.normalized_json` guarda módulos normalizados, `warnings` y `unmatched`; `source_ref` EDSY es `edsy:<sha256[:16]>`.
 - **Caveat para E5/E6:** los tests E3/E4 son offline y generan el enlace EDSY con el mismo algoritmo; no se añadió un enlace EDSY real externo como fixture. Validar con un enlace real exportado de EDSY cuando se pruebe el flujo manual/endurecimiento.
-- **Siguiente paso exacto (E5):** implementar el lector de journals (`app/sources/journals.py`, solo lectura, estados acumulados por `EngineerID`, `Loadout` activo, materiales desconocidos tolerados), los endpoints `GET /api/commander/state`, `POST /api/commander/refresh`, `POST /api/commander/import`, `GET /api/commander/materials`, `GET/PUT /api/settings`, y la UI local (Importar/Builds, Plan, Comandante, Catálogo/Ajustes) que consuma `GET /api/builds/{id}/plan`. El plan E4 ya relee el último snapshot de la BD en cada petición.
+- **Siguiente paso exacto (E6):** endurecer el prototipo local: ampliar cobertura de tests unitarios/integración (rientación de errores, límites, retención de snapshots, rendimiento <500 ms en plan), revisar el aviso de lint del frontend, completar `GET /api/diagnostics` si falta último error del lector de journals, validar el flujo manual en navegador con un enlace EDSY real y actualizar el checklist de aceptación de [REQUISITOS §7](REQUISITOS.md#7-criterios-de-aceptación-del-prototipo-local).
 
 ---
 
@@ -131,6 +143,8 @@
 ---
 
 ## E5 — Estado del comandante + UI local
+
+**Estado:** completado 2026-12-29. Lector de journals y de importación JSON, persistencia/retención de snapshots, endpoints de comandante y ajustes, y UI local con pestañas Importar/Builds, Plan, Comandante y Catálogo/Ajustes; 6 tests nuevos (36 en total), ruff limpio y frontend compilado. Detalle en el handoff superior y en `knowledge.md` (K-053).
 
 - `sources/journals.py`: lector solo lectura de `Materials`, `EngineerProgress`, `Loadout`; acumulación por `EngineerID` y timestamps; estados `Unlocked/Known/Invited/Acquainted/Barred`; evento `Rank` sin `Progress` = `unlocked`; ingenieros a pie con `engineer_id=null`; materiales desconocidos tolerados; detección de ruta de journals.
 - Endpoints `GET /api/commander/state`, `POST /api/commander/refresh`, `POST /api/commander/import`, `GET /api/commander/materials`, `GET/PUT /api/settings`.
