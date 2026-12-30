@@ -1,7 +1,7 @@
 # Roadmap — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.12 (2026-12-30)
-- **Estado:** E0 aprobada, E1–E7 completados; E8.1 (descuento por `Loadout`), E8.2 (estimación de subida de rangos), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) completados; quedan los puntos 3–6 de E8 en backlog
+- **Versión:** 0.14 (2026-12-30)
+- **Estado:** E0 aprobada, E1–E7 completados; E8.1 (descuento por `Loadout`), E8.2 (estimación de subida de rangos), E8.3 (orígenes de materiales y enlaces), E8.5 (comparación de builds), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) completados; quedan los puntos 4 y 6 de E8 en backlog
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Operaciones](OPERACIONES.md), [Roadmap del MVP](../ROADMAP.md)
 
 ---
@@ -18,16 +18,27 @@
 | E5 | Estado del comandante + UI local | Completado 2026-12-29 | Lector de journals/upload, endpoints de comandante y ajustes, UI import/plan/comandante/ajustes; 6 tests nuevos (36 en total) |
 | E6 | Endurecimiento del prototipo local | Completado 2026-12-29 | Límites, validación estricta, last_error en diagnósticos, logs redactados, fixture anonimizada, pruebas de retención/rendimiento y checklist §7; 5 tests nuevos (41 en total) |
 | E7 | Nube: Railway + Supabase | Completado 2026-12-29 | Postgres/RLS, Auth magic link, Railway + Dockerfile, agente `engineering-sync`; 12 tests nuevos (53 en total) |
-| E8 | Mejoras post-prototype | En curso (E8.1–E8.2, E8.7–E8.8 completados 2026-12-30) | Descuento por `Loadout` (E8.1), estimación de subida de rangos (E8.2), exportación CSV/JSON (E8.7) y alerta de inventario completo (E8.8); quedan puntos 3–6: farmeo, EDMC, multi-build, ingeniería a pie |
+| E8 | Mejoras post-prototype | En curso (E8.1–E8.3, E8.5, E8.7–E8.8 completados 2026-12-30) | Descuento por `Loadout` (E8.1), estimación de subida de rangos (E8.2), orígenes de materiales y enlaces (E8.3), comparación de builds (E8.5), exportación CSV/JSON (E8.7) y alerta de inventario completo (E8.8); quedan puntos 4 y 6: EDMC/CAPI e ingeniería a pie |
 
 ---
 
 ## Estado de traspaso (handoff) — 2026-12-30
 
-**Última fase cerrada:** E8.8 (alerta de inventario completo; junto con E8.7 de exportación, completadas 2026-12-30). **Siguiente trabajo:** puntos 3–6 de E8 en backlog.
+**Última fase cerrada:** E8.3 (orígenes de materiales y enlaces a farmeo/traders, 2026-12-30). **Siguiente trabajo:** puntos 4 y 6 de E8 en backlog.
 
+- **Código E8.3 implementado:**
+  - Backend: `materials.origin_notes` (de `OriginDetails` de EDEngineer) se expone en `GET /api/materials` y en los totales de `materials.totals`, `unlock_materials.totals` y `rank_upgrades.totals` del plan. Sin llamadas de red ni datos en vivo.
+  - Frontend (`engineering/frontend/src/App.tsx` y `App.css`): columnas «Origen y enlaces» en las tablas de materiales de ingeniería, desbloqueo y subida de rangos, con los orígenes de EDEngineer traducidos al español y enlaces externos «Farmear» (búsqueda web del material) y «Traders» (estaciones de Inara). La exportación CSV/JSON incluye el campo `origen`.
+  - Decisión sobre rutas del MVP: las rutas de comercio del MVP usan precios de mercado cacheados y no aportan datos de materiales de ingeniería; el módulo sigue aislado y solo añade enlaces externos. No integra `INARA API` ni credenciales.
+  - `engineering/tests/test_e8.py`: 1 test nuevo de orígenes en catálogo y plan; `test_catalog.py`, `test_plan.py` y `test_e8.py` actualizados con `origin_notes`. Suite completa **66 tests**.
+- **Verificación E8.3:** `.venv/Scripts/python -m pytest tests -q` → **66 tests verdes**; `ruff check app tests` limpio; `npm run lint` (0 errores/0 avisos) y `npm run build` OK. Chrome headless local (`:8796` aislado con la build dorada): tabla de 41 materiales con orígenes en español (p. ej. Arsenic: «Prospección en superficie · Minería · Recompensa de misión») y enlaces «Farmear»/«Traders»; CSV con cabecera `origen` y 48 filas; JSON con 48 items y campo `origen`; sin errores de consola.
+- **Código E8.5 implementado:**
+  - `engineering/frontend/src/App.tsx`: selector «Comparar con» en el Plan; carga el plan de la segunda build con los mismos `include_colonia`/`use_loadout` y muestra la comparación: materiales combinados (cantidades de A y B sumadas y descontadas una sola vez del inventario), compartidos/solo A/solo B, faltantes combinados, e ingenieros únicos con build(s), estado y rango. Avisa si las builds usan snapshots distintos.
+  - `engineering/frontend/src/App.css`: estilos `.compare-box`.
+  - Sin cambios de API ni de backend: usa los endpoints de plan existentes y el soporte de múltiples builds ya presente. La suite sigue en **65 tests**.
+- **Verificación E8.5:** `npm run lint` (0 errores/0 avisos) y `npm run build` OK; Chrome headless local (`:8795` aislado con la build dorada «Dorada A» y una segunda build «Segunda B»): la comparación muestra 41 materiales combinados, 34 tipos faltantes, 25 compartidos, 0 solo A, 16 solo B, 9 ingenieros combinados, 4 compartidos y 2 desbloqueados; las cifras coinciden con la API y no hay errores de consola.
 - **Código E8.7–E8.8 implementado:**
-  - `engineering/frontend/src/App.tsx`: botones «Exportar CSV» y «Exportar JSON» en el Plan; exportan los materiales de ingeniería, desbloqueo y subida de rangos (columnas `seccion, clave, nombre, tipo, grupo, necesario, tengo, falta, cubierto, ingenieros`; JSON con `build_id`, `build_name`, `generated_at`, `snapshot_id` e `items`). Aviso de inventario cuando no falta ningún material de las tres secciones; si hay mercancías de desbloqueo manuales, indica cuántas revisar.
+  - `engineering/frontend/src/App.tsx`: botones «Exportar CSV» y «Exportar JSON» en el Plan; exportan los materiales de ingeniería, desbloqueo y subida de rangos (columnas `seccion, clave, nombre, tipo, grupo, origen, necesario, tengo, falta, cubierto, ingenieros` (añadida `origen` en E8.3); JSON con `build_id`, `build_name`, `generated_at`, `snapshot_id` e `items`). Aviso de inventario cuando no falta ningún material de las tres secciones; si hay mercancías de desbloqueo manuales, indica cuántas revisar.
   - `engineering/frontend/src/App.css`: estilos de los botones de exportación y del aviso de inventario.
 - **Verificación E8.7–E8.8:** `npm run lint` (0 errores/0 avisos) y `npm run build` OK; Chrome headless local (`:8794` aislado con la build dorada): CSV con cabecera y 48 filas, JSON con 48 `items`, y con inventario completo aparece el aviso «Materiales cubiertos. Revisa las 6 mercancía(s) de desbloqueo manualmente.». No hay cambios de backend; la suite sigue en **65 tests**.
 - **Código E8.2 implementado:**
@@ -45,7 +56,7 @@
   - `engineering/tests/test_e8.py`: 5 tests (plan base intacto, descuento completo, grado parcial y discrepancias de blueprint/experimental, `Loadout` ausente, nave distinta). `test_plan.py` actualizado con el contrato dorado por defecto.
 - **Verificación E8.1:** `.venv/Scripts/python -m pytest tests -q` → **60 tests verdes**; `ruff check app tests` limpio; frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. Verificación UI en `:8793` aislado con el journal fixture y la build dorada: checkbox desmarcado → `Loadout no usado` y plan base 4/9 directos/totales, 33 faltantes; marcado → `Loadout aplicado`, 9 módulos `satisfied`, 0 ingenieros y 0 materiales, sin errores de consola.
 - **Hotfix de caché UI (2026-12-30):** entrada HTML con `Cache-Control: no-cache`, `/assets/*` immutable y `/api/*` `no-store`; suite **61 tests verdes**. Corrige que tras desplegar el navegador reutilizara la UI anterior (checkbox E8.1 ausente hasta refresco forzado).
-- **Pendiente E8:** puntos 3–6 (farmeo/rutas, EDMC/CAPI, multi-build, ingeniería a pie). E7 sin cambios pendientes.
+- **Pendiente E8:** puntos 4 y 6 (EDMC/CAPI, ingeniería a pie). E7 sin cambios pendientes.
 
 ---
 
@@ -246,9 +257,9 @@
 
 1. **Completado 2026-12-30 (E8.1):** descuento opt-in de grados y experimental ya aplicados en la nave activa comparando la build con `Loadout` (`use_loadout=true`, plan desde `current_grade`); por defecto el plan sigue desde G1.
 2. **Completado 2026-12-30 (E8.2):** estimación de materiales para subir rangos de ingenieros desde rango actual (tiradas a rango bajo, modelo `low_grade`), separada en `rank_upgrades`; 4 tests nuevos (65 en total).
-3. Ubicación de materiales / enlaces a farmeo y traders; integración con rutas de comercio del MVP si aporta.
+3. **Completado 2026-12-30 (E8.3):** orígenes de materiales de EDEngineer traducidos en las tablas del Plan y en la exportación, con enlaces externos a farmeo y traders; sin integración con rutas del MVP porque no aportan materiales de ingeniería.
 4. Importación directa desde EDMC/CAPI o extensión del plugin `EliteTradeBridge` (modo nube).
-5. Múltiples builds, comparación de builds y objetivos de ingeniería.
+5. **Completado 2026-12-30 (E8.5):** múltiples builds y comparación en el Plan (materiales combinados y ingenieros únicos de dos builds con el mismo inventario).
 6. Ingeniería a pie (Odyssey): requiere cargar filas `Suit`/`Weapon` con `domain='on_foot'`, ingenieros a pie (9) y sus alias/recetas; el esquema ya reserva la columna `domain`.
 7. **Completado 2026-12-30 (E8.7):** exportación de la lista de materiales (ingeniería, desbloqueo y subida de rangos) a CSV/JSON desde la UI.
 8. **Completado 2026-12-30 (E8.8):** aviso cuando el inventario cubre todos los materiales de la build (con nota aparte si quedan mercancías de desbloqueo manuales).

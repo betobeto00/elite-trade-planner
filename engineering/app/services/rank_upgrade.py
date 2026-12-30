@@ -257,6 +257,7 @@ def _aggregate_materials(
                 "kind": "manufactured",
                 "group": None,
                 "rarity": None,
+                "origin_notes": None,
             },
         )
         have = int(inventory.get(key, 0))
@@ -269,6 +270,7 @@ def _aggregate_materials(
                 "kind": material["kind"],
                 "group": material["group"],
                 "rarity": material["rarity"],
+                "origin_notes": material.get("origin_notes"),
                 "needed": needed,
                 "have": have,
                 "missing": missing,

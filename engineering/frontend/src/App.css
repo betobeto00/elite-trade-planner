@@ -389,6 +389,30 @@ tbody tr:last-child td {
   background: rgba(85, 214, 139, 0.04);
 }
 
+.material-origin {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 190px;
+}
+
+.origin-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.origin-links a {
+  color: #6fb3ff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.origin-links a:hover {
+  text-decoration: underline;
+}
+
 .row-actions {
   display: flex;
   flex-wrap: wrap;
@@ -804,6 +828,28 @@ tbody tr:last-child td {
   color: #e6edf7;
   background: rgba(54, 130, 214, 0.16);
   filter: none;
+}
+
+.compare-box {
+  margin: 0 0 1.2rem;
+  padding: 1rem;
+  border: 1px solid #2d4b70;
+  border-radius: 12px;
+  background: rgba(54, 130, 214, 0.08);
+}
+
+.compare-box .section-head {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.compare-box .table-wrap {
+  margin-top: 0.75rem;
+}
+
+.compare-box .table-wrap + .meta {
+  margin-top: 0.75rem;
 }
 
 @media (max-width: 640px) {

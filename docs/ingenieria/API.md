@@ -1,6 +1,6 @@
 # API — Guía de Ingeniería (prototipo local)
 
-- **Versión:** 0.10 (2026-12-30) — contrato E1–E8.2 implementado
+- **Versión:** 0.11 (2026-12-30) — contrato E1–E8.3 implementado
 - **Base local:** `http://127.0.0.1:8788/api` · **Base nube:** `https://engineering-api-production-fa725732.up.railway.app/api`
 - **Autenticación:** ninguna en el prototipo local (bind loopback). En nube, Supabase Auth por enlace mágico (`Authorization: Bearer <access_token>`) en endpoints protegidos y bearer `SYNC_TOKEN` en `POST /api/sync/commander`.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md)
@@ -141,7 +141,7 @@ Cuerpo: `{}` o `{"source":"bundled"}`. Respuesta `200`: mismo esquema que `GET /
 
 ### `GET /api/materials`
 
-Lista de materiales y datos (`key`, `display_name`, `display_name_en`, `kind`, `group`, `rarity`). Útil para pruebas y UI; opcional en el MVP de UI.
+Lista de materiales y datos (`key`, `display_name`, `display_name_en`, `kind`, `group`, `rarity`, `origin_notes`). `origin_notes` contiene las pistas de origen de EDEngineer (`OriginDetails`) separadas por `; `, sin traducir (la UI las traduce). Útil para pruebas y UI; opcional en el MVP de UI.
 
 ### `GET /api/engineers`
 
@@ -564,7 +564,7 @@ Reglas de respuesta:
 - `unlock_chain` de un ingeniero es la lista ordenada de ids desde el primer referidor hasta el propio ingeniero (inclusive), aunque alguno ya esté desbloqueado; `unlock_order` es la unión ordenada de todas las cadenas, solo con ingenieros no desbloqueados, sin duplicados.
 - `steps` enumera las acciones necesarias para ese ingeniero: primero la invitación (`kind="referral"`, estado `pending`/`ok` según el referidor), después los requisitos curados de desbloqueo y, por último, `kind="engineer_rank"` si hay que subir rango (para aplicar grados o para poder referir). `status` de cada paso ∈ `ok | missing | pending | manual_check`; `referral` y `engineer_rank` se calculan automáticamente. Los pasos `ok` pueden omitirse o mostrarse; para ingenieros ya desbloqueados y con rango suficiente, `steps` es `[]`.
 - `engineers[].status` en el plan es `unlocked`, `known`, `invited`, `acquainted`, `barred` o `unknown`; `engineers_locked` cuenta los que no son `unlocked`. `rank_ok` es `true` si está desbloqueado y (`rank_required <= 1` o `rank >= rank_required`); si no, `false`.
-- `materials.totals` incluye todos los materiales del plan (necesarios > 0), con `have` del snapshot (0 si ausente), ordenados por `kind` (raw, manufactured, encoded), `group`, `key`; `covered` es el subconjunto con `covered=true`. El ejemplo muestra un extracto.
+- `materials.totals` incluye todos los materiales del plan (necesarios > 0), con `have` del snapshot (0 si ausente), `origin_notes` (pistas de origen del catálogo), ordenados por `kind` (raw, manufactured, encoded), `group`, `key`; `covered` es el subconjunto con `covered=true`. El ejemplo muestra un extracto.
 - `by_kind` cuenta tipos y cantidades por categoría del caso dorado: raw 12/12 tipos y 110/104 cantidad necesaria/faltante; manufactured 24/17 y 250/175; encoded 5/4 y 45/33.
 - `unlock_materials.totals` contiene solo requisitos `material_item` (comparados con inventario); `commodities` contiene los `commodity` con `have=null`/`missing=null` y `status="manual_check"`.
 - `unmatched`: elementos no resueltos: `[{"slot","item_symbol","reason"}]` para módulos; incluye también los `reason` de experimentales no resueltos.
@@ -582,7 +582,7 @@ Notas de implementación E4:
 - E8.2 (`rank_upgrades`, estimación de subida de rangos): es un objeto de primer nivel independiente de `assumptions` y `summary`, que mantienen su forma E8.1. Modelo `low_grade`: se aplican 3 modificaciones G1 por cada salto de rango (redondeo hacia arriba, tolerancia 0.01) y las tiradas por modificación de G1 son `5-(rank-1)` (rango 1→5, 2→4, 3→3, 4→2, 5→1). La estimación es orientativa porque la reputación exacta por tirada no está publicada; se declara en `rank_upgrades.assumption`.
 - `rank_upgrades.engineers` incluye solo ingenieros de `engineers[]` con subida pendiente: por motivo `direct` (rango actual menor que el máximo grado objetivo de sus módulos, siempre que ese máximo sea ≥ 2) o `referral` (no está listo para referir o su rango es menor que el exigido por el referido). `assumed_start_rank=true` cuando el ingeniero no está desbloqueado o no tiene rango conocido: se estima desde rango 1 y progreso 0. Cada entrada trae `rank_current`, `rank_progress`, `rank_start`, `progress_start`, `rank_target`, `progress_target` (o `null`), `reasons`, `modifications`, `rolls`, `steps` por rango (`rank`, `progress_from`, `progress_to`, `modifications`, `rolls_per_modification`, `rolls`), `blueprint` y `materials`.
 - `rank_upgrades.engineers[].blueprint` es el blueprint G1 más barato que ofrece el ingeniero (`blueprint_engineers.max_grade >= 1`): menor coste ponderado por rareza (`verycommon` 1, `common` 2, `standard` 3, `rare` 5, `veryrare` 8), luego menor cantidad total, menor número de ingredientes e ID estable. Los materiales de la subida son los ingredientes G1 de ese blueprint multiplicados por `rolls`. Si el ingeniero no tiene blueprint G1, `blueprint=null` y se añade aviso.
-- `rank_upgrades.totals` agrega los materiales de todos los ingenieros con la misma forma que `materials.totals` (incluye `engineers` con los IDs que consumen cada material), ordenado por `kind`, `group`, `key`. Se compara contra el mismo inventario del snapshot (`have`, `missing`, `covered`) y `rank_upgrades.covered` lista los cubiertos; `by_kind` y `summary` resumen tipos/cantidades, ingenieros, rangos asumidos, modificaciones y tiradas. No se mezcla con `materials` ni `unlock_materials`, y no modifica el inventario.
+- `rank_upgrades.totals` agrega los materiales de todos los ingenieros con la misma forma que `materials.totals` (incluye `origin_notes` y `engineers` con los IDs que consumen cada material), ordenado por `kind`, `group`, `key`. Se compara contra el mismo inventario del snapshot (`have`, `missing`, `covered`) y `rank_upgrades.covered` lista los cubiertos; `by_kind` y `summary` resumen tipos/cantidades, ingenieros, rangos asumidos, modificaciones y tiradas. No se mezcla con `materials` ni `unlock_materials`, y no modifica el inventario.
 - `rank_upgrades.warnings` se añade también a `warnings` del plan. `rank_upgrades` se recalcula en cada petición igual que el resto del plan y no cambia el contrato E8.1 cuando no hay subidas pendientes (por ejemplo, con `use_loadout=true` y todos los módulos satisfechos queda vacío).
 - El plan se recalcula en cada petición y no escribe en `plan_runs`.
 

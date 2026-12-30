@@ -175,6 +175,7 @@ type MaterialNeed = {
   kind: string
   group: string | null
   rarity: string | null
+  origin_notes?: string | null
   needed: number
   have: number
   missing: number
@@ -707,12 +708,63 @@ function computeBuildProgress(plan: PlanResponse): BuildProgress {
   }
 }
 
+const ORIGIN_ES: Record<string, string> = {
+  'Mission reward': 'Recompensa de misión',
+  'Surface prospecting': 'Prospección en superficie',
+  'Signal source': 'Fuente de señal',
+  'Ship salvage (transport ships)': 'Salvamento de naves (transporte)',
+  'Ancient/Guardian ruins': 'Ruinas antiguas/Guardián',
+  'Ship salvage (combat ships)': 'Salvamento de naves (combate)',
+  Mining: 'Minería',
+  'Surface data point': 'Punto de datos en superficie',
+  'Mining (ice rings)': 'Minería (anillos de hielo)',
+  'Ship salvage (military & authority ships)': 'Salvamento de naves (militares y de autoridad)',
+  'Surface POI': 'Punto de interés en superficie',
+  'Signal source (high security)': 'Fuente de señal (alta seguridad)',
+  'Ship scanning (combat ships)': 'Escaneo de naves (combate)',
+  'Ship scanning (transport ships)': 'Escaneo de naves (transporte)',
+  'High wake scanning': 'Escaneo de estelas de salto',
+  'Ship scanning (Thargoid interceptors)': 'Escaneo de naves (interceptores Thargoid)',
+  'Signal source (anarchy)': 'Fuente de señal (anarquía)',
+  'Signal source (low security)': 'Fuente de señal (baja seguridad)',
+  'Thargoid scavengers': 'Carroñeros Thargoid',
+  'Ship salvage (Thargoid ships)': 'Salvamento de naves (Thargoid)',
+  'Signal source (High grade emissions, Boom)': 'Fuente de señal (emisiones de alta calidad, auge)',
+  'Base scanning (Thargoid uplink devices)': 'Escaneo de bases (dispositivos de enlace Thargoid)',
+  'Signal source (High grade emissions, Federation systems)': 'Fuente de señal (emisiones de alta calidad, sistemas de la Federación)',
+  'Ship scanning': 'Escaneo de naves',
+  'Signal source (High grade emissions, War/Civil war)': 'Fuente de señal (emisiones de alta calidad, guerra/guerra civil)',
+  'Deep space data beacon': 'Baliza de datos de espacio profundo',
+  'Signal source (High grade emissions, Empire systems)': 'Fuente de señal (emisiones de alta calidad, sistemas del Imperio)',
+  'Signal source (High grade emissions, Civil unrest)': 'Fuente de señal (emisiones de alta calidad, disturbios civiles)',
+  'Signal source (High grade emissions, Outbreak)': 'Fuente de señal (emisiones de alta calidad, brote)',
+  'Thargoid Scavengers, Destroyed Thargoid Sensor': 'Carroñeros Thargoid, sensor Thargoid destruido',
+  'High wake scanning (Thargoid interceptors)': 'Escaneo de estelas de salto (interceptores Thargoid)',
+}
+
+function originLabels(notes: string | null | undefined): string[] {
+  if (!notes) return []
+  return notes
+    .split(';')
+    .map((part) => part.trim())
+    .filter((part) => part && !part.startsWith('Needed for '))
+    .map((part) => ORIGIN_ES[part] ?? part)
+}
+
+function farmUrl(item: MaterialNeed): string {
+  const query = `Elite Dangerous ${item.display_name_en} farm location`
+  return `https://duckduckgo.com/?q=${encodeURIComponent(query)}`
+}
+
+const TRADER_URL = 'https://inara.cz/elite/nearest-stations/'
+
 type PlanMaterialExportRow = {
   section: string
   key: string
   display_name: string
   kind: string
   group: string | null
+  origen: string
   needed: number
   have: number
   missing: number
@@ -734,6 +786,7 @@ function buildMaterialExportRows(plan: PlanResponse): PlanMaterialExportRow[] {
       display_name: item.display_name,
       kind: item.kind,
       group: item.group,
+      origen: originLabels(item.origin_notes).join('; '),
       needed: item.needed,
       have: item.have,
       missing: item.missing,
@@ -782,6 +835,7 @@ function exportPlanMaterials(plan: PlanResponse, format: 'csv' | 'json') {
       'nombre',
       'tipo',
       'grupo',
+      'origen',
       'necesario',
       'tengo',
       'falta',
@@ -795,6 +849,7 @@ function exportPlanMaterials(plan: PlanResponse, format: 'csv' | 'json') {
         row.display_name,
         row.kind,
         row.group,
+        row.origen,
         row.needed,
         row.have,
         row.missing,
@@ -817,6 +872,270 @@ function exportPlanMaterials(plan: PlanResponse, format: 'csv' | 'json') {
   anchor.click()
   anchor.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
+
+type CompareMaterialRow = {
+  key: string
+  display_name: string
+  kind: string
+  needed_a: number
+  needed_b: number
+  needed: number
+  have: number
+  missing: number
+}
+
+type CompareEngineerRow = {
+  id: string
+  name: string
+  region: string
+  status: string
+  rank_current: number | null
+  rank_required: number | null
+  in_a: boolean
+  in_b: boolean
+}
+
+type PlanComparison = {
+  materials: CompareMaterialRow[]
+  material_summary: {
+    types_needed: number
+    types_missing: number
+    shared: number
+    only_a: number
+    only_b: number
+    quantity_missing: number
+  }
+  engineers: CompareEngineerRow[]
+  engineer_summary: {
+    total: number
+    shared: number
+    only_a: number
+    only_b: number
+    unlocked: number
+  }
+}
+
+const COMPARE_KIND_ORDER: Record<string, number> = { raw: 0, manufactured: 1, encoded: 2 }
+
+function comparePlans(a: PlanResponse, b: PlanResponse): PlanComparison {
+  const materialMap = new Map<
+    string,
+    { display_name: string; kind: string; needed_a: number; needed_b: number; have: number }
+  >()
+  for (const item of a.materials.totals) {
+    materialMap.set(item.key, {
+      display_name: item.display_name,
+      kind: item.kind,
+      needed_a: item.needed,
+      needed_b: 0,
+      have: item.have,
+    })
+  }
+  for (const item of b.materials.totals) {
+    const current = materialMap.get(item.key)
+    if (current) {
+      current.needed_b = item.needed
+    } else {
+      materialMap.set(item.key, {
+        display_name: item.display_name,
+        kind: item.kind,
+        needed_a: 0,
+        needed_b: item.needed,
+        have: item.have,
+      })
+    }
+  }
+  const materials: CompareMaterialRow[] = Array.from(materialMap.entries())
+    .map(([key, item]) => {
+      const needed = item.needed_a + item.needed_b
+      return {
+        key,
+        display_name: item.display_name,
+        kind: item.kind,
+        needed_a: item.needed_a,
+        needed_b: item.needed_b,
+        needed,
+        have: item.have,
+        missing: Math.max(0, needed - item.have),
+      }
+    })
+    .sort((x, y) => {
+      const kindDiff =
+        (COMPARE_KIND_ORDER[x.kind] ?? 99) - (COMPARE_KIND_ORDER[y.kind] ?? 99)
+      if (kindDiff !== 0) return kindDiff
+      return x.display_name.localeCompare(y.display_name, 'es')
+    })
+
+  const engineerMap = new Map<string, CompareEngineerRow>()
+  const addEngineers = (plan: PlanResponse, side: 'a' | 'b') => {
+    for (const engineer of plan.engineers) {
+      const current = engineerMap.get(engineer.id)
+      if (current) {
+        if (side === 'a') current.in_a = true
+        else current.in_b = true
+      } else {
+        engineerMap.set(engineer.id, {
+          id: engineer.id,
+          name: engineer.name,
+          region: engineer.region,
+          status: engineer.status,
+          rank_current: engineer.rank_current,
+          rank_required: engineer.rank_required,
+          in_a: side === 'a',
+          in_b: side === 'b',
+        })
+      }
+    }
+  }
+  addEngineers(a, 'a')
+  addEngineers(b, 'b')
+  const engineers = Array.from(engineerMap.values()).sort((x, y) =>
+    x.name.localeCompare(y.name, 'es'),
+  )
+
+  return {
+    materials,
+    material_summary: {
+      types_needed: materials.length,
+      types_missing: materials.filter((item) => item.missing > 0).length,
+      shared: materials.filter((item) => item.needed_a > 0 && item.needed_b > 0).length,
+      only_a: materials.filter((item) => item.needed_a > 0 && item.needed_b === 0).length,
+      only_b: materials.filter((item) => item.needed_a === 0 && item.needed_b > 0).length,
+      quantity_missing: materials.reduce((sum, item) => sum + item.missing, 0),
+    },
+    engineers,
+    engineer_summary: {
+      total: engineers.length,
+      shared: engineers.filter((item) => item.in_a && item.in_b).length,
+      only_a: engineers.filter((item) => item.in_a && !item.in_b).length,
+      only_b: engineers.filter((item) => !item.in_a && item.in_b).length,
+      unlocked: engineers.filter((item) => item.status === 'unlocked').length,
+    },
+  }
+}
+
+function PlanComparisonView({
+  basePlan,
+  otherPlan,
+}: {
+  basePlan: PlanResponse
+  otherPlan: PlanResponse
+}) {
+  const comparison = comparePlans(basePlan, otherPlan)
+  const labelA = `#${basePlan.build_id} · ${basePlan.build_name ?? 'Sin nombre'}`
+  const labelB = `#${otherPlan.build_id} · ${otherPlan.build_name ?? 'Sin nombre'}`
+  if (basePlan.assumptions.snapshot_id !== otherPlan.assumptions.snapshot_id) {
+    return (
+      <div className="warning-box">
+        Las dos builds usan snapshots distintos; vuelve a recargar el plan para comparar con el mismo inventario.
+      </div>
+    )
+  }
+  return (
+    <section className="compare-box" id="plan-comparacion" aria-labelledby="comparacion-titulo">
+      <div className="section-head">
+        <h3 id="comparacion-titulo">Comparación de builds</h3>
+        <span className="meta">Snapshot #{basePlan.assumptions.snapshot_id}</span>
+      </div>
+      <p className="meta">
+        <strong>A:</strong> {labelA} · <strong>B:</strong> {labelB}
+      </p>
+      <div className="summary-grid">
+        <div className="stat">
+          <span>Materiales combinados</span>
+          <strong>{comparison.material_summary.types_needed}</strong>
+        </div>
+        <div className="stat">
+          <span>Tipos faltantes</span>
+          <strong>{comparison.material_summary.types_missing}</strong>
+        </div>
+        <div className="stat">
+          <span>Compartidos</span>
+          <strong>{comparison.material_summary.shared}</strong>
+        </div>
+        <div className="stat">
+          <span>Solo A</span>
+          <strong>{comparison.material_summary.only_a}</strong>
+        </div>
+        <div className="stat">
+          <span>Solo B</span>
+          <strong>{comparison.material_summary.only_b}</strong>
+        </div>
+        <div className="stat">
+          <span>Ingenieros combinados</span>
+          <strong>{comparison.engineer_summary.total}</strong>
+        </div>
+        <div className="stat">
+          <span>Ingenieros compartidos</span>
+          <strong>{comparison.engineer_summary.shared}</strong>
+        </div>
+        <div className="stat">
+          <span>Ingenieros desbloqueados</span>
+          <strong>{comparison.engineer_summary.unlocked}</strong>
+        </div>
+      </div>
+      <p className="meta">
+        Materiales combinados: se suman las cantidades de A y B y se descuentan una sola vez del inventario actual.
+      </p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Tipo</th>
+              <th>A</th>
+              <th>B</th>
+              <th>Total</th>
+              <th>Tienes</th>
+              <th>Falta</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.materials.map((item) => (
+              <tr key={item.key} className={item.missing > 0 ? undefined : 'covered-row'}>
+                <td>{item.display_name}</td>
+                <td>{item.kind}</td>
+                <td>{item.needed_a || '—'}</td>
+                <td>{item.needed_b || '—'}</td>
+                <td>{item.needed}</td>
+                <td>{item.have}</td>
+                <td>{item.missing > 0 ? item.missing : 'cubierto'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ingeniero</th>
+              <th>Región</th>
+              <th>Builds</th>
+              <th>Estado</th>
+              <th>Rango actual / requerido</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.engineers.map((engineer) => (
+              <tr key={engineer.id}>
+                <td>{engineer.name}</td>
+                <td>{engineer.region}</td>
+                <td>{engineer.in_a && engineer.in_b ? 'A y B' : engineer.in_a ? 'Solo A' : 'Solo B'}</td>
+                <td>
+                  <span className={`badge ${statusClass(engineer.status)}`}>{engineer.status}</span>
+                </td>
+                <td>
+                  {engineer.rank_current ?? '—'} / {engineer.rank_required ?? 'solo referidor'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
 }
 
 function PlanInventoryAlert({ plan }: { plan: PlanResponse }) {
@@ -1068,6 +1387,23 @@ function PlanIndex({
   )
 }
 
+function MaterialOrigin({ item }: { item: MaterialNeed }) {
+  const origins = originLabels(item.origin_notes)
+  return (
+    <div className="material-origin">
+      <span className="muted small">{origins.length > 0 ? origins.join(' · ') : 'Origen no disponible'}</span>
+      <span className="origin-links">
+        <a href={farmUrl(item)} target="_blank" rel="noreferrer">
+          Farmear
+        </a>
+        <a href={TRADER_URL} target="_blank" rel="noreferrer">
+          Traders
+        </a>
+      </span>
+    </div>
+  )
+}
+
 function EngineeringMaterialsTables({ plan }: { plan: PlanResponse }) {
   const kinds = ['raw', 'manufactured', 'encoded']
   return (
@@ -1108,6 +1444,7 @@ function EngineeringMaterialsTables({ plan }: { plan: PlanResponse }) {
               <th>Material</th>
               <th>Tipo</th>
               <th>Grupo</th>
+              <th>Origen y enlaces</th>
               <th>Necesario</th>
               <th>Tengo</th>
               <th>Falta</th>
@@ -1122,6 +1459,7 @@ function EngineeringMaterialsTables({ plan }: { plan: PlanResponse }) {
                 </td>
                 <td>{item.kind}</td>
                 <td>{item.group ?? '—'}</td>
+                <td><MaterialOrigin item={item} /></td>
                 <td>{item.needed}</td>
                 <td>{item.have}</td>
                 <td>
@@ -1164,6 +1502,7 @@ function UnlockMaterialsTables({ plan }: { plan: PlanResponse }) {
               <tr>
                 <th>Material</th>
                 <th>Ingenieros</th>
+                <th>Origen y enlaces</th>
                 <th>Necesario</th>
                 <th>Tengo</th>
                 <th>Falta</th>
@@ -1177,6 +1516,7 @@ function UnlockMaterialsTables({ plan }: { plan: PlanResponse }) {
                     <div className="muted small">{item.key}</div>
                   </td>
                   <td>{item.engineers.join(', ')}</td>
+                  <td><MaterialOrigin item={item} /></td>
                   <td>{item.needed}</td>
                   <td>{item.have}</td>
                   <td>{item.missing}</td>
@@ -1325,6 +1665,7 @@ function RankUpgradesSection({ plan }: { plan: PlanResponse }) {
                     <th>Material</th>
                     <th>Tipo</th>
                     <th>Ingenieros</th>
+                    <th>Origen y enlaces</th>
                     <th>Necesario</th>
                     <th>Tengo</th>
                     <th>Falta</th>
@@ -1341,6 +1682,7 @@ function RankUpgradesSection({ plan }: { plan: PlanResponse }) {
                       <td>
                         {item.engineers.map((id) => names.get(id) ?? id).join(', ')}
                       </td>
+                      <td><MaterialOrigin item={item} /></td>
                       <td>{item.needed}</td>
                       <td>{item.have}</td>
                       <td>
@@ -1393,6 +1735,10 @@ function PlanView({
   const [loading, setLoading] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
   const [useLoadout, setUseLoadout] = useState(false)
+  const [compareBuildId, setCompareBuildId] = useState<number | null>(null)
+  const [comparePlan, setComparePlan] = useState<PlanResponse | null>(null)
+  const [compareError, setCompareError] = useState<string | null>(null)
+  const [compareLoading, setCompareLoading] = useState(false)
   const [indexOpen, setIndexOpen] = useState(false)
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
@@ -1424,6 +1770,40 @@ function PlanView({
       active = false
     }
   }, [selectedBuildId, includeColonia, useLoadout, snapshotVersion, reloadToken])
+
+  useEffect(() => {
+    if (
+      compareBuildId === null ||
+      selectedBuildId === null ||
+      compareBuildId === selectedBuildId
+    ) {
+      return
+    }
+    let active = true
+    const query = new URLSearchParams({
+      include_colonia: includeColonia ? 'true' : 'false',
+      use_loadout: useLoadout ? 'true' : 'false',
+    })
+    api<PlanResponse>(`/api/builds/${compareBuildId}/plan?${query.toString()}`)
+      .then((data) => {
+        if (active) {
+          setComparePlan(data)
+          setCompareError(null)
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setComparePlan(null)
+          setCompareError(errorMessage(err))
+        }
+      })
+      .finally(() => {
+        if (active) setCompareLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [compareBuildId, selectedBuildId, includeColonia, useLoadout, snapshotVersion, reloadToken])
 
   useEffect(() => {
     if (!indexOpen) return
@@ -1502,11 +1882,22 @@ function PlanView({
           <select
             value={selectedBuildId ?? ''}
             onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+              const nextId = event.target.value ? Number(event.target.value) : null
               setPlan(null)
               setLoading(true)
               setOpenSections({})
               setIndexOpen(false)
-              onSelectBuild(event.target.value ? Number(event.target.value) : null)
+              if (nextId !== null && nextId === compareBuildId) {
+                setCompareBuildId(null)
+                setComparePlan(null)
+                setCompareError(null)
+                setCompareLoading(false)
+              } else if (compareBuildId !== null) {
+                setComparePlan(null)
+                setCompareError(null)
+                setCompareLoading(true)
+              }
+              onSelectBuild(nextId)
             }}
           >
             <option value="">— Selecciona una build —</option>
@@ -1517,13 +1908,37 @@ function PlanView({
             ))}
           </select>
         </label>
+        <label>
+          <span>Comparar con</span>
+          <select
+            value={compareBuildId ?? ''}
+            disabled={selectedBuildId === null || builds.length < 2}
+            onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+              const nextId = event.target.value ? Number(event.target.value) : null
+              setComparePlan(null)
+              setCompareError(null)
+              setCompareLoading(nextId !== null && nextId !== selectedBuildId)
+              setCompareBuildId(nextId)
+            }}
+          >
+            <option value="">— Sin comparación —</option>
+            {builds
+              .filter((build) => build.id !== selectedBuildId)
+              .map((build) => (
+                <option key={build.id} value={build.id}>
+                  #{build.id} · {build.name ?? 'Sin nombre'}
+                </option>
+              ))}
+          </select>
+        </label>
         <label className="inline-check">
           <input
             type="checkbox"
             checked={includeColonia}
-            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+            onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              setCompareLoading(compareBuildId !== null)
               setIncludeColonia(event.target.checked)
-            }
+            }}
           />
           <span>Incluir Colonia como ingeniero principal</span>
         </label>
@@ -1531,9 +1946,10 @@ function PlanView({
           <input
             type="checkbox"
             checked={useLoadout}
-            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+            onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              setCompareLoading(compareBuildId !== null)
               setUseLoadout(event.target.checked)
-            }
+            }}
           />
           <span>Descontar grados ya aplicados en la nave activa</span>
         </label>
@@ -1542,6 +1958,7 @@ function PlanView({
           className="ghost"
           onClick={() => {
             setLoading(true)
+            setCompareLoading(compareBuildId !== null)
             setReloadToken((value) => value + 1)
           }}
         >
@@ -1550,9 +1967,19 @@ function PlanView({
       </div>
 
       {builds.length === 0 && <p className="empty">Importa una build para calcular el plan.</p>}
+      {selectedBuildId !== null && builds.length === 1 && (
+        <p className="meta">Importa otra build para comparar objetivos de ingeniería.</p>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {!plan && !error && selectedBuildId !== null && loading && (
         <p className="empty">Calculando plan…</p>
+      )}
+      {compareBuildId !== null && compareLoading && (
+        <p className="empty">Calculando comparación…</p>
+      )}
+      {compareError && <p className="error" role="alert">{compareError}</p>}
+      {plan && comparePlan && !compareLoading && (
+        <PlanComparisonView basePlan={plan} otherPlan={comparePlan} />
       )}
 
       {plan && (

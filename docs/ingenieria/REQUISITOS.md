@@ -1,7 +1,7 @@
 # Requisitos — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.4 (2026-12-30) — requisitos revisados; E1–E7, E8.1–E8.2 y E8.7–E8.8 implementados
-- **Estado:** especificación revisada; E8.2 (estimación de subida de rangos), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) implementadas; resto de E8 en backlog
+- **Versión:** 0.6 (2026-12-30) — requisitos revisados; E1–E7, E8.1–E8.3, E8.5 y E8.7–E8.8 implementados
+- **Estado:** especificación revisada; E8.2 (estimación de subida de rangos), E8.3 (orígenes de materiales y enlaces), E8.5 (comparación de builds), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) implementadas; resto de E8 en backlog
 - **Relacionados:** [README del módulo](README.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Fuentes](FUENTES_DATOS.md), [Roadmap](ROADMAP.md)
 
 ---
@@ -37,7 +37,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - Autenticación, multiusuario y despliegue cloud (fase E7; ver [Arquitectura](ARQUITECTURA.md)).
 - Ingeniería a pie / trajes / armas de Odyssey y sus ingenieros (`domain=on_foot`).
 - Modificar el juego, aplicar ingeniería, enviar datos a Frontier/Inara/EDDN ni escribir journals.
-- Precios de mercado, rutas comerciales, ubicación de materiales o rutas de farmeo (puede añadirse después).
+- Precios de mercado, rutas comerciales, ubicación exacta en tiempo real de materiales o rutas de farmeo dinámicas (E8.3 añade pistas de origen del catálogo y enlaces externos, no datos en vivo).
 - Escritura/exportación a EDSY, Coriolis o Inara.
 - Portaaviones, naves de flota o módulos pre-ingenierizados de tecnología humana/Guardián (se ignoran con aviso si no son blueprints de ingeniero estándar).
 
@@ -151,7 +151,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - Servida por el propio backend del módulo en `http://127.0.0.1:8788` (build estático servido por FastAPI, igual que el MVP local).
 - Vistas mínimas:
   1. **Importar / builds:** pegar enlace EDSY o JSON, nombre opcional, lista de builds guardadas.
-  2. **Plan:** por módulo (blueprint, grado, experimental, ingeniero, estado/rango, alternativas); resumen de ingenieros y cadenas; tablas de materiales (necesario/tengo/falta) y cubiertos; materiales para subir rangos; avisos/unmatched; índice lateral y secciones plegables; barra de progreso del build; exportación de la lista de materiales a CSV/JSON (E8.7) y aviso cuando el inventario cubre todos los materiales de la build (E8.8).
+  2. **Plan:** por módulo (blueprint, grado, experimental, ingeniero, estado/rango, alternativas); resumen de ingenieros y cadenas; tablas de materiales (necesario/tengo/falta) y cubiertos; materiales para subir rangos; avisos/unmatched; índice lateral y secciones plegables; barra de progreso del build; exportación de la lista de materiales a CSV/JSON (E8.7); aviso cuando el inventario cubre todos los materiales de la build (E8.8); y comparación con otra build (E8.5): materiales combinados con faltantes, compartidos/exclusivos e ingenieros únicos. Cada material muestra su origen (E8.3) y enlaces externos a farmeo y traders.
   3. **Estado del comandante:** fecha de `Materials`/`EngineerProgress`/`Loadout`, botón "releer journals", importar JSON, nave activa.
   4. **Catálogo/ajustes:** ruta de journals, incluir Colonia (off por defecto), número de blueprints/ingenieros cargados, versión del seed.
 - Sin librerías de UI externas obligatorias: React + TypeScript + Vite, cliente `fetch` tipado y estilos propios (misma línea del MVP).
@@ -254,6 +254,8 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 9. E8.1: por defecto (`use_loadout=false`) el plan dorado no cambia; con `use_loadout=true` y el `Loadout` de la nave activa coincidente, los módulos ya en objetivo quedan `satisfied` sin ingeniero/materiales, los grados parciales descuentan desde `current_grade`, el experimental ya aplicado no se vuelve a cobrar y un `Loadout` ausente o de otra nave solo añade aviso sin descontar.
 10. E8.2: con el snapshot dorado y `use_loadout=false`, `rank_upgrades.summary` da `engineers=9`, `assumed_start_ranks=7`, `modifications=72`, `rolls=268`, `types_needed=6`, `types_missing=6`, `covered=0`; por categoría: raw 4/4 tipos y 196/190 cantidad necesaria/faltante, manufactured 1/1 y 42/42, encoded 1/1 y 30/30. Tod McQuinn parte de rango 3 (2 %) hasta rango 5 (`direct`+`referral`): 6 modificaciones, 15 tiradas, 15 `sulphur` y pasos `(rango 3: 3 mod, 9 tiradas; rango 4: 3 mod, 6 tiradas)` usando `cannon-efficient-weapon`; The Dweller (rango 2, 77 %, `referral`) necesita rango 3 con 33.34 %: 2 modificaciones, 7 tiradas y 7 `sulphur`; Broo Tarquin y Hera Tani (sin rango conocido) se estiman desde rango 1. Totales: `sulphur` 64 (have 0, missing 64) y `nickel` 60 (have 6, missing 54). Al subir Tod a rango 5 y The Dweller a rango 3 con 40 %, y añadir 50 `sulphur` al inventario, quedan 7 ingenieros, 64 modificaciones y 246 tiradas, con `sulphur` cubierto; si Tod baja a rango 1, se estiman 12 modificaciones y 42 tiradas con pasos 1–4.
 11. E8.7–E8.8: la exportación CSV/JSON incluye los materiales de ingeniería, desbloqueo y subida de rangos (48 items en el caso dorado); con inventario que cubre todos los materiales del plan se muestra el aviso de inventario completo (y la nota de mercancías manuales si las hay).
+12. E8.5: con dos builds y el mismo snapshot, la comparación suma las cantidades de ambas y las descuenta una sola vez del inventario; en el caso de prueba con la build dorada y una segunda build muestra 41 materiales combinados, 34 faltantes, 25 compartidos, 16 exclusivos de la segunda y 9 ingenieros combinados (4 compartidos).
+13. E8.3: todos los materiales del catálogo tienen `origin_notes`; el Plan y la exportación CSV/JSON muestran el origen traducido del material (p. ej. Arsenic: «Prospección en superficie · Minería · Recompensa de misión») y enlaces externos de farmeo y traders, sin hacer peticiones de red desde el backend.
 
 ---
 

@@ -1,6 +1,6 @@
 # Fuentes de datos — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.4 (2026-12-29) — snapshot EDEngineer/curaduría E2 y consumidores E3 implementados
+- **Versión:** 0.5 (2026-12-30) — snapshot EDEngineer/curaduría E2, consumidores E3 y orígenes de materiales E8.3 implementados
 - **Estado:** descarga reproducible, snapshot fijado y catálogo curado en E2 (`engineering/data/`); formatos de build importables en E3
 - **Relacionados:** [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md), [Requisitos](REQUISITOS.md)
 
@@ -72,7 +72,7 @@ Clasificación para el seed del prototipo (**solo dominio `ship`**; los conteos 
   - `Commodity` (31) y `OdysseyIngredient` (201) no se cargan en `materials`; las mercancías de desbloqueo viven en `engineers.json`.
 - `Name` (inglés) es la clave de los ingredientes en `blueprints.json` (`Ingredients[].Name`): resolver `Name` → `entryData` → `FormattedName` → alias → `materials.key`. Los 104 materiales usados resuelven.
 - `FormattedName` (minúsculas) → alias; ver §4.
-- `OriginDetails` puede contener pistas de desbloqueo (p. ej. "Needed for The Sarge (50)"); no se usa como fuente de requisitos.
+- `OriginDetails` se guarda en `materials.origin_notes` y se muestra como pista de origen en el Plan y la exportación (E8.3); las entradas "Needed for ..." se filtran en la UI y no se usan como fuente de requisitos. Los enlaces a farmeo/traders son externos (búsqueda web e Inara) y no se consultan desde el backend.
 
 ---
 

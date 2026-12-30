@@ -163,6 +163,9 @@ def test_catalog_status_and_materials_endpoints(client: TestClient) -> None:
         "kind": "encoded",
         "group": sample["group"],
         "rarity": sample["rarity"],
+        "origin_notes": (
+            "Ship scanning (transport ships); Surface POI; Needed for Ram Tah (50)"
+        ),
     }
 
 

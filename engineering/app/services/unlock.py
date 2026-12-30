@@ -193,7 +193,7 @@ def _load_referrals(conn: sqlite3.Connection) -> dict[str, dict[str, Any]]:
 def _load_materials(conn: sqlite3.Connection) -> dict[str, dict[str, Any]]:
     rows = conn.execute(
         """
-        SELECT key, display_en, display_es, kind, group_name, rarity
+        SELECT key, display_en, display_es, kind, group_name, rarity, origin_notes
         FROM materials
         """
     ).fetchall()
@@ -205,6 +205,7 @@ def _load_materials(conn: sqlite3.Connection) -> dict[str, dict[str, Any]]:
             "kind": row["kind"],
             "group": row["group_name"],
             "rarity": row["rarity"],
+            "origin_notes": row["origin_notes"],
         }
         for row in rows
     }
@@ -565,6 +566,7 @@ def build_unlock_plan(
                 "kind": "encoded",
                 "group": None,
                 "rarity": None,
+                "origin_notes": None,
             },
         )
         needed = unlock_needs[key]
@@ -578,6 +580,7 @@ def build_unlock_plan(
                 "kind": material["kind"],
                 "group": material["group"],
                 "rarity": material["rarity"],
+                "origin_notes": material.get("origin_notes"),
                 "needed": needed,
                 "have": have,
                 "missing": missing,

@@ -168,7 +168,7 @@ def list_materials() -> dict[str, Any]:
     with connection() as conn:
         rows = conn.execute(
             """
-            SELECT key, display_en, display_es, kind, group_name, rarity
+            SELECT key, display_en, display_es, kind, group_name, rarity, origin_notes
             FROM materials ORDER BY kind, key
             """
         ).fetchall()
@@ -180,6 +180,7 @@ def list_materials() -> dict[str, Any]:
             "kind": row["kind"],
             "group": row["group_name"],
             "rarity": row["rarity"],
+            "origin_notes": row["origin_notes"],
         }
         for row in rows
     ]

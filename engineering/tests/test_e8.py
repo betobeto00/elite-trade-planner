@@ -482,6 +482,7 @@ def test_plan_rank_upgrades_shrink_after_rank_and_inventory_change(
         "kind": "raw",
         "group": "Category3",
         "rarity": "VeryCommon",
+        "origin_notes": "Surface prospecting; Mining; Mining (ice rings)",
         "needed": 42,
         "have": 50,
         "missing": 0,
@@ -490,6 +491,30 @@ def test_plan_rank_upgrades_shrink_after_rank_and_inventory_change(
     }
     assert upgrades["covered"] == [totals["sulphur"]]
     assert entries["broo-tarquin"]["rolls"] == 42
+
+
+def test_material_origins_exposed_in_catalog_and_plan(client: TestClient) -> None:
+    import_golden_build(client)
+    insert_golden_snapshot()
+
+    catalog = client.get("/api/materials")
+    assert catalog.status_code == 200
+    catalog_materials = catalog.json()["materials"]
+    assert len(catalog_materials) == 139
+    assert all(row["origin_notes"] for row in catalog_materials)
+
+    plan = client.get("/api/builds/1/plan").json()
+    engineering = {item["key"]: item for item in plan["materials"]["totals"]}
+    assert engineering["arsenic"]["origin_notes"] == (
+        "Surface prospecting; Mining; Mission reward"
+    )
+    unlock = plan["unlock_materials"]["totals"][0]
+    assert unlock["key"] == "scandatabanks"
+    assert "Surface POI" in unlock["origin_notes"]
+    rank = {item["key"]: item for item in plan["rank_upgrades"]["totals"]}
+    assert rank["sulphur"]["origin_notes"] == (
+        "Surface prospecting; Mining; Mining (ice rings)"
+    )
 
 
 def test_plan_rank_upgrades_expand_when_rank_drops(client: TestClient) -> None:

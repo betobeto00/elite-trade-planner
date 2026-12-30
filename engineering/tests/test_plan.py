@@ -440,6 +440,10 @@ def test_plan_golden_ta27k(client: TestClient) -> None:
             "kind": "encoded",
             "group": "DataArchives",
             "rarity": "Standard",
+            "origin_notes": (
+                "Ship scanning (transport ships); Surface POI; "
+                "Needed for Ram Tah (50)"
+            ),
             "needed": 50,
             "have": 12,
             "missing": 38,
