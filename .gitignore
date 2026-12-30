@@ -26,6 +26,7 @@ engineering/frontend/dist/
 plugin_outbox.jsonl
 logs/
 *.log
+!engineering/tests/fixtures/**/*.log
 
 # Sistema y editores
 .DS_Store
