@@ -1342,17 +1342,27 @@ def run_catalog_load(conn, data_dir: Path | str | None = None) -> dict[str, Any]
 
 
 def ensure_catalog_loaded(data_dir: Path | str | None = None) -> bool:
-    """Carga el seed si la BD aún no tiene catálogo. Devuelve True si cargó."""
+    """Carga el seed si la BD no tiene catálogo o si el seed cambió."""
     from app.db import connection, ensure_db
 
     ensure_db()
+    seed = load_seed(data_dir)
     with connection() as conn:
-        meta_row = conn.execute(
-            "SELECT value FROM meta WHERE key = 'catalog_version'"
-        ).fetchone()
-        if meta_row and meta_row["value"]:
+        meta_rows = {
+            str(row["key"]): str(row["value"])
+            for row in conn.execute(
+                "SELECT key, value FROM meta "
+                "WHERE key IN ('catalog_version', 'catalog_sha256')"
+            ).fetchall()
+        }
+        if meta_rows.get("catalog_version"):
             counts = catalog_counts(conn, include_children=False)
-            if counts["materials"] > 0 and counts["engineers"] > 0:
+            if (
+                counts["materials"] > 0
+                and counts["engineers"] > 0
+                and meta_rows.get("catalog_sha256") == seed.catalog_sha256
+            ):
                 return False
-        run_catalog_load(conn, data_dir)
+        with conn:
+            apply_seed(conn, seed)
         return True

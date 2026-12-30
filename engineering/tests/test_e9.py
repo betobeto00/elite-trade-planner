@@ -76,3 +76,23 @@ def test_e9_indexes_are_applied(client: TestClient) -> None:
         "idx_snapshot_loadout",
         "idx_plan_runs_build",
     } <= names
+
+
+def test_startup_reloads_catalog_when_seed_hash_changes(client: TestClient) -> None:
+    from app.catalog_loader import ensure_catalog_loaded
+
+    with db.connection() as conn:
+        conn.execute(
+            "UPDATE meta SET value = 'seed-anterior' WHERE key = 'catalog_sha256'"
+        )
+        conn.commit()
+
+    assert ensure_catalog_loaded() is True
+    health = client.get("/api/health").json()
+    assert health["catalog"] == {
+        "loaded": True,
+        "blueprints": 194,
+        "engineers": 34,
+        "materials": 339,
+    }
+    assert ensure_catalog_loaded() is False

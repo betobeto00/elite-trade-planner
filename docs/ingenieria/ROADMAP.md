@@ -19,7 +19,7 @@
 | E6 | Endurecimiento del prototipo local | Completado 2026-12-29 | Límites, validación estricta, last_error en diagnósticos, logs redactados, fixture anonimizada, pruebas de retención/rendimiento y checklist §7; 5 tests nuevos (41 en total) |
 | E7 | Nube: Railway + Supabase | Completado 2026-12-29 | Postgres/RLS, Auth magic link, Railway + Dockerfile, agente `engineering-sync`; 12 tests nuevos (53 en total) |
 | E8 | Mejoras post-prototype | Completado 2026-12-30 | Descuento por `Loadout` (E8.1), rangos (E8.2), orígenes (E8.3), perfil CAPI/EDMC (E8.4), comparación de builds (E8.5), ingeniería a pie Odyssey (E8.6), exportación CSV/JSON (E8.7) y alerta de inventario completo (E8.8) |
-| E9 | Seguridad, rate-limiting, eficiencia, eficacia y caché | Completado 2026-12-30 | Rate-limiting por cliente y bucket, cabeceras de tiempo, gzip, índices SQL 002 y ETag/caché en catálogo; 4 tests nuevos (76 en total) |
+| E9 | Seguridad, rate-limiting, eficiencia, eficacia y caché | Completado 2026-12-30 | Rate-limiting por cliente y bucket, cabeceras de tiempo, gzip, índices SQL 002 y ETag/caché en catálogo; 5 tests nuevos (77 en total) |
 
 ---
 
@@ -32,14 +32,15 @@
   - `engineering/app/main.py`: `GZipMiddleware` (respuestas ≥ 1 KB) dentro de `SecurityMiddleware`; mapeo HTTP 429.
   - `engineering/migrations/002_e9_indexes.sql` y `migrations_postgres/002_e9_indexes.sql`: índices para pares blueprint/experimental‑ingeniero, requisitos/referidos, materiales por tipo, builds/plan y tablas de snapshot.
   - `engineering/app/api/catalog.py`: `GET /api/materials` y `GET /api/engineers` devuelven `ETag` y `Cache-Control: private, max-age=60`, con `304` si `If-None-Match` coincide; el resto de `/api/*` sigue `no-store` y `/assets/*` inmutable.
-  - `engineering/tests/test_e9.py`: 4 tests nuevos (límite general y pesado, desactivación, ETag/304/gzip/cabeceras e índices). Suite completa **76 tests**.
-- **Verificación E9:** `.venv/Scripts/python -m pytest tests -q` → **76 tests verdes**; `ruff check app tests` limpio. Sin cambios de contrato rompedores ni de frontend; la UI consume los mismos endpoints.
+  - `engineering/app/catalog_loader.py`: al arrancar se compara `catalog_sha256` con el seed empaquetado y se recarga el catálogo si cambió, para que la nube aplique seeds nuevos sin borrar datos.
+  - `engineering/tests/test_e9.py`: 5 tests nuevos (límite general y pesado, desactivación, ETag/304/gzip/cabeceras, índices y recarga por cambio de seed). Suite completa **77 tests**.
+- **Verificación E9:** `.venv/Scripts/python -m pytest tests -q` → **77 tests verdes**; `ruff check app tests` limpio. Sin cambios de contrato rompedores ni de frontend; la UI consume los mismos endpoints.
 - **Código E8.6 implementado:**
   - `engineering/app/catalog_loader.py`: carga `OdysseyIngredient` como materiales existentes (`Group=Data` → `encoded`; resto → `manufactured`, sin migración de esquema), tolera el `FormattedName` duplicado `virologydata` y da origen genérico a los 6 consumibles sin `OriginDetails`. Las 34 filas `Suit`/`Weapon` con `Grade=None` se cargan como blueprints `domain='on_foot'`, grado 1; se siguen excluyendo las filas `@Merchant`, `Unlock`, `Guardian` y `Human`.
   - `engineering/data/`: 200 alias Odyssey en `material_aliases.json`, 9 ingenieros a pie en `engineers.json` (`needs_review=true`, sin sistema/estación verificados) y dos mappings `suit`/`weapon` en `modules.json`. Total: 339 materiales (28/147/164), 194 blueprints (160 nave + 34 a pie), 820 grados, 34 ingenieros, 63 requisitos, 937 mappings, 177 materiales usados.
   - `engineering/app/services/engineer_choice.py` y `planner.py`: la elegibilidad filtra por el `domain` del blueprint, de modo que las builds a pie eligen solo entre los 9 ingenieros a pie y las de nave entre los 25 de nave. Las builds normalizadas a pie usan `item_symbol` `suit`/`weapon` y se planifican con el motor existente (sin descuento por `Loadout` de nave).
   - `engineering/tests/test_e8_on_foot.py`: 2 tests nuevos (catálogo a pie y plan de traje/arma con ingenieros y materiales Odyssey); conteos y `engineer_id` de ingenieros a pie actualizados en el resto de tests.
-- **Verificación E8.6:** incluida en la suite de **76 tests verdes** y `ruff` limpio; sin cambios de frontend.
+- **Verificación E8.6:** incluida en la suite de **77 tests verdes** y `ruff` limpio; sin cambios de frontend.
 - **Código E8.4 implementado:**
   - `engineering/app/sources/capi.py`: convierte un perfil CAPI de Frontier o un `cmdr_data` de EDMC (JSON, con o sin envoltorio `data`/`profile`) en un evento `Loadout` de journal: nave, identificador, nombre, módulos y su ingeniería (`recipeName`, `recipeLevel`, `engineerName`/`engineerId` y `specialModifications`). Valida que haya nave y módulos; no usa tokens OAuth ni llamadas a red.
   - `engineering/app/scripts/sync_agent.py`: nueva opción `--capi-profile <ruta>` (o `-` para stdin; env `ETP_CAPI_PROFILE`) que sustituye el `Loadout` de los journals por el del perfil CAPI y conserva los materiales e ingenieros leídos de los journals locales. El payload enviado a `POST /api/sync/commander` no cambia de formato; el backend sigue sin leer archivos locales.
@@ -293,7 +294,7 @@
 - **Eficacia:** respuestas deterministas para límite (`429`), caché condicional (`ETag`/`304`) y pruebas de regresión de los límites y la caché.
 - **Caché:** `GET /api/materials` y `GET /api/engineers` con `ETag` y `Cache-Control: private, max-age=60`; estáticos `/assets/*` inmutables; resto de API `no-store`.
 
-**Criterio de salida:** suite sin red en verde (76 tests), `ruff` limpio y comportamiento verificado por tests de rate-limit, cabeceras, gzip, ETag/304 e índices.
+**Criterio de salida:** suite sin red en verde (77 tests), `ruff` limpio y comportamiento verificado por tests de rate-limit, cabeceras, gzip, ETag/304 e índices.
 
 ---
 
