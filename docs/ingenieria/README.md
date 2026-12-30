@@ -1,7 +1,7 @@
 # Guía de Ingeniería — anexo de Elite Trade Planner
 
-- **Versión:** 0.7 (2026-12-29) — E1–E5 implementados; prototipo local sin auth en construcción
-- **Estado:** E0 aprobada, E1–E5 completados el 2026-12-29; E6–E8 pendientes ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md); siguiente paso E6 (endurecimiento del prototipo local).
+- **Versión:** 0.8 (2026-12-29) — E1–E6 implementados; prototipo local endurecido y sin auth
+- **Estado:** E0 aprobada, E1–E6 completados el 2026-12-29; E7–E8 pendientes ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md); siguiente paso E7 (nube: Railway + Supabase).
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Fuentes de datos](FUENTES_DATOS.md), [Roadmap](ROADMAP.md), [Operaciones](OPERACIONES.md), [Decisiones](../DECISIONES.md), [Informe de referencia](../INGENIERIA_KRATI.md)
 
 ---

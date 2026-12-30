@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body
@@ -15,6 +16,8 @@ from app.sources import journals
 
 router = APIRouter(prefix="/api", tags=["commander"])
 
+MAX_IMPORT_BYTES = 2 * 1024 * 1024
+
 JOURNALS_ERROR_CODES = {
     "JOURNAL_DIR_NOT_FOUND": 400,
     "JOURNAL_DIR_NOT_READABLE": 400,
@@ -22,6 +25,11 @@ JOURNALS_ERROR_CODES = {
     "INVALID_EVENT": 422,
     "EMPTY_SNAPSHOT": 422,
 }
+
+
+def _import_payload_size(payload: Any) -> int:
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    return len(text.encode("utf-8"))
 
 
 def _journals_api_error(exc: journals.JournalsError) -> ApiError:
@@ -44,12 +52,9 @@ def refresh_commander(
     with connection() as conn:
         override = request.journal_dir if request is not None else None
         if override is not None and not override.strip():
-            raise ApiError(
-                400,
-                "JOURNAL_DIR_NOT_FOUND",
-                "La carpeta de journals no existe",
-                {},
-            )
+            message = "La carpeta de journals no existe"
+            commander.record_journals_error(conn, "JOURNAL_DIR_NOT_FOUND", message)
+            raise ApiError(400, "JOURNAL_DIR_NOT_FOUND", message, {})
         if override is not None:
             target = override
         else:
@@ -58,7 +63,9 @@ def refresh_commander(
         try:
             data = journals.read_journals(target)
         except journals.JournalsError as exc:
+            commander.record_journals_error(conn, exc.code, exc.message)
             raise _journals_api_error(exc) from exc
+        commander.clear_journals_error(conn)
         snapshot_id = commander.insert_snapshot(
             conn,
             data,
@@ -72,6 +79,13 @@ def refresh_commander(
 @router.post("/commander/import", status_code=201)
 def import_commander(payload: Annotated[Any, Body(...)]) -> dict[str, Any]:
     ensure_db()
+    if _import_payload_size(payload) > MAX_IMPORT_BYTES:
+        raise ApiError(
+            413,
+            "PAYLOAD_TOO_LARGE",
+            "El payload supera el máximo de 2 MB",
+            {"max_bytes": MAX_IMPORT_BYTES},
+        )
     try:
         data = journals.parse_import_payload(payload)
     except journals.JournalsError as exc:

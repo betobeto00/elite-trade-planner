@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from typing import Any
 
@@ -11,6 +12,42 @@ from app.sources import journals
 
 MAX_SNAPSHOTS = 20
 KIND_ORDER = {"raw": 0, "manufactured": 1, "encoded": 2}
+JOURNALS_ERROR_META_KEY = "journals_last_error"
+
+
+def record_journals_error(
+    conn: sqlite3.Connection, code: str, message: str
+) -> dict[str, Any]:
+    payload = {"code": code, "message": message, "at": utc_now_iso()}
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO meta(key, value) VALUES (?, ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (JOURNALS_ERROR_META_KEY, json.dumps(payload, ensure_ascii=False)),
+        )
+    return payload
+
+
+def clear_journals_error(conn: sqlite3.Connection) -> None:
+    with conn:
+        conn.execute("DELETE FROM meta WHERE key = ?", (JOURNALS_ERROR_META_KEY,))
+
+
+def journals_last_error(conn: sqlite3.Connection) -> dict[str, Any] | None:
+    row = conn.execute(
+        "SELECT value FROM meta WHERE key = ?", (JOURNALS_ERROR_META_KEY,)
+    ).fetchone()
+    if row is None:
+        return None
+    try:
+        payload = json.loads(row["value"])
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    return payload
 
 
 def _engineer_lookup(

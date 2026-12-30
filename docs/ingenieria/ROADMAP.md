@@ -1,7 +1,7 @@
 # Roadmap — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.7 (2026-12-29)
-- **Estado:** E0 aprobada, E1, E2, E3, E4 y E5 completados el 2026-12-29; E6–E8 pendientes
+- **Versión:** 0.8 (2026-12-29)
+- **Estado:** E0 aprobada, E1–E6 completados el 2026-12-29; E7–E8 pendientes
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Operaciones](OPERACIONES.md), [Roadmap del MVP](../ROADMAP.md)
 
 ---
@@ -16,7 +16,7 @@
 | E3 | Importación de builds (EDSY/SLEF/Loadout) | Completado 2026-12-29 | Decodificador, normalizador, persistencia y endpoints de builds |
 | E4 | Motor de plan de ingeniería | Completado 2026-12-29 | Motor de materiales, ingenieros, desbloqueos y `GET /api/builds/{id}/plan`; 7 tests nuevos (30 en total) |
 | E5 | Estado del comandante + UI local | Completado 2026-12-29 | Lector de journals/upload, endpoints de comandante y ajustes, UI import/plan/comandante/ajustes; 6 tests nuevos (36 en total) |
-| E6 | Endurecimiento del prototipo local | Pendiente | Tests, errores, docs de operaciones y checklist de aceptación |
+| E6 | Endurecimiento del prototipo local | Completado 2026-12-29 | Límites, validación estricta, last_error en diagnósticos, logs redactados, fixture anonimizada, pruebas de retención/rendimiento y checklist §7; 5 tests nuevos (41 en total) |
 | E7 | Nube: Railway + Supabase | Pendiente | Postgres/RLS, Auth magic link, deploy y agente local de sync |
 | E8 | Mejoras post-prototype | Backlog | Descuento por grado actual, farmeo, EDMC, multi-build, etc. |
 
@@ -24,8 +24,21 @@
 
 ## Estado de traspaso (handoff) — 2026-12-29
 
-**Última fase cerrada:** E5. **No se ha iniciado E6.**
+**Última fase cerrada:** E6. **No se ha iniciado E7.**
 
+- **Código E6 implementado (en main):**
+  - `engineering/app/security.py`: límite global de cuerpo de 8 MB (`413 PAYLOAD_TOO_LARGE`) con lectura limitada y replay del cuerpo para métodos con cuerpo; mantiene loopback, Host confiable, cabeceras y logs sin datos sensibles.
+  - `engineering/app/api/commander.py`: límite de 2 MB para `POST /api/commander/import` (`413 PAYLOAD_TOO_LARGE` con `max_bytes`), registro/limpieza del último error del lector de journals (`record_journals_error`/`clear_journals_error`).
+  - `engineering/app/services/commander.py`: helpers de `journals_last_error` en `meta` (`code`, `message`, `at`).
+  - `engineering/app/api/health.py`: `GET /api/diagnostics` devuelve el último error real del lector de journals (o `null` tras un refresh correcto).
+  - `engineering/frontend/src/App.tsx`: avisos con `role="status"`, errores con `role="alert"`.
+  - `engineering/tests/fixtures/`: fixture de journals anonimizada de la build dorada (sin CMDR/FID/rutas/tokens) y su README.
+  - `engineering/tests/test_e6.py`: 5 tests (retención 20/cascada/`plan_runs.snapshot_id=NULL`, límites 2 MB/8 MB y validación estricta, `last_error` y logs redactados, fixture solo lectura y dorada, rendimiento <2 s import / <500 ms plan).
+- **Verificación E6:** `.venv/Scripts/python -m pytest tests -q` → **41 tests verdes**; `.venv/Scripts/python -m ruff check .` limpio; frontend `npm run lint` (0 errores/0 avisos) y `npm run build` correcto. Verificación manual desde cero en este equipo con `ETP_ENGINEERING_HOME`/`ETP_ENGINEERING_PORT` temporales: health/catálogo, settings, refresh de journals, build, plan, límites, diagnóstico y UI. En este equipo: import ~19 ms y plan ~5–13 ms con el catálogo completo.
+- **Decisiones E6 para E7:**
+  - El límite por payload de importación se mantiene en 2 MB (`commanders` responde `413`, builds conserva `422` para no romper el contrato E3); el middleware corta cuerpos >8 MB antes de parsear con `413`.
+  - `journals.last_error` se guarda en `meta` (`journals_last_error`) y solo se actualiza/limpia en `POST /api/commander/refresh`; no guarda rutas ni datos del journal.
+  - La fixture de journals es la fuente de verdad del flujo dorado en E6; las pruebas E1–E5 no usan red ni datos personales.
 - **Código E5 implementado (en main):**
   - `engineering/app/sources/journals.py`: lector solo lectura de `Journal*.log` (JSON Lines tolerante a líneas inválidas) para `Materials`, `EngineerProgress` y `Loadout`; último `Materials`/`Loadout` por timestamp; acumulación de `EngineerProgress` por `EngineerID` y timestamp (lista o entrada individual; `Unlocked/Known/Invited/Acquainted/Barred`; `Rank` sin `Progress` = `unlocked` si no había estado o conserva `unlocked`); materiales desconocidos tolerados; parseo de importación para objeto con `materials`/`engineer_progress`/`loadout`, `{"events":[...]}`, lista o evento único; errores tipificados `JOURNAL_DIR_NOT_FOUND`, `JOURNAL_DIR_NOT_READABLE`, `NO_JOURNAL_DATA`, `INVALID_EVENT`, `EMPTY_SNAPSHOT`.
   - `engineering/app/services/commander.py`: persistencia de snapshots en `commander_snapshots`/`commander_materials`/`commander_engineers`/`commander_loadout_modules`, resolución de `engineer_id` por `EngineerID`/nombre (a pie o sin ficha = `null`, `in_catalog=false`), retención de los últimos 20 snapshots (cascada en hijos, `plan_runs.snapshot_id` queda `NULL`) y payloads de estado/inventario.
@@ -63,7 +76,7 @@
   - Módulo/blueprint/experimental desconocidos no rompen la importación: se guardan con `warnings` y `unmatched` (`[{"slot","item_symbol","reason"}]`); ingeniero desconocido solo genera aviso y queda `declared_engineer_id=null`.
   - `builds.raw_import_json` guarda el payload original serializado; `builds.normalized_json` guarda módulos normalizados, `warnings` y `unmatched`; `source_ref` EDSY es `edsy:<sha256[:16]>`.
 - **Caveat para E5/E6:** los tests E3/E4 son offline y generan el enlace EDSY con el mismo algoritmo; no se añadió un enlace EDSY real externo como fixture. Validar con un enlace real exportado de EDSY cuando se pruebe el flujo manual/endurecimiento.
-- **Siguiente paso exacto (E6):** endurecer el prototipo local: ampliar cobertura de tests unitarios/integración (rientación de errores, límites, retención de snapshots, rendimiento <500 ms en plan), revisar el aviso de lint del frontend, completar `GET /api/diagnostics` si falta último error del lector de journals, validar el flujo manual en navegador con un enlace EDSY real y actualizar el checklist de aceptación de [REQUISITOS §7](REQUISITOS.md#7-criterios-de-aceptación-del-prototipo-local).
+- **Siguiente paso exacto (E7):** nube según diseño: Railway + Supabase (Postgres/RLS, Auth magic link, deploy del backend+frontend), `POST /api/sync/commander` con bearer token y agente local de sync, migraciones Postgres y pruebas de aislamiento por usuario. Antes de desplegar, revisar [OPERACIONES §9](OPERACIONES.md#9-runbook-futuro--railway--supabase-fase-e7) y [ARQUITECTURA](ARQUITECTURA.md).
 
 ---
 
@@ -161,6 +174,8 @@
 ---
 
 ## E6 — Endurecimiento del prototipo local
+
+**Estado:** completado 2026-12-29. Tests E6 (retención, límites, validación estricta, `last_error`, logs redactados, fixture anonimizada, solo lectura y rendimiento), middleware de límite de cuerpo, checklist de aceptación §7 y operaciones desde cero. 41 tests verdes, ruff y lint limpios; detalle en el handoff y en `knowledge.md` (K-054).
 
 - Cobertura de tests unitarios/integración; fixtures anonimizadas; sin red.
 - Manejo de errores uniforme; validación Pydantic estricta; límites de tamaño; logs redactados.

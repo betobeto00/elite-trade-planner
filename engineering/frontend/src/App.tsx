@@ -371,7 +371,7 @@ function ImportView({
       <div className="panel-head">
         <h2 id="importar-titulo">Importar build</h2>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <form className="form" onSubmit={handleImport}>
         <label>
           <span>Nombre (opcional)</span>
@@ -729,7 +729,7 @@ function PlanView({
       </div>
 
       {builds.length === 0 && <p className="empty">Importa una build para calcular el plan.</p>}
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       {!plan && !error && selectedBuildId !== null && loading && (
         <p className="empty">Calculando plan…</p>
       )}
@@ -1038,7 +1038,7 @@ function CommanderView({
           {busy ? 'Leyendo journals…' : 'Releer journals'}
         </button>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       {!snapshot && !error && (
         <p className="empty">
           Sin datos del comandante. Pulsa «Releer journals» o importa un snapshot JSON.
@@ -1243,7 +1243,7 @@ function CatalogSettingsView({
         <h2 id="catalogo-titulo">Catálogo y ajustes</h2>
         <span className="badge ok">{status?.catalog_version ?? 'sin versión'}</span>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       {status && (
         <>
@@ -1431,7 +1431,7 @@ export default function App() {
         ))}
       </nav>
 
-      {notice && <p className="notice">{notice}</p>}
+      {notice && <p className="notice" role="status">{notice}</p>}
 
       {activeTab === 'import' && (
         <ImportView

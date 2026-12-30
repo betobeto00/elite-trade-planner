@@ -1,6 +1,6 @@
 # API — Guía de Ingeniería (prototipo local)
 
-- **Versión:** 0.6 (2026-12-29) — contrato E1–E5 implementado; E6 pendiente
+- **Versión:** 0.7 (2026-12-29) — contrato E1–E6 implementado
 - **Base local:** `http://127.0.0.1:8788/api`
 - **Autenticación:** ninguna en el prototipo local (bind loopback). En E7 se añade Supabase Auth para el frontend y bearer token para el agente de sync.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md)
@@ -22,10 +22,10 @@
 }
 ```
 
-- Códigos HTTP: `200` OK, `201` creado, `202` aceptado (si hay proceso largo), `400` petición inválida, `404` no encontrado, `409` conflicto, `422` validación, `500` error interno.
+- Códigos HTTP: `200` OK, `201` creado, `202` aceptado (si hay proceso largo), `400` petición inválida, `404` no encontrado, `409` conflicto, `413` cuerpo demasiado grande, `422` validación, `500` error interno.
 - `extra=forbid` en todos los cuerpos Pydantic.
 - Orden estable en listas (por claves documentadas).
-- Límite de cuerpo de import: 2 MB.
+- Límite de cuerpo de import: 2 MB (`POST /api/commander/import` responde `413 PAYLOAD_TOO_LARGE`; `POST /api/builds/import` mantiene `422 PAYLOAD_TOO_LARGE` sobre el payload). El middleware rechaza cualquier cuerpo mayor de 8 MB con `413 PAYLOAD_TOO_LARGE`.
 - Los ejemplos JSON completos usan datos del caso dorado `TA-27K`; donde se indica "extracto" los arrays van recortados por brevedad y el contrato de campos es el mostrado.
 
 ### Objetos comunes
@@ -88,6 +88,8 @@ Respuesta `200`:
 ### `GET /api/diagnostics`
 
 Respuesta `200`: contadores de BD (builds, snapshots, materiales), último error del lector de journals, versión/hash del seed y avisos de catálogo. No incluye secretos ni rutas completas de usuario más allá de `journal_dir`.
+
+`journals.last_error` es `null` si no hay error pendiente o un objeto `{"code": "JOURNAL_DIR_NOT_FOUND", "message": "La carpeta de journals no existe", "at": "2026-12-29T23:10:00Z"}`. Se actualiza en cada `POST /api/commander/refresh` fallido y se limpia tras un refresh correcto; el mensaje no incluye la ruta ni datos del journal.
 
 ---
 
@@ -285,7 +287,7 @@ Notas:
 
 Relee los journals locales (solo lectura) y crea un snapshot nuevo. Cuerpo opcional: `{"journal_dir": "D:\\...\\Elite Dangerous"}`: la ruta sobrescribe **solo esta llamada** (se valida que exista y sea legible); para cambiarla de forma persistente se usa `PUT /api/settings`. Respuesta `201` igual a `GET /api/commander/state` (con `snapshot.id` nuevo) más `"refreshed": true`.
 
-Errores: `400 JOURNAL_DIR_NOT_FOUND`, `400 JOURNAL_DIR_NOT_READABLE`, `422 NO_JOURNAL_DATA`.
+Errores: `400 JOURNAL_DIR_NOT_FOUND`, `400 JOURNAL_DIR_NOT_READABLE`, `422 NO_JOURNAL_DATA`. Un refresh fallido guarda el error en `journals.last_error` de `/api/diagnostics`; uno correcto lo limpia.
 
 ### `POST /api/commander/import`
 
@@ -318,6 +320,7 @@ Importa snapshots manuales (para pruebas o portabilidad). Acepta un objeto con e
 
 - Alternativa: `{"events": [ ...eventos crudos... ]}` o directamente un array JSON de eventos (`Materials`, `EngineerProgress` lista/individual, `Loadout`). Se procesan en orden y gana el timestamp más reciente por tipo; los eventos desconocidos se ignoran.
 - Si un evento no es un objeto con `event` válido → `422 INVALID_EVENT`; si no hay ningún evento aprovechable → `422 EMPTY_SNAPSHOT`.
+- Si el payload supera 2 MB → `413 PAYLOAD_TOO_LARGE` con `details.max_bytes`; un cuerpo mayor de 8 MB se rechaza antes de parsear con `413 PAYLOAD_TOO_LARGE`.
 - Respuesta `201` con el snapshot creado (misma forma que `GET /api/commander/state`); `source` queda `upload`.
 
 ### `GET /api/commander/materials`

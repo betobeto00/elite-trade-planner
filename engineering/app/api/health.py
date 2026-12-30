@@ -12,6 +12,7 @@ from app import VERSION
 from app.catalog_loader import catalog_status
 from app.config import effective_settings, journal_dir_info
 from app.db import connection, ensure_db
+from app.services.commander import journals_last_error
 
 logger = logging.getLogger("etp.engineering.api.health")
 
@@ -93,6 +94,7 @@ def diagnostics() -> dict[str, Any]:
     catalog_loaded = False
     settings: dict[str, Any] = {}
     journal_dir = journal_dir_info(None)
+    last_journals_error: dict[str, Any] | None = None
     try:
         ensure_db()
         with connection() as conn:
@@ -107,6 +109,7 @@ def diagnostics() -> dict[str, Any]:
             catalog_loaded = _catalog_loaded(conn, counts)
             settings = effective_settings(conn)
             journal_dir = journal_dir_info(settings.get("journal_dir"))
+            last_journals_error = journals_last_error(conn)
     except sqlite3.Error:
         logger.exception("Fallo de base de datos en /api/diagnostics")
         db_status = "error"
@@ -122,7 +125,7 @@ def diagnostics() -> dict[str, Any]:
             "warnings": catalog_warnings,
         },
         "journals": {
-            "last_error": None,
+            "last_error": last_journals_error,
             "journal_dir": journal_dir,
         },
         "settings": {

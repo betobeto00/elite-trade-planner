@@ -1,7 +1,7 @@
 # Operaciones — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.6 (2026-12-29) — runbook del prototipo local y de la futura fase cloud
-- **Estado:** E1–E5 implementados (fundaciones, catálogo/seed, importación de builds, motor de plan y estado del comandante + UI local); E6 pendiente; la sección cloud es diseño (E7). Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
+- **Versión:** 0.7 (2026-12-29) — runbook del prototipo local y de la futura fase cloud
+- **Estado:** E1–E6 implementados (fundaciones, catálogo/seed, importación de builds, motor de plan, estado del comandante + UI local y endurecimiento del prototipo); la sección cloud es diseño (E7). Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
 - **Relacionados:** [README](README.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Roadmap](ROADMAP.md), [Operaciones del MVP](../OPERACIONES.md)
 
 ---
@@ -30,9 +30,9 @@
 
 ---
 
-## 3. Puesta en marcha local (E1–E5)
+## 3. Puesta en marcha local (E1–E6)
 
-> Comandos verificados en E1; endpoints de catálogo/importación desde E2–E3, `GET /api/builds/{id}/plan` desde E4 y lector de journals/ajustes/UI completa desde E5.
+> Comandos verificados en E6 desde cero con una BD temporal y el seed versionado; endpoints de catálogo/importación desde E2–E3, `GET /api/builds/{id}/plan` desde E4, lector de journals/ajustes/UI completa desde E5 y endurecimiento/diagnóstico desde E6.
 
 ```powershell
 # Desde la raíz del repo: venv propio del módulo (no usar el .venv del MVP:
@@ -55,7 +55,31 @@ cd ..
 - Si la carpeta de journals no está en la ruta por defecto, fijar `journal_dir` en **Ajustes** de la UI (persistente en BD) o como valor inicial en `config.json`.
 - Comprobación rápida: `Invoke-RestMethod http://127.0.0.1:8788/api/health` y `http://127.0.0.1:8788/api/diagnostics`.
 
-### 3.1 Primer uso
+### 3.1 Verificación desde cero en este equipo (E6)
+
+```powershell
+# Terminal 1 (desde engineering\); usa BD y logs temporales para no tocar los datos reales
+$env:ETP_ENGINEERING_HOME = "$env:TEMP\etp-engineering-check"
+$env:ETP_ENGINEERING_PORT = "8790"
+Remove-Item -Recurse -Force $env:ETP_ENGINEERING_HOME -ErrorAction SilentlyContinue
+.venv\Scripts\python -m app.main
+
+# Terminal 2
+$health = Invoke-RestMethod http://127.0.0.1:8790/api/health
+$health.catalog
+# Esperado: loaded=True, materials=139, blueprints=160, engineers=25
+$diag = Invoke-RestMethod http://127.0.0.1:8790/api/diagnostics
+$diag.journals.last_error   # null en un arranque limpio
+$diag.counts.snapshots      # 0
+```
+
+- Abrir `http://127.0.0.1:8790`: la UI carga, el pie muestra el puerto real y **Catálogo/Ajustes** muestra los conteos del seed.
+- Apuntar **Carpeta de journals** a una carpeta de prueba (o a los journals reales) y pulsar **Guardar ajustes**; el estado de la carpeta debe actualizarse sin recargar.
+- En **Comandante**, pulsar **Releer journals**; en **Importar / Builds**, importar la build; abrir **Plan** y comprobar resumen y faltantes. Al cambiar el inventario y releer journals, el plan se recalcula.
+- Limpiar al terminar: cerrar el proceso y `Remove-Item Env:ETP_ENGINEERING_HOME, Env:ETP_ENGINEERING_PORT`.
+- En la verificación E6 también se probó un `POST /api/commander/import` con más de 2 MB (`413 PAYLOAD_TOO_LARGE`), un refresh fallido seguido de `/api/diagnostics` (`journals.last_error`) y un refresh correcto que lo limpia.
+
+### 3.2 Primer uso
 
 1. Abrir `http://127.0.0.1:8788`.
 2. Comprobar en **Catálogo/Ajustes** que el catálogo está cargado (blueprints, ingenieros, materiales) y la ruta de journals es legible.
@@ -97,13 +121,27 @@ npm run lint
 npm run build
 ```
 
-- Base E1–E5: 36 tests verdes (runtime/migración, health, diagnostics/settings, precedencia de ajustes, rechazo loopback/Host, error uniforme, raíz estática/fallback, integridad del seed, alias del journal, endpoints de catálogo/materiales/ingenieros, refresco/conflicto, script de mantenimiento, importación/CRUD de builds, motor de plan, lector de journals, refresh/import de comandante y ajustes).
+- Base E1–E6: **41 tests verdes** (runtime/migración, health, diagnostics/settings, precedencia de ajustes, rechazo loopback/Host, error uniforme, raíz estática/fallback, integridad del seed, alias del journal, endpoints de catálogo/materiales/ingenieros, refresco/conflicto, script de mantenimiento, importación/CRUD de builds, motor de plan, lector de journals, refresh/import de comandante, ajustes, retención/cascada de snapshots, límites de tamaño, validación estricta, diagnóstico del último error, logs redactados, journals solo lectura, fixture anonimizada y rendimiento).
 
 - Pruebas E3 en `engineering/tests/test_builds.py`: helpers offline con enlace EDSY (gzip+base64url y `%3D`), SLEF, journal `Loadout`, JSON normalizado, build dorada `TA-27K` (9 módulos), errores tipificados, módulos/blueprints desconocidos, CRUD y persistencia.
-- Pruebas E4 en `engineering/tests/test_plan.py`: snapshot dorado congelado insertado en `commander_snapshots`/`commander_materials`/`commander_engineers` (sin lector de journals todavía), plan dorado `TA-27K` completo (9 módulos, 41/33/8 tipos de material, `by_kind` 12/12-110/104, 24/17-250/175, 5/4-45/33, cadenas y `unlock_order`, `scandatabanks` 12→38, 6 mercancías), determinismo, `404 BUILD_NOT_FOUND`, `409 NO_COMMANDER_STATE`, Colonia por defecto vs `include_colonia=true`, actualización de rango/inventario y `unmatched`/experimental inválido. Los fixtures de journals para E5 irán en `engineering/tests/fixtures/` anonimizados.
+- Pruebas E4 en `engineering/tests/test_plan.py`: snapshot dorado congelado insertado en `commander_snapshots`/`commander_materials`/`commander_engineers` (sin lector de journals todavía), plan dorado `TA-27K` completo (9 módulos, 41/33/8 tipos de material, `by_kind` 12/12-110/104, 24/17-250/175, 5/4-45/33, cadenas y `unlock_order`, `scandatabanks` 12→38, 6 mercancías), determinismo, `404 BUILD_NOT_FOUND`, `409 NO_COMMANDER_STATE`, Colonia por defecto vs `include_colonia=true`, actualización de rango/inventario y `unmatched`/experimental inválido. Los fixtures de journals están en `engineering/tests/fixtures/` y son anonimizados (sin CMDR/FID/rutas/tokens).
 - Pruebas E5 en `engineering/tests/test_commander.py`: lectura/acumulación de journals (último `Materials`/`Loadout`, estados y `Rank` sin `Progress`, materiales desconocidos), `POST /api/commander/refresh`, `GET /api/commander/materials`, `POST /api/commander/import` (objeto envoltorio, lista, `events`, errores), `GET/PUT /api/settings`, snapshot dorado desde journals reales (`TA-27K`) con plan y recálculo tras cambiar inventario/rangos.
+- Pruebas E6 en `engineering/tests/test_e6.py`: retención de 20 snapshots con cascada y `plan_runs.snapshot_id=NULL`; límites de 2 MB (payload) y 8 MB (cuerpo) con `413 PAYLOAD_TOO_LARGE`; `extra=forbid` en builds/refresh y error uniforme; `journals.last_error` en `/api/diagnostics` y limpieza tras refresh correcto; logs sin datos del journal ni rutas; fixture anonimizada sin escritura en journals; y rendimiento con el catálogo completo (import <2 s, plan <500 ms; en este equipo ~19 ms y ~5–13 ms).
 - Flujo UI verificado en Chrome headless (DevTools Protocol) con `ETP_ENGINEERING_HOME` y `ETP_ENGINEERING_PORT` temporales: ajustes, refresh de journals, importación de build, plan, recálculo al refrescar e importar snapshot, sin errores de consola ni HTTP >=400. En esa revisión se corrigió el refresco del estado de la carpeta tras guardar ajustes y el puerto mostrado en el pie.
-- **Retomar desarrollo:** E5 cerrado; el siguiente trabajo es E6 (endurecimiento del prototipo local) según el handoff de [ROADMAP](ROADMAP.md).
+- **Retomar desarrollo:** E6 cerrado; el siguiente trabajo es E7 (nube: Railway + Supabase) según el handoff de [ROADMAP](ROADMAP.md).
+
+### 5.1 Checklist de aceptación del prototipo local (Requisitos §7)
+
+| # | Criterio | Estado | Evidencia |
+|---|---|---|---|
+| 1 | `GET /api/health` en `127.0.0.1:8788`, frontend carga sin errores y bind solo loopback | Cumple | `test_health.py`, `test_config.py`, `test_rejects_non_loopback_client_and_untrusted_host`; verificación E6 en `:8790` aislado |
+| 2 | Catálogo del seed sin red: 139 materiales (28 Raw, 64 Manufactured, 47 Encoded), 160 blueprints, 786 grados, 154 experimentales, 25 ingenieros, 550/510 relaciones y 0 recetas con materiales desconocidos | Cumple | `test_catalog.py` y `GET /api/catalog/status` |
+| 3 | Importar build real/EDSY/SLEF/JSON normaliza módulos, grados y experimentales; desconocidos generan aviso sin perder la build | Cumple | Pruebas E3 (`test_builds.py`) y fixture `TA-27K` |
+| 4 | Plan dorado `TA-27K`: 9 módulos, 5 grupos, 4 directos/9 totales, 7 bloqueados, 1 rango insuficiente, 41/33/8 materiales, `scandatabanks` 12→38 y 6 mercancías `manual_check` | Cumple | `test_plan.py`, `test_commander.py`, `test_e6.py` |
+| 5 | Tres cadenas completas, `unlock_order` exacto y pasos de subida para Tod y The Dweller | Cumple | `test_plan.py` y `test_e6.py` |
+| 6 | Releer journals actualiza timestamps y recalcula el plan; estados `acquainted`/`barred`, ingenieros a pie y materiales desconocidos no rompen la ingesta (45 materiales) | Cumple | `test_commander.py`, `test_e6.py`, flujo UI E5 |
+| 7 | Tests unitarios/integración sin red; lint limpio; sin secretos ni escritura en journals | Cumple | 41 tests verdes, `ruff` limpio, `npm run lint` 0 avisos, `test_e6.py` de solo lectura y logs redactados |
+| 8 | README/operaciones permiten arrancar el prototipo desde cero en este equipo con el seed versionado | Cumple | Esta sección 3.1 verificada en E6; `npm run build`, arranque con `ETP_ENGINEERING_HOME` temporal y seed empaquetado |
 - No incluir journals personales sin anonimizar ni secretos.
 
 ---
@@ -122,14 +160,14 @@ npm run build
 |---|---|
 | El enlace EDSY no se decodifica | Probar a pegar el SLEF/JSON exportado; revisar que el enlace incluye `#/I=...` completo; formato no oficial sujeto a cambios (RF-GI-01) |
 | Módulos sin reconocer (`unmatched`) | Falta el símbolo en `modules.json`; añadirlo en E2 con test; la build se guarda igualmente |
-| No aparecen datos del comandante | Revisar ruta de journals en Ajustes; pulsar "Releer journals"; confirmar que hay archivos `Journal.*.log` recientes |
+| No aparecen datos del comandante | Revisar ruta de journals en Ajustes; pulsar "Releer journals"; confirmar que hay archivos `Journal.*.log` recientes; revisar `journals.last_error` en `GET /api/diagnostics` |
 | Un ingeniero sale `unknown` | No está en `EngineerProgress`; verificar en el juego o importar un `EngineerProgress` completo |
 | Requisito marcado `manual_check` | No es detectable desde journals (rangos, reputación, permisos, mercancías); verificar en el juego |
 | Plan sin faltantes pero faltan materiales | Comprobar la fecha del snapshot en `assumptions`; el plan usa el último estado leído |
 | Puerto 8788 ocupado | Cambiar `port` en `config.json`; el módulo no debe exponerse en LAN |
 | El seed no carga | Ejecutar `POST /api/catalog/refresh`; revisar `GET /api/diagnostics` y logs |
 
-Logs en `%LOCALAPPDATA%\EliteTradePlanner\engineering\logs\`; no deben contener secretos (no hay en el prototipo) ni volcados de journals completos.
+Logs en `%LOCALAPPDATA%\EliteTradePlanner\engineering\logs\`; no deben contener secretos (no hay en el prototipo), rutas de journals, nombres de materiales/ingenieros ni volcados de journals completos. La API limita el cuerpo de las peticiones a 8 MB y cada importación a 2 MB.
 
 ---
 

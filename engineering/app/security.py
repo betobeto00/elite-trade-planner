@@ -19,6 +19,8 @@ logger = logging.getLogger("etp.engineering.security")
 TRUSTED_HOSTNAMES = {"127.0.0.1", "localhost", "::1"}
 MAX_LOG_BYTES = 1_000_000
 LOG_BACKUP_COUNT = 3
+MAX_REQUEST_BYTES = 8 * 1024 * 1024
+BODY_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 _log_state: dict[str, Any] = {"path": None, "file_handler": None}
 
@@ -79,6 +81,35 @@ def setup_logging() -> Path:
     return log_path
 
 
+async def _buffer_limited_body(
+    receive: Receive, max_bytes: int
+) -> tuple[bytes, Receive] | None:
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        message = await receive()
+        if message["type"] != "http.request":
+            break
+        chunk = message.get("body", b"")
+        total += len(chunk)
+        if total > max_bytes:
+            return None
+        chunks.append(chunk)
+        if not message.get("more_body", False):
+            break
+    body = b"".join(chunks)
+    delivered = False
+
+    async def replay() -> Message:
+        nonlocal delivered
+        if not delivered:
+            delivered = True
+            return {"type": "http.request", "body": body, "more_body": False}
+        return await receive()
+
+    return body, replay
+
+
 def middleware_response(
     status: int, code: str, message: str
 ) -> tuple[bytes, list[tuple[bytes, bytes]]]:
@@ -128,6 +159,36 @@ class SecurityMiddleware:
 
         method = scope.get("method", "GET")
         path = scope.get("path", "")
+
+        content_length = request_headers.get(b"content-length")
+        if content_length:
+            try:
+                length = int(content_length)
+            except ValueError:
+                length = 0
+            if length > MAX_REQUEST_BYTES:
+                body, headers = middleware_response(
+                    413,
+                    "PAYLOAD_TOO_LARGE",
+                    "El cuerpo de la solicitud es demasiado grande",
+                )
+                await send({"type": "http.response.start", "status": 413, "headers": headers})
+                await send({"type": "http.response.body", "body": body})
+                return
+
+        if method in BODY_METHODS:
+            buffered = await _buffer_limited_body(receive, MAX_REQUEST_BYTES)
+            if buffered is None:
+                body, headers = middleware_response(
+                    413,
+                    "PAYLOAD_TOO_LARGE",
+                    "El cuerpo de la solicitud es demasiado grande",
+                )
+                await send({"type": "http.response.start", "status": 413, "headers": headers})
+                await send({"type": "http.response.body", "body": body})
+                return
+            _, receive = buffered
+
         status_holder = {"status": 500}
         started = time.perf_counter()
 
