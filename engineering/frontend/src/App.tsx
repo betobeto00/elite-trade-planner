@@ -519,7 +519,7 @@ function ImportView({
             rows={5}
             placeholder={
               sourceFormat === 'edsy_url'
-                ? 'https://edsy.org/#/I=...'
+                ? 'https://edsy.org/#/L=... (o pega el JSON exportado)'
                 : '{"Ship": "krait_mkii", "Modules": [...]}'
             }
           />

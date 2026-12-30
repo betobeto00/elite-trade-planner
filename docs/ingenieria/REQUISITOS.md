@@ -46,8 +46,8 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 ## 3. Actores y casos de uso
 
 - **Actor único:** el comandante (uso personal).
-- **UC-01 Importar build desde EDSY:** pegar enlace `https://edsy.org/#/I=...` y obtener la build normalizada.
-- **UC-02 Importar build desde JSON/SLEF o `Loadout`:** pegar JSON de SLEF/journal si el enlace no está disponible.
+- **UC-01 Importar build desde EDSY:** pegar enlace `https://edsy.org/#/L=...` (o el antiguo `#/I=...`) y obtener la build normalizada.
+- **UC-02 Importar build desde JSON/SLEF o `Loadout`:** pegar el JSON exportado de EDSY (`{header, data}` o lista SLEF) o un `Loadout` de journal si el enlace no está disponible.
 - **UC-03 Consultar plan de ingeniería:** por cada módulo de la build, ver blueprint, grado, experimental, ingeniero, alternativas y materiales.
 - **UC-04 Ver faltantes:** lista agregada de materiales necesarios vs. inventario actual, agrupada por Raw/Manufacturado/Encoded y por grupo.
 - **UC-05 Ver ingenieros a desbloquear/subir:** estado actual, rango requerido, cadena de referidos, requisitos de desbloqueo, qué ítems entregar y cuáles faltan.
@@ -61,8 +61,8 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 ### RF-GI-01 — Importación de builds
 
 - Aceptar como mínimo:
-  1. **Enlace EDSY** `https://edsy.org/#/I=<datos>` donde `<datos>` es el `Loadout` (formato journal/SLEF) comprimido con gzip y codificado en base64url; tolerar `=` codificado como `%3D`, espacios/saltos de línea y otros parámetros del hash si EDSY los añade.
-  2. **SLEF JSON** (`Ship Loadout Exchange Format`) y **`Loadout` de journal** (`event: "Loadout"`).
+  1. **Enlace EDSY actual** `https://edsy.org/#/L=<hash>` con IDs internos de EDSY (nave, módulos, ingeniería y nombres) y **enlace antiguo** `https://edsy.org/#/I=<datos>` con `Loadout` gzip + base64url; tolerar `=`, `%3D`, espacios/saltos de línea y otros bloques del hash.
+  2. **SLEF JSON** (`Ship Loadout Exchange Format`, incluido el export `[{header, data}]` de EDSY y `{header, data}` pegado), **JSON exportado de EDSY** (aceptado también como `edsy_url`) y **`Loadout` de journal** (`event: "Loadout"`).
   3. **JSON normalizado** del módulo (p. ej. el resumen de build con secciones `hardpoints`, `utilities`, etc.) solo como formato auxiliar documentado; no es la vía principal.
 - El importador debe:
   - validar el formato y devolver errores claros (`400/422`) si no se puede decodificar o no contiene módulos;

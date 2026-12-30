@@ -80,10 +80,12 @@ Clasificación para el seed del prototipo (**solo dominio `ship`**; los conteos 
 
 ### 3.1 Enlace EDSY
 
-- Formato observado y documentado por la comunidad (cliente de EDSY `processURLHash` → `importData`, plugin de EDMC y PR de EDNexus): `https://edsy.org/#/I=` seguido del `Loadout`/SLEF JSON comprimido con gzip y codificado en base64url (`=` puede aparecer como `%3D`).
-- Decodificación: separar el fragmento tras `#`, localizar `I=`, url-decodificar, base64url → bytes → gzip decompress → JSON. Validar que el JSON es un `Loadout`/SLEF con módulos.
-- No hay API oficial de EDSY; no se hace ninguna petición HTTP a `edsy.org` en el prototipo. Si el formato cambia, se acepta pegar SLEF/JSON.
-- Fixtures necesarios: al menos un enlace real con ingeniería (grados y experimental) y otro sin ingeniería; documentar en E3 si EDSY usa otras claves (`I=`, `L=`, etc.).
+- Formato actual (cliente EDSY `processURLHash` → `Build.fromHash`): `https://edsy.org/#/L=` seguido de un hash compacto separado por comas con versión (1 carácter, actual `K`=20), nave, grupos de slots (hardpoints, utilidades, núcleo, militar, internos), nombre e identificador. Cada módulo codifica su ID EDSY, flags, coste/descuento y, si está ingenierizado, blueprint/grado/experimental por índices de su `mtype`. Los IDs se traducen con `engineering/data/edsy_hash.json` (extraído de `eddb.js` de EDSY, CC BY-NC 4.0) y los símbolos FDev resultantes se normalizan a nombres visibles con ese mismo dato.
+- Formato antiguo: `https://edsy.org/#/I=` seguido del `Loadout`/SLEF JSON comprimido con gzip y codificado en base64url (`=` puede aparecer como `%3D`). Se mantiene soportado.
+- Decodificación: separar el fragmento tras `#`, url-decodificar, localizar el bloque `L=` o `I=`; para `I=`, base64url → gzip → JSON; para `L=`, decodificar el hash y devolver un `Loadout` estilo journal. Validar que el resultado tiene módulos.
+- Export JSON de EDSY: `{"header": {"appName": "EDSY", ...}, "data": <Loadout>}` o lista `[{header, data}]` (SLEF); se acepta pegado en `edsy_url` o `slef` y se normalizan los símbolos FDev de blueprint/experimental a nombres visibles.
+- No hay API oficial de EDSY; no se hace ninguna petición HTTP a `edsy.org` en el prototipo.
+- Fixture real: enlace `#/L=` de la build `TA-27K` (27 módulos, 20 ingenierizados) en `tests/test_builds.py`; el único aviso restante es el blueprint del Module Reinforcement Package (no existe en el snapshot EDEngineer).
 
 ### 3.2 SLEF (Ship Loadout Exchange Format)
 

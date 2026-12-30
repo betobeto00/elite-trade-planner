@@ -17,6 +17,7 @@ from app.sources.edsy import (
     ParsedModule,
     _parse_module_entry,
     decode_edsy_url,
+    normalize_edsy_export_build,
     normalize_ship_type,
     parse_journal_loadout,
     parse_slef,
@@ -27,6 +28,14 @@ MAX_PAYLOAD_BYTES = 2 * 1024 * 1024
 
 _RATING_TO_CLASS = {"A": 5, "B": 4, "C": 3, "D": 2, "E": 1, "F": 1, "G": 1, "H": 1, "I": 1}
 _CLASS_TO_RATING = {5: "A", 4: "B", 3: "C", 2: "D", 1: "E"}
+_EDSY_BLUEPRINT_ALIASES = {
+    ("Thrusters", "dirty-tuning"): "thrusters-dirty-drive-tuning",
+    ("Thrusters", "engine-dirty"): "thrusters-dirty-drive-tuning",
+    (
+        "Frame Shift Drive",
+        "increased-range",
+    ): "frame-shift-drive-increased-fsd-range",
+}
 
 _TEXT_LINE_RE = re.compile(
     r"^\s*(?P<size>[0-4])\s*(?P<rating>[A-Za-z])\s*"
@@ -229,7 +238,9 @@ class CatalogLookup:
             keys.append(key[:-1])
         for candidate in keys:
             bp_id = self.blueprint_aliases.get((module_type, candidate))
-            if bp_id:
+            if not bp_id:
+                bp_id = _EDSY_BLUEPRINT_ALIASES.get((module_type, candidate))
+            if bp_id and bp_id in self.blueprints:
                 return bp_id
         for candidate in keys:
             bp_id = self.blueprint_by_slug.get((module_type, candidate))
@@ -353,6 +364,57 @@ def _display_name(
     return symbol
 
 
+_PASSIVE_MODULE_PATTERNS = (
+    (
+        re.compile(r"^int_fueltank_size(\d+)_class(\d+)$"),
+        ("Fuel Tank", "Fuel Tank"),
+    ),
+    (
+        re.compile(r"^int_fighterbay_size(\d+)_class(\d+)$"),
+        ("Fighter Hangar", "Vessel Hangar"),
+    ),
+    (
+        re.compile(r"^int_modulereinforcement_size(\d+)_class(\d+)$"),
+        ("Module Reinforcement Package", "Module Reinforcement Package"),
+    ),
+    (
+        re.compile(r"^int_metaalloyhullreinforcement_size(\d+)_class(\d+)$"),
+        (
+            "Meta Alloy Hull Reinforcement Package",
+            "Meta Alloy Hull Reinforcement Package",
+        ),
+    ),
+)
+
+
+def _infer_passive_module(symbol_key: str) -> dict[str, Any] | None:
+    """Módulos pasivos frecuentes en EDSY que no tienen blueprint en el catálogo."""
+    for pattern, (module_type, display_en) in _PASSIVE_MODULE_PATTERNS:
+        match = pattern.match(symbol_key)
+        if match:
+            return {
+                "module_type": module_type,
+                "display_en": display_en,
+                "default_size": int(match.group(1)),
+                "default_class": int(match.group(2)),
+            }
+    if symbol_key == "modularcargobaydoor":
+        return {
+            "module_type": "Cargo Hatch",
+            "display_en": "Cargo Hatch",
+            "default_size": None,
+            "default_class": None,
+        }
+    if symbol_key == "int_dockingcomputer_advanced":
+        return {
+            "module_type": "Docking Computer",
+            "display_en": "Advanced Docking Computer",
+            "default_size": 1,
+            "default_class": 1,
+        }
+    return None
+
+
 def _normalize_module(
     lookup: CatalogLookup,
     parsed: ParsedModule,
@@ -361,7 +423,7 @@ def _normalize_module(
 ) -> dict[str, Any]:
     raw_symbol = _clean_text(parsed.item_symbol) or ""
     symbol_key = raw_symbol.lower()
-    mapping = lookup.modules.get(symbol_key)
+    mapping = lookup.modules.get(symbol_key) or _infer_passive_module(symbol_key)
     slot = _clean_text(parsed.slot) or "Module"
 
     module_type: str | None = mapping["module_type"] if mapping else None
@@ -726,6 +788,19 @@ def _parse_normalized_build(
     )
 
 
+def _is_edsy_export(payload: Any) -> bool:
+    entries = payload if isinstance(payload, list) else [payload]
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        header = entry.get("header")
+        if isinstance(header, dict):
+            app_name = str(header.get("appName") or "").strip().lower()
+            if app_name == "edsy":
+                return True
+    return False
+
+
 def _parse_slef_payload(payload: Any) -> ParsedBuild:
     if isinstance(payload, str):
         try:
@@ -734,7 +809,10 @@ def _parse_slef_payload(payload: Any) -> ParsedBuild:
             raise BuildImportError(
                 "INVALID_PAYLOAD", "El SLEF no contiene JSON válido", {}, 400
             ) from exc
-    return parse_slef(payload)
+    build = parse_slef(payload)
+    if _is_edsy_export(payload):
+        build = normalize_edsy_export_build(build)
+    return build
 
 
 def _parse_journal_payload(payload: Any) -> ParsedBuild:
@@ -907,8 +985,18 @@ def import_build(
                 {},
                 400,
             )
-        obj = decode_edsy_url(payload)
-        parsed_build = parse_slef(obj)
+        text_payload = payload.strip()
+        if text_payload.startswith(("{", "[")):
+            try:
+                json_payload = json.loads(text_payload)
+            except json.JSONDecodeError as exc:
+                raise BuildImportError(
+                    "INVALID_PAYLOAD", "El JSON EDSY no es válido", {}, 400
+                ) from exc
+            parsed_build = normalize_edsy_export_build(parse_slef(json_payload))
+        else:
+            obj = decode_edsy_url(text_payload)
+            parsed_build = normalize_edsy_export_build(parse_slef(obj))
     elif source_format == "slef":
         parsed_build = _parse_slef_payload(payload)
     elif source_format == "journal_loadout":

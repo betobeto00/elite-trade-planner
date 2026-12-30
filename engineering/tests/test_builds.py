@@ -9,6 +9,15 @@ from fastapi.testclient import TestClient
 
 from app import db
 
+EDSY_L_URL = (
+    "https://edsy.org/#/L=KE0jAx4R0H4C0S20,"
+    "HgAG0BH_W0HgAG0BI_W0HgAG0BH_W0EjGG03P_W0EjGG03P_W0,"
+    "DBwI09L_W0DBwG09L_W0CjwH02G_W0CzYG05G_W0,"
+    "9onnW9rAP5I_W0ABkH03K_W0APomh3suK5I_W0Adtmd1TTC4ZP00AsOH03G_W0BAEG07L_W0"
+    "BOmH03G_W0Bcg10,,7Um007jwH031_W01rq307iMJ031_W023uG05G_W02Hz002Hz1012GG03G_W0"
+    "0nFY3DC,Krait_0mk_0ii_0ingenieriz,TA_D27K"
+)
+
 
 def _edsy_url(loadout: dict[str, Any]) -> str:
     raw = json.dumps(loadout, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -246,6 +255,98 @@ def test_import_edsy_fragment_with_encoded_padding(client: TestClient) -> None:
         "hpt_multicannon_fixed_large"
     )
     assert url.startswith("https://edsy.org/#/I=")
+
+
+def test_import_edsy_hash_link_current_format(client: TestClient) -> None:
+    response = client.post(
+        "/api/builds/import",
+        json={
+            "name": "Krait mk ii ingenieriz",
+            "source_format": "edsy_url",
+            "payload": EDSY_L_URL,
+        },
+    )
+    assert response.status_code == 201, response.text
+    build = response.json()["build"]
+    assert build["ship_type"] == "krait_mkii"
+    assert build["ship_ident"] == "TA-27K"
+    assert build["ship_name"] == "Krait mk ii ingenieriz"
+    assert len(build["modules"]) == 27
+    assert sum(1 for m in build["modules"] if m["engineering"]) == 20
+    assert build["unmatched"] == [
+        {
+            "slot": "Slot05_Size4",
+            "item_symbol": "int_modulereinforcement_size4_class2",
+            "reason": "unknown_blueprint",
+        }
+    ]
+    by_slot = {module["slot"]: module for module in build["modules"]}
+    assert by_slot["CargoHatch"]["module_type"] == "Cargo Hatch"
+    assert by_slot["LargeHardpoint1"]["engineering"] == {
+        "blueprint_id": "multi-cannon-overcharged-weapon",
+        "blueprint_name": "Overcharged Weapon",
+        "target_grade": 5,
+        "experimental_id": "multi-cannon-auto-loader",
+        "experimental_name": "Auto Loader",
+        "declared_engineer_id": None,
+    }
+    assert by_slot["MediumHardpoint1"]["engineering"]["experimental_id"] == (
+        "beam-laser-thermal-vent"
+    )
+    assert by_slot["TinyHardpoint1"]["engineering"]["experimental_id"] == (
+        "shield-booster-super-capacitor"
+    )
+    assert by_slot["Armour"]["engineering"]["blueprint_id"] == "armour-heavy-duty"
+    assert by_slot["Armour"]["engineering"]["experimental_id"] == "armour-deep-plating"
+    assert by_slot["MainEngines"]["engineering"]["blueprint_id"] == (
+        "thrusters-dirty-drive-tuning"
+    )
+    assert by_slot["FrameShiftDrive"]["engineering"]["blueprint_id"] == (
+        "frame-shift-drive-increased-fsd-range"
+    )
+    assert by_slot["FrameShiftDrive"]["engineering"]["experimental_id"] == (
+        "frame-shift-drive-mass-manager"
+    )
+    assert by_slot["FuelTank"]["display_name"] == "Fuel Tank 5C"
+    assert by_slot["Slot03_Size5"]["module_type"] == "Fighter Hangar"
+
+
+def test_import_edsy_export_json_wrapper(client: TestClient) -> None:
+    loadout = json.loads(json.dumps(_golden_loadout()))
+    loadout["Modules"][0]["Engineering"]["ExperimentalEffect"] = "special_auto_loader"
+    wrapper = {
+        "header": {"appName": "EDSY", "appVersion": 425009902},
+        "data": loadout,
+    }
+    response = client.post(
+        "/api/builds/import",
+        json={
+            "name": "EDSY JSON",
+            "source_format": "edsy_url",
+            "payload": json.dumps(wrapper),
+        },
+    )
+    assert response.status_code == 201, response.text
+    build = response.json()["build"]
+    assert build["warnings"] == []
+    assert build["unmatched"] == []
+    assert len(build["modules"]) == 9
+    assert build["modules"][0]["engineering"]["experimental_id"] == (
+        "multi-cannon-auto-loader"
+    )
+
+    slef_response = client.post(
+        "/api/builds/import",
+        json={
+            "name": "SLEF EDSY",
+            "source_format": "slef",
+            "payload": [wrapper],
+        },
+    )
+    assert slef_response.status_code == 201, slef_response.text
+    slef_build = slef_response.json()["build"]
+    assert slef_build["warnings"] == []
+    assert len(slef_build["modules"]) == 9
 
 
 def test_import_slef_and_journal_with_aliases(client: TestClient) -> None:

@@ -192,12 +192,12 @@ Cuerpo:
 {
   "name": "Krait mk ii ingenieriz",
   "source_format": "edsy_url",     // edsy_url | slef | journal_loadout | normalized
-  "payload": "https://edsy.org/#/I=..." // string para url; objeto JSON para el resto
+  "payload": "https://edsy.org/#/L=..." // string para url; objeto JSON para el resto
 }
 ```
 
-- `edsy_url`: `payload` puede ser la URL completa o solo el fragmento `#/I=...`; se aceptan `=`, `%3D`, base64url y base64 estándar; gzip → JSON `Loadout`/SLEF.
-- `slef`: objeto SLEF (`Ship`, `Modules`, ...).
+- `edsy_url`: `payload` puede ser la URL completa (formato actual `#/L=...` o antiguo `#/I=...`), el fragmento, o el JSON exportado de EDSY (`{header, data}` / lista SLEF) como cadena; se aceptan `=`, `%3D`, base64url y base64 estándar; gzip → JSON `Loadout`/SLEF.
+- `slef`: objeto `Loadout`/SLEF, envoltorio `{header, data}` o lista `[{header, data}]`; si `header.appName` es `EDSY` se normalizan los símbolos FDev.
 - `journal_loadout`: evento `Loadout` completo del journal.
 - `normalized`: JSON normalizado documentado en [FUENTES_DATOS §3.4](FUENTES_DATOS.md#34-json-normalizado-auxiliar) (el formato del resumen de build; solo auxiliar).
 

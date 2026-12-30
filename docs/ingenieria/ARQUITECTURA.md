@@ -133,8 +133,9 @@ Elite/
 
 ### 4.2 Fuente EDSY/SLEF (`sources/edsy.py`)
 
-- `decode_edsy_url(url)`: extrae el fragmento posterior a `#`; reconoce `I=<payload>` y variantes con `%3D`; decodifica base64url → gzip → JSON; devuelve el objeto `Loadout`/SLEF.
-- `parse_slef(obj)` / `parse_journal_loadout(obj)`: unifican a una estructura intermedia `ImportedBuild`:
+- `decode_edsy_url(url)`: extrae el fragmento posterior a `#`; reconoce el bloque actual `L=<hash>` (decodificador propio con `data/edsy_hash.json`) y el antiguo `I=<payload>` (base64url → gzip → JSON, con `%3D`); devuelve un objeto `Loadout`.
+- `normalize_edsy_export_build(build)`: traduce símbolos FDev de blueprint/experimental de EDSY (p. ej. `Weapon_Overcharged`, `special_auto_loader`) a nombres visibles para resolver los alias del catálogo.
+- `parse_slef(obj)` / `parse_journal_loadout(obj)`: aceptan también el envoltorio `{header, data}` y la lista SLEF de EDSY; unifican a una estructura intermedia `ImportedBuild`:
   - `ship_type`, `ship_ident`, `ship_name`;
   - `modules[]`: `slot`, `item_symbol`, `size`, `class`, `rating`, `engineering{blueprint_symbol, grade, experimental_symbol, engineer_name?}`.
 - No hay red: un enlace EDSY se procesa en el servidor local sin descargar la página.

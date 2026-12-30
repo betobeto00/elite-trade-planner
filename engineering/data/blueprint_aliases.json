@@ -535,6 +535,13 @@
     },
     {
       "module_type": "Frame Shift Drive",
+      "alias_key": "increased-range",
+      "blueprint_id": "frame-shift-drive-increased-fsd-range",
+      "source": "edsy-fdev",
+      "notes": "Nombre visible EDSY (fdname FDev)"
+    },
+    {
+      "module_type": "Frame Shift Drive",
       "alias_key": "shielded-fsd",
       "blueprint_id": "frame-shift-drive-shielded-fsd",
       "source": "edsy-name",
@@ -1589,6 +1596,13 @@
       "blueprint_id": "thrusters-dirty-drive-tuning",
       "source": "edsy-name",
       "notes": "Nombre normalizado del blueprint (Dirty Drive Tuning)"
+    },
+    {
+      "module_type": "Thrusters",
+      "alias_key": "dirty-tuning",
+      "blueprint_id": "thrusters-dirty-drive-tuning",
+      "source": "edsy-fdev",
+      "notes": "Nombre visible EDSY (fdname FDev)"
     },
     {
       "module_type": "Thrusters",

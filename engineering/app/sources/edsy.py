@@ -9,6 +9,8 @@ import json
 import re
 import zlib
 from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
@@ -126,29 +128,265 @@ def _empty_build(message: str = "La build no contiene módulos") -> BuildImportE
     return BuildImportError("EMPTY_BUILD", message, {}, 422)
 
 
-def decode_edsy_url(url: Any) -> dict[str, Any]:
-    """Decodifica un enlace EDSY o su fragmento `#/I=...` a un objeto JSON."""
-    if not isinstance(url, str) or not url.strip():
-        raise _invalid_url("El enlace EDSY debe ser una cadena no vacía")
+_EDSY_HASH_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-"
+_EDSY_HASH_VALUES = {char: index for index, char in enumerate(_EDSY_HASH_CHARS)}
+_EDSY_HASHT_CHARS = " !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+_EDSY_HASH_DATA_PATH = Path(__file__).resolve().parents[2] / "data" / "edsy_hash.json"
+_EDSY_HASH_GROUPS = ("hardpoint", "utility", "component", "military", "internal")
+_EDSY_CORE_SLOT_NAMES = (
+    "Armour",
+    "PowerPlant",
+    "MainEngines",
+    "FrameShiftDrive",
+    "LifeSupport",
+    "PowerDistributor",
+    "Radar",
+    "FuelTank",
+)
+_EDSY_MIN_HASH_VERSION = 15
+_EDSY_MAX_HASH_VERSION = 20
 
-    text = url.strip()
-    if "#" in text:
-        fragment = text.split("#", 1)[1]
-    elif re.match(r"^/?I(?:=|%3[dD])", text):
-        fragment = text
-    else:
-        raise _invalid_url("El enlace EDSY no contiene un fragmento #/I=...")
 
+@lru_cache(maxsize=1)
+def _load_edsy_hash_data() -> dict[str, Any]:
+    """Catálogo de IDs internos del enlace `#/L=` de EDSY (datos de eddb.js)."""
     try:
-        fragment = unquote(fragment)
-    except Exception as exc:  # pragma: no cover - unquote es tolerante
-        raise _invalid_url("No se pudo decodificar el fragmento EDSY") from exc
+        with _EDSY_HASH_DATA_PATH.open(encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, json.JSONDecodeError) as exc:  # pragma: no cover - dato empaquetado
+        raise _invalid_payload("No se pudo cargar el catálogo de enlaces EDSY") from exc
+    return data if isinstance(data, dict) else {}
 
-    fragment = fragment.lstrip("/")
-    marker = fragment.find("I=")
-    if marker < 0:
-        raise _invalid_url("El fragmento EDSY no contiene el payload I=")
-    encoded = fragment[marker + 2 :].strip()
+
+def _hash_decode(text: str) -> int:
+    value = 0
+    for char in text:
+        value = (value << 6) | _EDSY_HASH_VALUES.get(char, 0)
+    return value
+
+
+def _hash_decode_text(text: str) -> str:
+    result: list[str] = []
+    index = 0
+    while index < len(text):
+        first = _EDSY_HASH_VALUES.get(text[index])
+        index += 1
+        if first is None:
+            continue
+        if first < 62:
+            result.append(_EDSY_HASH_CHARS[first])
+        elif first == 62:
+            second = _EDSY_HASH_VALUES.get(text[index], 0) if index < len(text) else 0
+            index += 1
+            if second < len(_EDSY_HASHT_CHARS):
+                result.append(_EDSY_HASHT_CHARS[second])
+        elif first == 63:
+            second = _EDSY_HASH_VALUES.get(text[index], 0) if index < len(text) else 0
+            index += 1
+            third = _EDSY_HASH_VALUES.get(text[index], 0) if index < len(text) else 0
+            index += 1
+            result.append(chr(((second << 6) | third) + 0x7F))
+    return "".join(result)
+
+
+def _edsy_module_symbol(ship: dict[str, Any], modules: dict[str, Any], modid: int) -> str:
+    symbol = (ship.get("modules") or {}).get(str(modid))
+    if not symbol:
+        entry = modules.get(str(modid))
+        if isinstance(entry, list) and entry:
+            symbol = entry[0]
+    return str(symbol or f"unknown_module_{modid}").strip().lower()
+
+
+def _edsy_slot_name(ship: dict[str, Any], group: str, number: int) -> str:
+    slotnames = ship.get("slotnames") or {}
+    names = slotnames.get(group) if isinstance(slotnames, dict) else None
+    if isinstance(names, list) and number < len(names):
+        return str(names[number])
+    slots = (ship.get("slots") or {}).get(group) or []
+    if number >= len(slots):
+        return f"{group}{number + 1}"
+    size = slots[number]
+    if group == "hardpoint":
+        count = sum(1 for index in range(number + 1) if slots[index] == size)
+        label = (
+            ("Tiny", "Small", "Medium", "Large", "Huge")[size]
+            if isinstance(size, int) and 0 <= size <= 4
+            else "Unknown"
+        )
+        return f"{label}Hardpoint{count}"
+    if group == "utility":
+        return f"TinyHardpoint{number + 1}"
+    if group == "component":
+        if 0 <= number < len(_EDSY_CORE_SLOT_NAMES):
+            return _EDSY_CORE_SLOT_NAMES[number]
+        return f"Component{number + 1}"
+    if group == "military":
+        return f"Military{number + 1:02d}"
+    if group == "internal":
+        return f"Slot{number + 1:02d}_Size{size}"
+    return f"{group}{number + 1}"
+
+
+def _decode_edsy_module_hash(
+    chunk: str,
+    start: int,
+    version: int,
+    ship: dict[str, Any],
+    modules: dict[str, Any],
+    data: dict[str, Any],
+) -> tuple[dict[str, Any], int]:
+    index = start
+    modid = _hash_decode(chunk[index : index + 3])
+    index += 3
+    slotbits = _hash_decode(chunk[index : index + 1])
+    index += 1
+    costed = bool(slotbits & 0x20) if version >= 15 else False
+    discounted = not costed if version >= 15 else False
+    engineered = bool(slotbits & 0x10)
+    powered = not bool(slotbits & 0x8)
+    priority = slotbits & 0x7
+    if costed:
+        costbits = _hash_decode(chunk[index : index + 1])
+        index += 1
+        index += ((costbits >> 4) & 0x3) + 2
+    elif discounted:
+        index += 1
+
+    engineering: dict[str, Any] | None = None
+    if engineered:
+        engbits = _hash_decode(chunk[index : index + 2])
+        index += 2
+        blueprint_index = (engbits >> 7) & 0xF
+        grade = (engbits >> 4) & 0x7
+        experimental_index = engbits & 0xF
+        roll = _hash_decode(chunk[index : index + 2]) / 4000.0
+        index += 2
+        nummods = _hash_decode(chunk[index : index + 1])
+        index += 1
+        index += nummods * 4
+
+        module_entry = modules.get(str(modid))
+        mtype_id = ""
+        if isinstance(module_entry, list) and len(module_entry) > 1:
+            mtype_id = module_entry[1]
+        mtype = (data.get("mtypes") or {}).get(mtype_id) or {}
+        blueprint_list = mtype.get("blueprints") or []
+        experimental_list = mtype.get("expeffects") or []
+        blueprint_id = (
+            blueprint_list[blueprint_index - 1]
+            if 0 < blueprint_index <= len(blueprint_list)
+            else None
+        )
+        experimental_id = (
+            experimental_list[experimental_index - 1]
+            if 0 < experimental_index <= len(experimental_list)
+            else None
+        )
+        engineering = {
+            "Level": grade,
+            "Quality": roll,
+        }
+        blueprint_name = (data.get("blueprints") or {}).get(blueprint_id)
+        if blueprint_name:
+            engineering["BlueprintName"] = blueprint_name
+        experimental_name = (data.get("expeffects") or {}).get(experimental_id)
+        if experimental_name:
+            engineering["ExperimentalEffect"] = experimental_name
+    module_obj: dict[str, Any] = {
+        "Item": _edsy_module_symbol(ship, modules, modid),
+        "On": powered,
+        "Priority": priority,
+    }
+    if engineering:
+        module_obj["Engineering"] = engineering
+    return module_obj, index
+
+
+def decode_edsy_hash(buildhash: str) -> dict[str, Any]:
+    """Decodifica el hash `#/L=...` de EDSY a un objeto Loadout estilo journal."""
+    if not isinstance(buildhash, str) or not buildhash.strip():
+        raise _invalid_payload("El payload del enlace EDSY está vacío")
+    text = re.sub(r"\s+", "", buildhash.strip())
+    version = _hash_decode(text[0])
+    if not _EDSY_MIN_HASH_VERSION <= version <= _EDSY_MAX_HASH_VERSION:
+        raise _invalid_payload(
+            "Versión de enlace EDSY no soportada; vuelve a exportar desde EDSY",
+            {"version": version},
+        )
+    data = _load_edsy_hash_data()
+    ships = data.get("ships") or {}
+    modules = data.get("modules") or {}
+    chunks = text[1:].split(",")
+
+    def _chunk(index: int) -> str:
+        return chunks[index] if index < len(chunks) else ""
+
+    ship_chunk = _chunk(0)
+    if len(ship_chunk) < 1:
+        raise _invalid_payload("El enlace EDSY no contiene la nave")
+    index = 0
+    ship_id = _hash_decode(ship_chunk[index : index + 1])
+    index += 1
+    ship = ships.get(str(ship_id))
+    if not isinstance(ship, dict):
+        raise _invalid_payload("Nave desconocida en el enlace EDSY", {"ship_id": ship_id})
+    if version >= 14:
+        index += 1
+    if version >= 15:
+        if index >= len(ship_chunk):
+            raise _invalid_payload("El enlace EDSY está incompleto")
+        costbits = _hash_decode(ship_chunk[index : index + 1])
+        index += 1
+        index += ((costbits >> 4) & 0x3) + 2
+    if version >= 12:
+        index += 1
+        index += 2
+    if index > len(ship_chunk):
+        raise _invalid_payload("El enlace EDSY está incompleto")
+
+    result_modules: list[dict[str, Any]] = []
+    hatch = ship_chunk[index:]
+    if hatch:
+        hatch_module, _ = _decode_edsy_module_hash(
+            hatch, 0, version, ship, modules, data
+        )
+        result_modules.append({"Slot": "CargoHatch", **hatch_module})
+
+    for group_index, group in enumerate(_EDSY_HASH_GROUPS, start=1):
+        chunk = _chunk(group_index)
+        j = 0
+        number = 0
+        while j < len(chunk):
+            modid = _hash_decode(chunk[j : j + 3])
+            j += 3
+            if modid >= 199900:
+                number += modid - 199900
+                continue
+            module, j = _decode_edsy_module_hash(
+                chunk, j - 3, version, ship, modules, data
+            )
+            if j > len(chunk):
+                raise _invalid_payload("El enlace EDSY está incompleto o dañado")
+            slot = _edsy_slot_name(ship, group, number)
+            number += 1
+            result_modules.append({"Slot": slot, **module})
+
+    name_chunk = _chunk(6) if version >= 12 else ""
+    ident_chunk = _chunk(7) if version >= 12 else ""
+    ship_name = _hash_decode_text(name_chunk) if name_chunk else ""
+    ship_ident = _hash_decode_text(ident_chunk) if ident_chunk else ""
+    return {
+        "event": "Loadout",
+        "Ship": ship.get("name"),
+        "ShipName": ship_name,
+        "ShipIdent": ship_ident,
+        "Modules": result_modules,
+    }
+
+
+def _decode_edsy_i_payload(fragment: str) -> dict[str, Any]:
+    encoded = fragment.strip()
     if not encoded:
         raise _invalid_url("El payload del enlace EDSY está vacío")
 
@@ -177,6 +415,39 @@ def decode_edsy_url(url: Any) -> dict[str, Any]:
     if not isinstance(obj, dict):
         raise _invalid_payload("El JSON EDSY debe ser un objeto Loadout/SLEF")
     return obj
+
+
+def decode_edsy_url(url: Any) -> dict[str, Any]:
+    """Decodifica un enlace EDSY `#/L=...` (actual) o `#/I=...` (antiguo)."""
+    if not isinstance(url, str) or not url.strip():
+        raise _invalid_url("El enlace EDSY debe ser una cadena no vacía")
+
+    text = url.strip()
+    if "#" in text:
+        fragment = text.split("#", 1)[1]
+    elif re.match(r"^/?[IL](?:=|%3[dD])", text):
+        fragment = text
+    else:
+        raise _invalid_url("El enlace EDSY no contiene un fragmento #/L=... o #/I=...")
+
+    try:
+        fragment = unquote(fragment)
+    except Exception as exc:  # pragma: no cover - unquote es tolerante
+        raise _invalid_url("No se pudo decodificar el fragmento EDSY") from exc
+
+    fragment = fragment.lstrip("/")
+    for block in fragment.split("/"):
+        if block.startswith("L="):
+            return decode_edsy_hash(block[2:])
+        if block.startswith("I="):
+            return _decode_edsy_i_payload(block[2:])
+    marker = fragment.find("L=")
+    if marker >= 0:
+        return decode_edsy_hash(fragment[marker + 2 :])
+    marker = fragment.find("I=")
+    if marker >= 0:
+        return _decode_edsy_i_payload(fragment[marker + 2 :])
+    raise _invalid_url("El fragmento EDSY no contiene el payload I= ni L=")
 
 
 def _norm_keys(obj: dict[str, Any]) -> dict[str, Any]:
@@ -294,6 +565,9 @@ def _read_loadout(obj: Any) -> ParsedBuild:
         nested = mapped.get("build")
         if isinstance(nested, dict):
             return _read_loadout(nested)
+        nested = mapped.get("data")
+        if isinstance(nested, dict):
+            return _read_loadout(nested)
 
     ship_fields = mapped
     header = mapped.get("header")
@@ -348,7 +622,52 @@ def _read_loadout(obj: Any) -> ParsedBuild:
     )
 
 
+def normalize_edsy_export_build(build: ParsedBuild) -> ParsedBuild:
+    """Convierte símbolos FDev de EDSY a sus nombres visibles para resolver alias."""
+    data = _load_edsy_hash_data()
+    blueprint_names = data.get("blueprint_names") or {}
+    expeffect_names = data.get("expeffect_names") or {}
+    for module in build.modules:
+        if module.blueprint_symbol:
+            mapped = blueprint_names.get(module.blueprint_symbol.lower())
+            if mapped:
+                module.blueprint_symbol = str(mapped)
+        if module.experimental_symbol:
+            mapped = expeffect_names.get(module.experimental_symbol.lower())
+            if mapped:
+                module.experimental_symbol = str(mapped)
+        raw = module.raw_engineering
+        if isinstance(raw, dict):
+            for key in ("BlueprintName", "blueprint", "Blueprint"):
+                value = raw.get(key)
+                if isinstance(value, str):
+                    mapped = blueprint_names.get(value.lower())
+                    if mapped:
+                        raw[key] = str(mapped)
+            for key in ("ExperimentalEffect", "experimental", "Experimental"):
+                value = raw.get(key)
+                if isinstance(value, str):
+                    mapped = expeffect_names.get(value.lower())
+                    if mapped:
+                        raw[key] = str(mapped)
+    return build
+
+
 def parse_slef(obj: Any) -> ParsedBuild:
+    if isinstance(obj, list):
+        for entry in obj:
+            if not isinstance(entry, dict):
+                continue
+            mapped = _norm_keys(entry)
+            candidate = mapped.get("data") if "data" in mapped else entry
+            if not isinstance(candidate, dict):
+                continue
+            try:
+                return _read_loadout(candidate)
+            except BuildImportError as exc:
+                if exc.code != "EMPTY_BUILD":
+                    raise
+        raise _invalid_payload("El SLEF no contiene un objeto Loadout válido")
     return _read_loadout(obj)
 
 
@@ -357,6 +676,8 @@ def parse_journal_loadout(obj: Any) -> ParsedBuild:
         raise _invalid_payload("El evento Loadout debe ser un objeto JSON")
     mapped = _norm_keys(obj)
     event = mapped.get("event")
+    if event is None and isinstance(mapped.get("data"), dict):
+        return parse_journal_loadout(mapped["data"])
     if event is not None and str(event).strip().lower() != "loadout":
         raise _invalid_payload("El objeto de journal no es un evento Loadout")
     return _read_loadout(obj)
