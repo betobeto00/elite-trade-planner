@@ -1,7 +1,7 @@
 # Roadmap — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.8 (2026-12-29)
-- **Estado:** E0 aprobada, E1–E6 completados el 2026-12-29; E7–E8 pendientes
+- **Versión:** 0.9 (2026-12-29)
+- **Estado:** E0 aprobada, E1–E7 completados; E8 en backlog
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Operaciones](OPERACIONES.md), [Roadmap del MVP](../ROADMAP.md)
 
 ---
@@ -17,14 +17,26 @@
 | E4 | Motor de plan de ingeniería | Completado 2026-12-29 | Motor de materiales, ingenieros, desbloqueos y `GET /api/builds/{id}/plan`; 7 tests nuevos (30 en total) |
 | E5 | Estado del comandante + UI local | Completado 2026-12-29 | Lector de journals/upload, endpoints de comandante y ajustes, UI import/plan/comandante/ajustes; 6 tests nuevos (36 en total) |
 | E6 | Endurecimiento del prototipo local | Completado 2026-12-29 | Límites, validación estricta, last_error en diagnósticos, logs redactados, fixture anonimizada, pruebas de retención/rendimiento y checklist §7; 5 tests nuevos (41 en total) |
-| E7 | Nube: Railway + Supabase | Pendiente | Postgres/RLS, Auth magic link, deploy y agente local de sync |
+| E7 | Nube: Railway + Supabase | Completado 2026-12-29 | Postgres/RLS, Auth magic link, Railway + Dockerfile, agente `engineering-sync`; 12 tests nuevos (53 en total) |
 | E8 | Mejoras post-prototype | Backlog | Descuento por grado actual, farmeo, EDMC, multi-build, etc. |
 
 ---
 
 ## Estado de traspaso (handoff) — 2026-12-29
 
-**Última fase cerrada:** E6. **No se ha iniciado E7.**
+**Última fase cerrada:** E7. **Siguiente fase:** E8 (backlog, sin iniciar).
+
+- **Código E7 implementado:**
+  - `engineering/app/db.py` y `engineering/migrations_postgres/001_init.sql`: adaptador `psycopg` para Postgres con `SET ROLE authenticated` + `request.jwt.claims` por conexión; tablas de usuario con `user_id uuid DEFAULT auth.uid()` y RLS (`USING`/`WITH CHECK`); catálogo compartido solo lectura autenticada; seed cargado con `executemany`.
+  - `engineering/app/auth.py` y `engineering/app/api/auth.py`: `GET /api/auth/config` (modo local/nube y claves públicas de Supabase), `GET /api/me`; `require_user` asíncrono valida el JWT contra `GET /auth/v1/user` con la `SUPABASE_ANON_KEY` y fija el contexto RLS del usuario; `verify_sync_token` valida `SYNC_TOKEN` y resuelve `SYNC_USER_ID`.
+  - `engineering/app/api/sync.py`: `POST /api/sync/commander` (bearer de sync, límite 2 MB, `source=api`, snapshot bajo RLS); agente local `app/scripts/sync_agent.py` y entry point `engineering-sync` (lee journals y envía el payload al backend).
+  - Restricciones nube: `POST /api/commander/refresh`, `PUT /api/settings` con `journal_dir` y `POST /api/catalog/refresh` responden `400 LOCAL_ONLY`/`LOCAL_SETTING_ONLY`; health/diagnostics ocultan rutas locales; CORS con `ALLOWED_ORIGINS` y cabecera `Authorization`; CSP `connect-src` incluye la URL de Supabase; el middleware omite loopback/Host en nube.
+  - Frontend (`engineering/frontend/src/App.tsx` y `App.css`): login por enlace mágico con REST de Supabase (`/auth/v1/otp`), tokens desde el hash al `localStorage`, cabecera `Authorization`, renovación/cierre de sesión, pantalla de login y ocultación de controles locales (releer journals, carpeta de journals, puerto local) en modo nube.
+  - `engineering/Dockerfile` y `.dockerignore`: build multi-stage Node 24 + Python 3.13, frontend compilado estático, `uvicorn` en `0.0.0.0:$PORT`.
+  - `engineering/tests/test_e7.py`: 12 tests offline de auth, validación de token, restricciones, CSP, round-trip de payload de journals, agente y definiciones RLS del SQL.
+- **Verificación E7:** `.venv/Scripts/python -m pytest tests -q` → **53 tests verdes** (41 previos + 12 nuevos); `ruff check app tests` limpio; frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. Verificado en modo nube local contra Supabase (migración, seed 139/160/786/154/25, login, builds, plan, sync, restricciones) y desplegado en Railway: `https://engineering-api-production-fa725732.up.railway.app` (servicio `engineering-api`, proyecto `elite-engineering`), `/api/health` OK, CSP/CORS correctos, login por enlace mágico real verificado en Chrome headless, UI autenticada con snapshot y controles locales ocultos, agente `engineering-sync` real contra Railway. RLS comprobada con un segundo usuario temporal (creado y eliminado): aislamiento de builds/snapshots/settings y rechazo de escritura cruzada; datos de prueba del usuario principal limpiados al cerrar la verificación.
+- **Operación E7:** Supabase `elite-engineering` (`fdjdtdakuatbjbudqyjv`, `us-west-1`) con `migrations_postgres/001_init.sql` aplicada, catálogo cargado, Auth por enlace mágico con registro público deshabilitado y redirect configurado a Railway; variables de Railway cargadas (secretos solo en Railway y en el directorio temporal local fuera de git). Runbook y checklist en [OPERACIONES §9](OPERACIONES.md#9-runbook-nube--railway--supabase-e7).
+- **Pendiente E8:** descuento por grado actual, farmeo, EDMC, multi-build y mejoras del backlog; sin cambios pendientes de E7.
 
 - **Código E6 implementado (en main):**
   - `engineering/app/security.py`: límite global de cuerpo de 8 MB (`413 PAYLOAD_TOO_LARGE`) con lectura limitada y replay del cuerpo para métodos con cuerpo; mantiene loopback, Host confiable, cabeceras y logs sin datos sensibles.

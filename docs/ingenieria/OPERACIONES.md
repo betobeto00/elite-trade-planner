@@ -1,7 +1,7 @@
 # Operaciones — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.7 (2026-12-29) — runbook del prototipo local y de la futura fase cloud
-- **Estado:** E1–E6 implementados (fundaciones, catálogo/seed, importación de builds, motor de plan, estado del comandante + UI local y endurecimiento del prototipo); la sección cloud es diseño (E7). Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
+- **Versión:** 0.9 (2026-12-29) — runbook del prototipo local y de la nube E7
+- **Estado:** E1–E7 implementados (incluye Railway + Supabase, Auth magic link, RLS y agente `engineering-sync`). Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
 - **Relacionados:** [README](README.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Roadmap](ROADMAP.md), [Operaciones del MVP](../OPERACIONES.md)
 
 ---
@@ -181,33 +181,43 @@ Logs en `%LOCALAPPDATA%\EliteTradePlanner\engineering\logs\`; no deben contener 
 
 ---
 
-## 9. Runbook futuro — Railway + Supabase (fase E7)
+## 9. Runbook nube — Railway + Supabase (E7)
 
-> Diseño; se detallará al implementar E7.
+**Estado actual (2026-12-29):** proyecto Railway `elite-engineering`, servicio `engineering-api`, dominio `https://engineering-api-production-fa725732.up.railway.app`; proyecto Supabase `elite-engineering` (`fdjdtdakuatbjbudqyjv`, región `us-west-1`). Secretos solo en Railway y en el almacén local fuera de git (nunca en docs, chat ni frontend).
 
 ### 9.1 Supabase
 
-1. Crear proyecto Supabase; guardar `Project URL`, `anon key`, `service_role key` y cadena Postgres (pooler).
-2. Aplicar migraciones del esquema (versión Postgres con `user_id` y RLS) mediante SQL editor/CLI.
-3. Activar Auth por enlace mágico; crear/configurar el único usuario permitido.
-4. Verificar RLS: usuario autenticado solo ve sus builds/snapshots; catálogo en lectura.
+1. Crear proyecto Supabase y anotar `Project URL`, `anon key`, `service_role key` y cadena Postgres del pooler (`aws-1-us-west-1.pooler.supabase.com:5432`, usuario `postgres.<ref>`, añadir `?sslmode=require`).
+2. Aplicar el esquema con `engineering/migrations_postgres/001_init.sql` mediante el arranque del backend (`ensure_db()`) o SQL editor/CLI. El arranque en nube ejecuta la migración pendiente y carga el seed si falta (catálogo 139/160/786/154/25).
+3. Auth: habilitar enlace mágico por correo, deshabilitar registro público (`enable_signup=false`), crear el único usuario permitido (confirmado) y configurar `site_url` y `additional_redirect_urls` con el dominio de Railway. En este proyecto se hizo con `supabase config pull/push` sobre `supabase/config.jsonc` temporal.
+4. RLS: todas las tablas de usuario tienen `user_id uuid NOT NULL DEFAULT auth.uid()` + políticas `USING/WITH CHECK (user_id = auth.uid())`; el catálogo tiene solo `SELECT` para `authenticated`. `service_role` solo se usa en el backend para administración/auth; el frontend recibe únicamente la `anon key` y `GET /api/auth/config`.
 
 ### 9.2 Railway
 
-1. Crear proyecto y servicio para `engineering` (Dockerfile/Nixpacks; Python 3.13; build del frontend en el paso de build o servir estático).
-2. Variables de entorno (marcar secretas): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (solo backend), `DATABASE_URL`, `SYNC_TOKEN` (bearer del agente local), `ALLOWED_ORIGINS`, `APP_BASE_URL`.
-3. Deploy; comprobar `/api/health` y login; TLS y dominio gestionados por Railway.
-4. No exponer `SERVICE_ROLE_KEY` al frontend ni a logs.
+1. El directorio `engineering/` contiene `Dockerfile` multi-stage (Node 24 compila el frontend, Python 3.13 sirve FastAPI + estático con `uvicorn` en `0.0.0.0:$PORT`).
+2. Variables del servicio (marcar secretas las de credenciales): `ETP_CLOUD_MODE=1`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (pooler 5432 con `sslmode=require`), `SYNC_TOKEN`, `SYNC_USER_ID`, `APP_BASE_URL`, `ALLOWED_ORIGINS`. `PORT` lo inyecta Railway.
+3. Desplegar desde `engineering/` con `railway up --service engineering-api --environment production`; comprobar `GET /api/health`, `GET /api/auth/config`, login y cabeceras CSP. TLS y dominio los gestiona Railway.
+4. No exponer `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` ni `SYNC_TOKEN` al frontend, a logs o a git. No reutilizar proyectos/credenciales de `tog-platform`.
 
-### 9.3 Agente local de sincronización
+### 9.3 Agente local `engineering-sync`
 
-- CLI local que lee journals y envía el snapshot a `POST https://<dominio>/api/sync/commander` con `Authorization: Bearer $SYNC_TOKEN`.
-- Programar (tarea de Windows) tras jugar o ejecutar a mano antes de consultar la guía.
-- El agente no necesita claves de Supabase; solo el token de sync y la URL del backend.
+- Instalado en el venv con `pip install -e .` (entry point `engineering-sync`; también `.venv/Scripts/python -m app.scripts.sync_agent`).
+- Lee `Journal*.log` en solo lectura (`Materials`, `EngineerProgress`, `Loadout`), construye el payload y llama a `POST {api}/api/sync/commander` con `Authorization: Bearer <SYNC_TOKEN>`.
+- Configuración por entorno o flags: `ETP_SYNC_URL` / `--api-url` (por defecto `http://127.0.0.1:8788`), `ETP_SYNC_TOKEN` / `--token`, `ETP_JOURNAL_DIR` / `--journal-dir` (si falta, usa `config.json`). No necesita claves de Supabase.
+- Uso manual antes de consultar la guía: `ETP_SYNC_URL=https://engineering-api-production-fa725732.up.railway.app ETP_SYNC_TOKEN=<token> engineering-sync`. Programar con el Programador de tareas de Windows tras jugar o ejecutar a mano.
+- El agente guarda el snapshot con `source=api` y `journal_dir=null`; la nube nunca lee journals locales. El usuario asociado es `SYNC_USER_ID`; un token incorrecto devuelve `401`.
 
 ### 9.4 Operación y backups
 
-- Backups gestionados de Supabase; export periódico del catálogo/seed.
-- Monitorizar logs de Railway y errores 5xx; alertas básicas.
-- El prototipo local sigue siendo el entorno de desarrollo y referencia; la nube no lee journals directamente.
-- Costes esperados: Supabase free tier suficiente para un usuario; Railway plan mínimo (verificar precios actuales antes de desplegar).
+- Backups gestionados de Supabase; export periódico del catálogo/seed si se cambia el seed.
+- Monitorizar logs de Railway y errores 5xx (sin volcar secretos); `GET /api/diagnostics` requiere sesión.
+- El prototipo local sigue siendo el entorno de desarrollo y referencia; la nube es independiente (Postgres/RLS) y no lee journals directamente.
+- Costes esperados: Supabase free tier suficiente para un usuario; Railway plan mínimo (verificar precios actuales).
+
+### 9.5 Verificación E7 realizada
+
+- Tests offline: `.venv/Scripts/python -m pytest tests -q` → **53 tests verdes** (12 nuevos en `test_e7.py`); `ruff check app tests` limpio; frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK.
+- Nube local contra Supabase real: migración y seed OK; login con Supabase Auth; `/api/me`, builds, import, plan, sync con bearer, restricciones `LOCAL_ONLY`/`LOCAL_SETTING_ONLY`, rechazo sin token y token de sync incorrecto.
+- RLS con segundo usuario temporal (creado y eliminado tras la prueba): `materials` 139 para ambos autenticados y 0 para anón; builds/snapshots/settings/materiales de comandante vacíos para el segundo usuario; `PATCH`/`POST` cruzados rechazados o sin efecto; backend con el segundo usuario devuelve estado vacío y ajustes por defecto.
+- Externo: `https://engineering-api-production-fa725732.up.railway.app/api/health` OK; `/` sirve el frontend; CSP incluye Supabase; pantalla de login en Chrome headless; enlace mágico real de Supabase abre la app con sesión y correo del usuario; pestaña Comandante muestra el snapshot sincronizado y oculta «Releer journals»/carpeta local; pestaña Catálogo muestra «Preferencias» sin ajustes locales; agente `engineering-sync` real contra Railway devolvió `synced: true`.
+- Al cerrar la verificación se limpiaron los datos de prueba del usuario principal (builds, snapshots, ajustes) y el usuario temporal; quedan catálogo y usuario permitido.

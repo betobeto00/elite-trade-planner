@@ -559,6 +559,32 @@ tbody tr:last-child td {
   text-align: center;
 }
 
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.session-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #9fb2c8;
+  font-size: 0.82rem;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #f5b85c;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 @media (max-width: 640px) {
   .page {
     width: min(100% - 1.2rem, 1180px);

@@ -948,8 +948,7 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
     conn.execute("DELETE FROM engineer_referrals")
     conn.execute("DELETE FROM module_mappings")
 
-    for row in seed.materials:
-        conn.execute(
+    conn.executemany(
             """
             INSERT INTO materials
                 (key, edengineer_name, display_en, display_es, kind, group_name,
@@ -964,6 +963,7 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 rarity = excluded.rarity,
                 origin_notes = excluded.origin_notes
             """,
+        [
             (
                 row["key"],
                 row["edengineer_name"],
@@ -973,10 +973,10 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 row["group_name"],
                 row["rarity"],
                 row["origin_notes"],
-            ),
-        )
-    for row in seed.engineers:
-        conn.execute(
+            ) for row in seed.materials
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO engineers
                 (id, ed_id, edengineer_name, journal_name, display_name, system,
@@ -998,6 +998,7 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 source_url = excluded.source_url,
                 verified_at = excluded.verified_at
             """,
+        [
             (
                 row["id"],
                 row["ed_id"],
@@ -1013,10 +1014,10 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 row["needs_review"],
                 row["source_url"],
                 row["verified_at"],
-            ),
-        )
-    for row in seed.blueprints:
-        conn.execute(
+            ) for row in seed.engineers
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO blueprints
                 (id, module_type, name, name_es, domain, max_grade)
@@ -1028,6 +1029,7 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 domain = excluded.domain,
                 max_grade = excluded.max_grade
             """,
+        [
             (
                 row["id"],
                 row["module_type"],
@@ -1035,10 +1037,10 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 row["name_es"],
                 row["domain"],
                 row["max_grade"],
-            ),
-        )
-    for row in seed.experimentals:
-        conn.execute(
+            ) for row in seed.blueprints
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO experimentals
                 (id, module_type, name, name_es, domain)
@@ -1049,14 +1051,16 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 name_es = excluded.name_es,
                 domain = excluded.domain
             """,
+        [
             (
                 row["id"],
                 row["module_type"],
                 row["name"],
                 row["name_es"],
                 row["domain"],
-            ),
-        )
+            ) for row in seed.experimentals
+        ],
+    )
 
     _delete_missing(conn, "materials", "key", [row["key"] for row in seed.materials])
     _delete_missing(conn, "engineers", "id", [row["id"] for row in seed.engineers])
@@ -1065,92 +1069,100 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
         conn, "experimentals", "id", [row["id"] for row in seed.experimentals]
     )
 
-    for row in seed.material_aliases:
-        conn.execute(
+    conn.executemany(
             "INSERT INTO material_aliases (alias_key, material_key, note) VALUES (?, ?, ?)",
-            (row["alias_key"], row["material_key"], row["note"]),
-        )
-    for row in seed.blueprint_grades:
-        conn.execute(
+        [
+            (row["alias_key"], row["material_key"], row["note"]) for row in seed.material_aliases
+        ],
+    )
+    conn.executemany(
             "INSERT INTO blueprint_grades (blueprint_id, grade) VALUES (?, ?)",
-            (row["blueprint_id"], row["grade"]),
-        )
-    for row in seed.blueprint_ingredients:
-        conn.execute(
+        [
+            (row["blueprint_id"], row["grade"]) for row in seed.blueprint_grades
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO blueprint_ingredients
                 (blueprint_id, grade, material_key, quantity)
             VALUES (?, ?, ?, ?)
             """,
+        [
             (
                 row["blueprint_id"],
                 row["grade"],
                 row["material_key"],
                 row["quantity"],
-            ),
-        )
-    for row in seed.blueprint_engineers:
-        conn.execute(
+            ) for row in seed.blueprint_ingredients
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO blueprint_engineers
                 (blueprint_id, engineer_id, max_grade)
             VALUES (?, ?, ?)
             """,
-            (row["blueprint_id"], row["engineer_id"], row["max_grade"]),
-        )
-    for row in seed.experimental_ingredients:
-        conn.execute(
+        [
+            (row["blueprint_id"], row["engineer_id"], row["max_grade"])
+            for row in seed.blueprint_engineers
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO experimental_ingredients
                 (experimental_id, material_key, quantity)
             VALUES (?, ?, ?)
             """,
+        [
             (
                 row["experimental_id"],
                 row["material_key"],
                 row["quantity"],
-            ),
-        )
-    for row in seed.experimental_engineers:
-        conn.execute(
+            ) for row in seed.experimental_ingredients
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO experimental_engineers (experimental_id, engineer_id)
             VALUES (?, ?)
             """,
-            (row["experimental_id"], row["engineer_id"]),
-        )
-    for row in seed.blueprint_aliases:
-        conn.execute(
+        [
+            (row["experimental_id"], row["engineer_id"]) for row in seed.experimental_engineers
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO blueprint_aliases
                 (module_type, alias_key, blueprint_id, source, notes)
             VALUES (?, ?, ?, ?, ?)
             """,
+        [
             (
                 row["module_type"],
                 row["alias_key"],
                 row["blueprint_id"],
                 row["source"],
                 row["notes"],
-            ),
-        )
-    for row in seed.experimental_aliases:
-        conn.execute(
+            ) for row in seed.blueprint_aliases
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO experimental_aliases
                 (module_type, alias_key, experimental_id, source, notes)
             VALUES (?, ?, ?, ?, ?)
             """,
+        [
             (
                 row["module_type"],
                 row["alias_key"],
                 row["experimental_id"],
                 row["source"],
                 row["notes"],
-            ),
-        )
-    for row in seed.engineer_requirements:
-        conn.execute(
+            ) for row in seed.experimental_aliases
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO engineer_requirements
                 (engineer_id, sort_order, kind, target, value, quantity, unit,
@@ -1158,6 +1170,7 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                  source_url, verified_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
+        [
             (
                 row["engineer_id"],
                 row["sort_order"],
@@ -1173,31 +1186,33 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 row["notes"],
                 row["source_url"],
                 row["verified_at"],
-            ),
-        )
-    for row in seed.engineer_referrals:
-        conn.execute(
+            ) for row in seed.engineer_requirements
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO engineer_referrals
                 (engineer_id, referrer_id, rank_required, rank_progress_required, notes)
             VALUES (?, ?, ?, ?, ?)
             """,
+        [
             (
                 row["engineer_id"],
                 row["referrer_id"],
                 row["rank_required"],
                 row["rank_progress_required"],
                 row["notes"],
-            ),
-        )
-    for row in seed.module_mappings:
-        conn.execute(
+            ) for row in seed.engineer_referrals
+        ],
+    )
+    conn.executemany(
             """
             INSERT INTO module_mappings
                 (item_symbol, module_type, display_en, display_es, default_size,
                  default_class, notes)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
+        [
             (
                 row["item_symbol"],
                 row["module_type"],
@@ -1206,18 +1221,21 @@ def apply_seed(conn, seed: CatalogSeed) -> None:
                 row["default_size"],
                 row["default_class"],
                 row["notes"],
-            ),
-        )
+            ) for row in seed.module_mappings
+        ],
+    )
 
     conn.execute("DELETE FROM catalog_sources")
-    for row in seed.sources:
-        conn.execute(
+    conn.executemany(
             """
             INSERT INTO catalog_sources (source, version, sha256, imported_at)
             VALUES (?, ?, ?, ?)
             """,
-            (row["source"], row["version"], row["sha256"], row["imported_at"]),
-        )
+        [
+            (row["source"], row["version"], row["sha256"], row["imported_at"])
+            for row in seed.sources
+        ],
+    )
 
     meta_values = {
         "catalog_version": seed.catalog_version,

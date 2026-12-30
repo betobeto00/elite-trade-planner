@@ -421,6 +421,64 @@ def events_from_import_payload(payload: Any) -> list[dict[str, Any]]:
     return []
 
 
+def to_import_payload(data: JournalData) -> dict[str, Any]:
+    """Convierte JournalData en un payload aceptable por /api/commander/import."""
+    payload: dict[str, Any] = {}
+    if data.materials is not None:
+        event: dict[str, Any] = {
+            "event": "Materials",
+            "Raw": [],
+            "Manufactured": [],
+            "Encoded": [],
+        }
+        if data.materials_at:
+            event["timestamp"] = data.materials_at
+        section = {"raw": "Raw", "manufactured": "Manufactured", "encoded": "Encoded"}
+        for key, stock in sorted(data.materials.items()):
+            event[section.get(stock.category, "Raw")].append(
+                {"Name": key, "Count": stock.count}
+            )
+        payload["materials"] = event
+
+    if data.engineers:
+        event = {"event": "EngineerProgress", "Engineers": []}
+        if data.engineers_at:
+            event["timestamp"] = data.engineers_at
+        for ed_id, state in sorted(data.engineers.items()):
+            entry: dict[str, Any] = {
+                "Engineer": state.name,
+                "EngineerID": ed_id,
+                "Progress": state.raw_progress or state.status.capitalize(),
+            }
+            if state.rank is not None:
+                entry["Rank"] = state.rank
+            if state.rank_progress is not None:
+                entry["RankProgress"] = state.rank_progress
+            event["Engineers"].append(entry)
+        payload["engineer_progress"] = event
+
+    if data.loadout is not None:
+        event = {
+            "event": "Loadout",
+            "Ship": data.loadout.ship_type,
+            "ShipIdent": data.loadout.ship_ident,
+            "ShipName": data.loadout.ship_name,
+            "Modules": [],
+        }
+        if data.loadout_at:
+            event["timestamp"] = data.loadout_at
+        for module in data.loadout.modules:
+            entry = {"Slot": module.slot, "Item": module.item_symbol}
+            if module.engineering_json:
+                try:
+                    entry["Engineering"] = json.loads(module.engineering_json)
+                except ValueError:
+                    entry["Engineering"] = module.engineering_json
+            event["Modules"].append(entry)
+        payload["loadout"] = event
+    return payload
+
+
 def parse_import_payload(payload: Any) -> JournalData:
     events = events_from_import_payload(payload)
     if not events:

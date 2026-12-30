@@ -1,8 +1,8 @@
 # API — Guía de Ingeniería (prototipo local)
 
-- **Versión:** 0.7 (2026-12-29) — contrato E1–E6 implementado
-- **Base local:** `http://127.0.0.1:8788/api`
-- **Autenticación:** ninguna en el prototipo local (bind loopback). En E7 se añade Supabase Auth para el frontend y bearer token para el agente de sync.
+- **Versión:** 0.8 (2026-12-29) — contrato E1–E7 implementado
+- **Base local:** `http://127.0.0.1:8788/api` · **Base nube:** `https://engineering-api-production-fa725732.up.railway.app/api`
+- **Autenticación:** ninguna en el prototipo local (bind loopback). En nube, Supabase Auth por enlace mágico (`Authorization: Bearer <access_token>`) en endpoints protegidos y bearer `SYNC_TOKEN` en `POST /api/sync/commander`.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md)
 
 ---
@@ -83,11 +83,19 @@ Respuesta `200`:
 }
 ```
 
-> Cifras de catálogo esperadas con el seed 2026-12-29 (solo ingeniería de naves). `catalog.loaded=false` y contadores `0` si aún no se ha cargado el seed.
+> Cifras de catálogo esperadas con el seed 2026-12-29 (solo ingeniería de naves). `catalog.loaded=false` y contadores `0` si aún no se ha cargado el seed. En modo nube, `journal_dir` es siempre `{"path": null, "configured": false, "readable": false}` y no se exponen rutas locales.
+
+### `GET /api/auth/config` (E7, público)
+
+Respuesta `200` en local: `{"mode": "local"}`. En nube: `{"mode": "cloud", "supabase_url": "https://<ref>.supabase.co", "supabase_anon_key": "<anon>"}`. Solo expone la clave pública anónima; nunca `service_role`.
+
+### `GET /api/me` (E7, protegido en nube)
+
+Local: `{"mode": "local", "user": null}`. Nube: `{"mode": "cloud", "user": {"id": "<uuid>", "email": "<correo>"}}`; sin bearer o con token inválido responde `401 UNAUTHORIZED`.
 
 ### `GET /api/diagnostics`
 
-Respuesta `200`: contadores de BD (builds, snapshots, materiales), último error del lector de journals, versión/hash del seed y avisos de catálogo. No incluye secretos ni rutas completas de usuario más allá de `journal_dir`.
+En local devuelve contadores de BD (builds, snapshots, materiales), último error del lector de journals, versión/hash del seed y avisos de catálogo. En nube requiere sesión, oculta `journal_dir`/`last_error` locales y solo cuenta los datos del usuario autenticado (RLS). No incluye secretos ni rutas completas de usuario.
 
 `journals.last_error` es `null` si no hay error pendiente o un objeto `{"code": "JOURNAL_DIR_NOT_FOUND", "message": "La carpeta de journals no existe", "at": "2026-12-29T23:10:00Z"}`. Se actualiza en cada `POST /api/commander/refresh` fallido y se limpia tras un refresh correcto; el mensaje no incluye la ruta ni datos del journal.
 
@@ -531,11 +539,27 @@ Cuerpo con campos a cambiar (`journal_dir`, `include_colonia_default`). Valida q
 
 ---
 
-## 7. Endpoints futuros (no prototipo)
+## 7. Nube: autenticación, modo cloud y sincronización (E7)
 
-| Método | Ruta | Fase | Notas |
-|---|---|---|---|
-| `POST` | `/api/sync/commander` | E7 | Agente local autenticado con bearer token; sube snapshot de journals |
-| `POST` | `/api/auth/*` | E7 | Flujo con Supabase Auth; el backend valida JWT |
-| `GET` | `/api/me` | E7 | Usuario autenticado y preferencias |
-| `POST` | `/api/catalog/refresh` | E7 | Igual que local, pero seed empaquetado en la imagen y/o admin autenticado |
+### Modo cloud y protección
+
+- El modo se activa con `ETP_CLOUD_MODE=1` y requiere `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (solo backend), `DATABASE_URL` y, para sync, `SYNC_TOKEN` y `SYNC_USER_ID`.
+- Salvo `GET /api/health`, `GET /api/auth/config` y `POST /api/sync/commander`, los endpoints exigen `Authorization: Bearer <access_token>` de Supabase. El backend valida el token contra `GET {SUPABASE_URL}/auth/v1/user` con `apikey: <SUPABASE_ANON_KEY>` y aplica RLS con el `sub` del usuario.
+- Sin token: `401 UNAUTHORIZED` (`Falta la sesión de Supabase`); token caducado/inválido: `401 UNAUTHORIZED` (`Sesión no válida o caducada`); Supabase no disponible: `503 AUTH_UNAVAILABLE`.
+- En nube, `POST /api/commander/refresh` y `POST /api/catalog/refresh` responden `400 LOCAL_ONLY`; `PUT /api/settings` con `journal_dir` no nulo responde `400 LOCAL_SETTING_ONLY`. `GET/PUT /api/settings` permiten `include_colonia_default` por usuario.
+- CORS: orígenes locales de desarrollo + `ALLOWED_ORIGINS` (lista separada por comas); cabeceras permitidas `Content-Type` y `Authorization`. CSP de nube añade `connect-src https://<ref>.supabase.co`.
+
+### `POST /api/sync/commander`
+
+- Autenticación: `Authorization: Bearer <SYNC_TOKEN>` (no usa JWT de Supabase). El snapshot se guarda para `SYNC_USER_ID` bajo RLS.
+- Cuerpo: mismo formato de importación que `POST /api/commander/import` (objeto con `materials`/`engineer_progress`/`loadout`, `{"events":[...]}`, lista o evento único); máximo 2 MB (`413 PAYLOAD_TOO_LARGE`).
+- Respuesta `201`: `{"snapshot": <CommanderSnapshot>, "synced": true}`. `source` es `"api"` y `journal_dir` es `null`.
+- Errores: `400 LOCAL_ONLY` en local, `401 UNAUTHORIZED` con bearer incorrecto, `503 SYNC_NOT_CONFIGURED` si faltan `SYNC_TOKEN`/`SYNC_USER_ID`, `422 JOURNAL_*`/`INVALID_EVENT`/`EMPTY_SNAPSHOT` según el lector de journals.
+- El agente local `engineering-sync` (entry point instalado con el paquete) lee los journals, construye el payload y hace la petición; ver [OPERACIONES §9.3](OPERACIONES.md#93-agente-local-engineering-sync).
+
+### Flujo de login del frontend
+
+1. El frontend consulta `GET /api/auth/config`.
+2. En nube sin sesión muestra el formulario de correo y llama a `POST {SUPABASE_URL}/auth/v1/otp` con `apikey` anónima y `redirect_to` a la URL de la app.
+3. El enlace mágico redirige a la app con `access_token`/`refresh_token` en el hash; el frontend los guarda en `localStorage`, limpia el hash, llama a `GET /api/me` y envía `Authorization` en las peticiones siguientes. Si falla, borra la sesión y vuelve al login.
+4. `POST {SUPABASE_URL}/auth/v1/logout` al cerrar sesión; el registro público de Supabase está deshabilitado y solo existe el usuario permitido.

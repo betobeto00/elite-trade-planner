@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import APIRouter
 
 from app import schemas
-from app.config import effective_port, effective_settings
+from app.config import cloud_mode, effective_port, effective_settings
 from app.db import connection, ensure_db
 from app.errors import ApiError
 
@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api", tags=["settings"])
 def _settings_payload(conn) -> dict[str, Any]:
     settings = effective_settings(conn)
     return {
-        "journal_dir": settings.get("journal_dir"),
+        "journal_dir": None if cloud_mode() else settings.get("journal_dir"),
         "include_colonia_default": bool(
             settings.get("include_colonia_default", False)
         ),
@@ -93,9 +93,18 @@ def put_settings(
             updates: dict[str, Any] = {}
             if "journal_dir" in fields:
                 value = request.journal_dir
-                if value is not None:
-                    value = _validate_journal_dir(value)
-                updates["journal_dir"] = value
+                if cloud_mode():
+                    if value is not None:
+                        raise ApiError(
+                            400,
+                            "LOCAL_SETTING_ONLY",
+                            "La carpeta de journals solo existe en el modo local",
+                            {},
+                        )
+                else:
+                    if value is not None:
+                        value = _validate_journal_dir(value)
+                    updates["journal_dir"] = value
             if (
                 "include_colonia_default" in fields
                 and request.include_colonia_default is not None
@@ -106,11 +115,22 @@ def put_settings(
             if updates:
                 with conn:
                     for key, value in updates.items():
-                        conn.execute(
-                            """
-                            INSERT INTO settings(key, value_json) VALUES (?, ?)
-                            ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json
-                            """,
-                            (key, json.dumps(value)),
-                        )
+                        if cloud_mode():
+                            conn.execute(
+                                """
+                                INSERT INTO settings(user_id, key, value_json)
+                                VALUES (auth.uid(), ?, ?)
+                                ON CONFLICT(user_id, key) DO UPDATE
+                                SET value_json = excluded.value_json
+                                """,
+                                (key, json.dumps(value)),
+                            )
+                        else:
+                            conn.execute(
+                                """
+                                INSERT INTO settings(key, value_json) VALUES (?, ?)
+                                ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json
+                                """,
+                                (key, json.dumps(value)),
+                            )
         return _settings_payload(conn)

@@ -11,7 +11,11 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn>=0.30",
     "pydantic>=2.8",
+    "psycopg[binary]>=3.2",
 ]
+
+[project.scripts]
+engineering-sync = "app.scripts.sync_agent:main"
 
 [project.optional-dependencies]
 dev = [

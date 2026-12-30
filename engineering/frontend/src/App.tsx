@@ -5,6 +5,112 @@ type ApiErrorBody = {
   error?: { code?: string; message?: string }
 }
 
+type AuthConfig =
+  | { mode: 'local' }
+  | { mode: 'cloud'; supabase_url: string; supabase_anon_key: string }
+
+type AuthUser = { id: string; email: string | null }
+
+type StoredSession = {
+  access_token: string
+  refresh_token?: string
+  expires_at?: number
+}
+
+const SESSION_KEY = 'etp-engineering-session'
+let authToken: string | null = null
+
+function storeSession(session: StoredSession) {
+  authToken = session.access_token
+  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+}
+
+function clearSession() {
+  authToken = null
+  window.localStorage.removeItem(SESSION_KEY)
+}
+
+function readStoredSession(): StoredSession | null {
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<StoredSession>
+    if (typeof parsed.access_token !== 'string' || !parsed.access_token) return null
+    return {
+      access_token: parsed.access_token,
+      refresh_token:
+        typeof parsed.refresh_token === 'string' ? parsed.refresh_token : undefined,
+      expires_at: typeof parsed.expires_at === 'number' ? parsed.expires_at : undefined,
+    }
+  } catch {
+    return null
+  }
+}
+
+async function refreshStoredSession(
+  config: Extract<AuthConfig, { mode: 'cloud' }>,
+  session: StoredSession,
+): Promise<StoredSession | null> {
+  if (!session.refresh_token) return null
+  try {
+    const response = await fetch(
+      `${config.supabase_url.replace(/\/$/, '')}/auth/v1/token?grant_type=refresh_token`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: config.supabase_anon_key,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refresh_token: session.refresh_token }),
+      },
+    )
+    if (!response.ok) return null
+    const data = (await response.json()) as {
+      access_token?: string
+      refresh_token?: string
+      expires_in?: number
+    }
+    if (!data.access_token) return null
+    const refreshed: StoredSession = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token ?? session.refresh_token,
+      expires_at: Date.now() + (data.expires_in ?? 3600) * 1000,
+    }
+    storeSession(refreshed)
+    return refreshed
+  } catch {
+    return null
+  }
+}
+
+async function sendMagicLink(
+  config: Extract<AuthConfig, { mode: 'cloud' }>,
+  email: string,
+): Promise<void> {
+  const redirect = encodeURIComponent(window.location.origin + window.location.pathname)
+  const response = await fetch(
+    `${config.supabase_url.replace(/\/$/, '')}/auth/v1/otp?redirect_to=${redirect}`,
+    {
+      method: 'POST',
+      headers: {
+        apikey: config.supabase_anon_key,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, create_user: false }),
+    },
+  )
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as {
+      msg?: string
+      error_description?: string
+      message?: string
+    }
+    throw new Error(
+      body.msg ?? body.error_description ?? body.message ?? 'No se pudo enviar el enlace mágico',
+    )
+  }
+}
+
 type HealthResponse = {
   status: string
   service: string
@@ -256,8 +362,15 @@ const TABS: { key: TabKey; label: string }[] = [
 ]
 
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(path, options)
+  const headers = new Headers(options?.headers)
+  if (authToken && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${authToken}`)
+  }
+  const response = await fetch(path, { ...options, headers })
   if (!response.ok) {
+    if (response.status === 401 && authToken) {
+      window.dispatchEvent(new Event('etp-auth-expired'))
+    }
     const body = (await response.json().catch(() => ({}))) as ApiErrorBody
     throw new Error(body.error?.message ?? `Error HTTP ${response.status}`)
   }
@@ -947,9 +1060,11 @@ async function fetchCommanderData(): Promise<{
 }
 
 function CommanderView({
+  cloud,
   onStateChanged,
   onNotify,
 }: {
+  cloud: boolean
   onStateChanged: () => void
   onNotify: (message: string) => void
 }) {
@@ -1034,14 +1149,18 @@ function CommanderView({
     <section className="panel" aria-labelledby="comandante-titulo">
       <div className="panel-head">
         <h2 id="comandante-titulo">Estado del comandante</h2>
-        <button type="button" onClick={handleRefresh} disabled={busy}>
-          {busy ? 'Leyendo journals…' : 'Releer journals'}
-        </button>
+        {!cloud && (
+          <button type="button" onClick={handleRefresh} disabled={busy}>
+            {busy ? 'Leyendo journals…' : 'Releer journals'}
+          </button>
+        )}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       {!snapshot && !error && (
         <p className="empty">
-          Sin datos del comandante. Pulsa «Releer journals» o importa un snapshot JSON.
+          {cloud
+            ? 'Sin datos del comandante. Ejecuta engineering-sync en tu PC o importa un snapshot JSON.'
+            : 'Sin datos del comandante. Pulsa «Releer journals» o importa un snapshot JSON.'}
         </p>
       )}
       {snapshot && (
@@ -1058,9 +1177,11 @@ function CommanderView({
                 : '—'}
             </dd></div>
           </dl>
-          <p className="path" title={snapshot.journal_dir ?? ''}>
-            {snapshot.journal_dir ?? 'Sin carpeta de journals (snapshot importado)'}
-          </p>
+          {!cloud && (
+            <p className="path" title={snapshot.journal_dir ?? ''}>
+              {snapshot.journal_dir ?? 'Sin carpeta de journals (snapshot importado)'}
+            </p>
+          )}
           <div className="counts">
             <span><strong>{snapshot.materials_count}</strong> materiales en inventario</span>
             <span><strong>{snapshot.engineers_count}</strong> ingenieros registrados</span>
@@ -1177,9 +1298,11 @@ async function fetchCatalogData(): Promise<{
 }
 
 function CatalogSettingsView({
+  cloud,
   onSettingsChanged,
   onNotify,
 }: {
+  cloud: boolean
   onSettingsChanged: (settings: Settings) => void
   onNotify: (message: string) => void
 }) {
@@ -1216,13 +1339,13 @@ function CatalogSettingsView({
     setBusy(true)
     setError(null)
     try {
+      const body = cloud
+        ? { include_colonia_default: includeColonia }
+        : { journal_dir: journalDir.trim(), include_colonia_default: includeColonia }
       const result = await api<Settings>('/api/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          journal_dir: journalDir.trim(),
-          include_colonia_default: includeColonia,
-        }),
+        body: JSON.stringify(body),
       })
       const healthData = await api<HealthResponse>('/api/health')
       setSettings(result)
@@ -1283,25 +1406,29 @@ function CatalogSettingsView({
       )}
 
       <div className="section-head">
-        <h3>Ajustes locales</h3>
+        <h3>{cloud ? 'Preferencias' : 'Ajustes locales'}</h3>
       </div>
       <form className="form" onSubmit={handleSave}>
-        <label className="full">
-          <span>Carpeta de journals</span>
-          <input
-            type="text"
-            value={journalDir}
-            onChange={(event: ChangeEvent<HTMLInputElement>) =>
-              setJournalDir(event.target.value)
-            }
-            placeholder="C:\Users\...\Saved Games\Frontier Developments\Elite Dangerous"
-          />
-        </label>
-        {health && (
-          <p className="meta full">
-            Estado actual: {health.journal_dir.readable ? 'legible' : 'no legible'} ·{' '}
-            {health.journal_dir.path}
-          </p>
+        {!cloud && (
+          <>
+            <label className="full">
+              <span>Carpeta de journals</span>
+              <input
+                type="text"
+                value={journalDir}
+                onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                  setJournalDir(event.target.value)
+                }
+                placeholder="C:\Users\...\Saved Games\Frontier Developments\Elite Dangerous"
+              />
+            </label>
+            {health && (
+              <p className="meta full">
+                Estado actual: {health.journal_dir.readable ? 'legible' : 'no legible'} ·{' '}
+                {health.journal_dir.path}
+              </p>
+            )}
+          </>
         )}
         <label className="inline-check full">
           <input
@@ -1313,10 +1440,12 @@ function CatalogSettingsView({
           />
           <span>Incluir ingenieros de Colonia por defecto en el plan</span>
         </label>
-        <p className="meta full">Puerto local (solo lectura): {settings?.port ?? '—'}</p>
+        {!cloud && (
+          <p className="meta full">Puerto local (solo lectura): {settings?.port ?? '—'}</p>
+        )}
         <div className="actions">
           <button type="submit" disabled={busy}>
-            {busy ? 'Guardando…' : 'Guardar ajustes'}
+            {busy ? 'Guardando…' : cloud ? 'Guardar preferencias' : 'Guardar ajustes'}
           </button>
         </div>
       </form>
@@ -1333,7 +1462,15 @@ async function fetchSettings(): Promise<Settings> {
   return api<Settings>('/api/settings')
 }
 
-export default function App() {
+function Workspace({
+  cloud,
+  user,
+  onLogout,
+}: {
+  cloud: boolean
+  user: AuthUser | null
+  onLogout: () => void
+}) {
   const [activeTab, setActiveTab] = useState<TabKey>('import')
   const [builds, setBuilds] = useState<BuildSummary[]>([])
   const [selectedBuildId, setSelectedBuildId] = useState<number | null>(null)
@@ -1410,11 +1547,22 @@ export default function App() {
   return (
     <main className="page">
       <header className="hero">
-        <p className="eyebrow">Elite Trade Planner · módulo anexo</p>
+        <div className="hero-top">
+          <p className="eyebrow">Elite Trade Planner · módulo anexo</p>
+          {cloud && user && (
+            <div className="session-bar">
+              <span>{user.email ?? user.id}</span>
+              <button type="button" className="link-button" onClick={onLogout}>
+                Cerrar sesión
+              </button>
+            </div>
+          )}
+        </div>
         <h1>Guía de Ingeniería</h1>
         <p className="lede">
-          Importa builds, cruza el estado de tus journals y obtén materiales, ingenieros y
-          cadenas de desbloqueo. Todos los datos permanecen en este equipo.
+          {cloud
+            ? 'Importa builds, consulta tu estado sincronizado y obtén materiales, ingenieros y cadenas de desbloqueo. Cada usuario ve solo sus datos.'
+            : 'Importa builds, cruza el estado de tus journals y obtén materiales, ingenieros y cadenas de desbloqueo. Todos los datos permanecen en este equipo.'}
         </p>
       </header>
 
@@ -1453,12 +1601,14 @@ export default function App() {
       )}
       {activeTab === 'commander' && (
         <CommanderView
+          cloud={cloud}
           onStateChanged={() => setSnapshotVersion((value) => value + 1)}
           onNotify={notify}
         />
       )}
       {activeTab === 'catalog' && (
         <CatalogSettingsView
+          cloud={cloud}
           onSettingsChanged={(settings) => {
             setIncludeColonia(settings.include_colonia_default)
             setPort(String(settings.port))
@@ -1468,8 +1618,213 @@ export default function App() {
       )}
 
       <footer className="footnote">
-        Prototipo local · API en <code>127.0.0.1:{port}</code> · sin autenticación, solo loopback
+        {cloud ? (
+          <>Nube · sesión Supabase · los journals se sincronizan con engineering-sync</>
+        ) : (
+          <>Prototipo local · API en <code>127.0.0.1:{port}</code> · sin autenticación, solo loopback</>
+        )}
       </footer>
     </main>
+  )
+}
+
+export default function App() {
+  const [config, setConfig] = useState<AuthConfig | null>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [email, setEmail] = useState('')
+  const [sending, setSending] = useState(false)
+  const [sent, setSent] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    function onExpired() {
+      clearSession()
+      setUser(null)
+      setError('La sesión ha caducado. Vuelve a iniciar sesión.')
+    }
+
+    async function loadMe() {
+      const me = await api<{ user: AuthUser | null }>('/api/me')
+      if (!active) return
+      if (me.user) {
+        setUser(me.user)
+        setError(null)
+      } else {
+        clearSession()
+        setUser(null)
+      }
+    }
+
+    async function bootstrap() {
+      try {
+        const cfg = await api<AuthConfig>('/api/auth/config')
+        if (!active) return
+        setConfig(cfg)
+        if (cfg.mode === 'local') {
+          authToken = null
+          setLoading(false)
+          return
+        }
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+        if (hash.has('access_token')) {
+          const expiresIn = Number(hash.get('expires_in') ?? '3600')
+          storeSession({
+            access_token: hash.get('access_token') ?? '',
+            refresh_token: hash.get('refresh_token') ?? undefined,
+            expires_at: Date.now() + (Number.isFinite(expiresIn) ? expiresIn : 3600) * 1000,
+          })
+          window.history.replaceState(null, '', window.location.pathname + window.location.search)
+        } else if (hash.has('error_description') || hash.has('error')) {
+          setError(hash.get('error_description') ?? hash.get('error'))
+          window.history.replaceState(null, '', window.location.pathname + window.location.search)
+        }
+        let session = readStoredSession()
+        if (session) authToken = session.access_token
+        if (
+          session &&
+          session.expires_at !== undefined &&
+          session.expires_at < Date.now() + 30000
+        ) {
+          const refreshed = await refreshStoredSession(cfg, session)
+          if (refreshed) {
+            session = refreshed
+          } else {
+            clearSession()
+            session = null
+          }
+        }
+        if (!session) {
+          setLoading(false)
+          return
+        }
+        try {
+          await loadMe()
+        } catch {
+          if (!active) return
+          const refreshed = await refreshStoredSession(cfg, session)
+          if (refreshed) {
+            try {
+              await loadMe()
+            } catch {
+              clearSession()
+              setUser(null)
+              setError('La sesión no es válida. Vuelve a iniciar sesión.')
+            }
+          } else {
+            clearSession()
+            setUser(null)
+            setError('La sesión no es válida. Vuelve a iniciar sesión.')
+          }
+        }
+      } catch (err: unknown) {
+        if (active) setError(errorMessage(err))
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    window.addEventListener('etp-auth-expired', onExpired)
+    void bootstrap()
+    return () => {
+      active = false
+      window.removeEventListener('etp-auth-expired', onExpired)
+    }
+  }, [])
+
+  async function handleLogout() {
+    const session = readStoredSession()
+    clearSession()
+    setUser(null)
+    setSent(null)
+    setError(null)
+    if (config?.mode === 'cloud' && session?.access_token) {
+      try {
+        await fetch(`${config.supabase_url.replace(/\/$/, '')}/auth/v1/logout`, {
+          method: 'POST',
+          headers: {
+            apikey: config.supabase_anon_key,
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        })
+      } catch {
+        // El cierre de sesión local ya se aplicó.
+      }
+    }
+  }
+
+  async function handleSendMagicLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (config?.mode !== 'cloud') return
+    const target = email.trim()
+    if (!target) return
+    setSending(true)
+    setError(null)
+    setSent(null)
+    try {
+      await sendMagicLink(config, target)
+      setSent(`Te enviamos un enlace mágico a ${target}. Ábrelo en este dispositivo.`)
+    } catch (err: unknown) {
+      setError(errorMessage(err))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  if (config === null || (config.mode === 'cloud' && loading)) {
+    return (
+      <main className="page">
+        <section className="panel">
+          <p>Cargando sesión…</p>
+          {error && <p className="error" role="alert">{error}</p>}
+        </section>
+      </main>
+    )
+  }
+
+  if (config.mode === 'cloud' && !user) {
+    return (
+      <main className="page">
+        <header className="hero">
+          <p className="eyebrow">Elite Trade Planner · módulo anexo</p>
+          <h1>Guía de Ingeniería</h1>
+          <p className="lede">
+            Inicia sesión con tu correo autorizado para consultar tus builds y tu estado
+            sincronizado.
+          </p>
+        </header>
+        <section className="panel" aria-labelledby="login-titulo">
+          <div className="panel-head">
+            <h2 id="login-titulo">Iniciar sesión</h2>
+          </div>
+          {error && <p className="error" role="alert">{error}</p>}
+          {sent && <p className="notice" role="status">{sent}</p>}
+          <form className="form" onSubmit={handleSendMagicLink}>
+            <label className="full">
+              <span>Correo electrónico</span>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(event: ChangeEvent<HTMLInputElement>) => setEmail(event.target.value)}
+                placeholder="tu@correo.com"
+              />
+            </label>
+            <div className="actions">
+              <button type="submit" disabled={sending || !email.trim()}>
+                {sending ? 'Enviando…' : 'Enviar enlace mágico'}
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    )
+  }
+
+  return (
+    <Workspace cloud={config.mode === 'cloud'} user={user} onLogout={handleLogout} />
   )
 }

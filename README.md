@@ -2,8 +2,8 @@
 
 Aplicación web **local** para Elite Dangerous que muestra el estado del comandante (ubicación, nave, rango de salto) y planifica rutas comerciales entre sistemas/estaciones controlados por la facción menor **Union Cosmos** con **mercado de mercancías**, mostrando costo, beneficio, saltos, **peligro** y **frescura del mercado**.
 
-- **Estado:** Fases 0–5 implementadas: backend local con SQLite, seguridad, ingesta EDMC, estado del comandante, lector de journals, plugin `EliteTradeBridge`, sincronización UC desde Spansh con mercados, API de estaciones/mercados, planificador local de `loops` con jobs asíncronos y frontend MVP (Panel, Estaciones UC, Planificador y Ajustes) (2026-12-25). **Anexo con E0 aprobada y E1 implementado (fundaciones locales):** Guía de Ingeniería (módulo separado local, futuro Railway + Supabase); ver [docs/ingenieria/README.md](docs/ingenieria/README.md) (2026-12-29)
-- **Fecha:** 2026-12-25 (actualizado 2026-12-29 con la documentación del anexo de Ingeniería)
+- **Estado:** Fases 0–5 implementadas: backend local con SQLite, seguridad, ingesta EDMC, estado del comandante, lector de journals, plugin `EliteTradeBridge`, sincronización UC desde Spansh con mercados, API de estaciones/mercados, planificador local de `loops` con jobs asíncronos y frontend MVP (Panel, Estaciones UC, Planificador y Ajustes) (2026-12-25). **Anexo Guía de Ingeniería E0–E7 completado:** módulo separado local (`engineering/`) y despliegue nube Railway + Supabase con Auth magic link, RLS y agente `engineering-sync`; ver [docs/ingenieria/README.md](docs/ingenieria/README.md) (2026-12-29)
+- **Fecha:** 2026-12-25 (actualizado 2026-12-29 con el cierre E7 del anexo de Ingeniería)
 - **Objetivo del MVP:** estado vía EDMC/journals + estaciones UC con mercado + frescura como ítem + planificador de `loops` con extremos estación/sistema, usable desde el navegador local en `http://127.0.0.1:8787`
 - **Entorno objetivo:** Windows, `127.0.0.1:8787`, Python 3.13+, Node 24+, EDMC
 
@@ -81,4 +81,4 @@ cd frontend; npm install; npm run build; cd ..
 ## Próximo paso
 
 - **MVP:** Fase 6 (endurecimiento y release local: tests de integración con fixtures Spansh/EDMC, pruebas de outbox/replay y seguridad, scripts y checklist de aceptación del MVP). Antes de continuar, revisar [docs/BRECHAS.md](docs/BRECHAS.md) y [docs/DECISIONES.md](docs/DECISIONES.md).
-- **Anexo Guía de Ingeniería:** E1 completado (2026-12-29); siguiente E2 (catálogo y seed) según [docs/ingenieria/ROADMAP.md](docs/ingenieria/ROADMAP.md). Prototipo 100 % local sin auth; nube Railway + Supabase en E7.
+- **Anexo Guía de Ingeniería:** E0–E7 completados (2026-12-29) según [docs/ingenieria/ROADMAP.md](docs/ingenieria/ROADMAP.md); siguiente E8 (backlog). Incluye prototipo local sin auth y nube Railway + Supabase (`https://engineering-api-production-fa725732.up.railway.app`).

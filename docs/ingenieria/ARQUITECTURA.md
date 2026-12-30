@@ -1,7 +1,7 @@
 # Arquitectura — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.5 (2026-12-29) — E1–E3 implementados; diseño del prototipo local y evolución a nube
-- **Estado:** E1–E3 implementados (fundaciones + catálogo/seed + importación de builds); E4–E8 pendientes
+- **Versión:** 0.6 (2026-12-29) — E1–E7 implementados; prototipo local y nube Railway + Supabase
+- **Estado:** E1–E7 implementados (incluye nube E7); E8 en backlog
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Decisiones](../DECISIONES.md)
 
 ---
@@ -219,9 +219,9 @@ El motor es determinista: todas las listas se ordenan por claves estables y no u
 
 ---
 
-## 6. Evolución a Railway + Supabase (fase E7)
+## 6. Nube — Railway + Supabase (E7 implementado)
 
-Objetivo: la misma app en la nube para consultarla desde cualquier navegador, alimentada por un agente local autenticado.
+La misma app corre en la nube para consultarla desde cualquier navegador, alimentada por un agente local autenticado. Dominio actual: `https://engineering-api-production-fa725732.up.railway.app` (Railway) y Supabase `fdjdtdakuatbjbudqyjv` (`us-west-1`).
 
 ```mermaid
 flowchart LR
@@ -244,14 +244,13 @@ flowchart LR
     BE --> AUTH
 ```
 
-- **Base de datos:** Supabase Postgres con el mismo modelo normalizado; `user_id` en builds, snapshots y settings; catálogo compartido en modo lectura.
-- **Auth:** Supabase Auth por enlace mágico (un solo usuario). El frontend usa `supabase-js` solo para login/sesión o el backend valida el JWT; el backend decide. RLS activa en todas las tablas de usuario; catálogo solo lectura.
-- **Hosting:** servicio Railway para backend + frontend; variables de entorno con `SUPABASE_URL`, claves y `DATABASE_URL` usando el pooler; `SERVICE_ROLE_KEY` solo en el backend, nunca en el frontend. TLS y dominio gestionados por Railway.
-- **Sync local:** evolución del lector de journals como CLI/agente (`engineering-sync`) que lee `Materials`, `EngineerProgress` y `Loadout` y los envía a `POST /api/sync/commander` con token propio (`Authorization: Bearer <sync_token>`) y usuario asociado. Se puede ejecutar a mano, por tarea programada o, más adelante, desde el plugin EDMC. La nube no lee journals locales.
-- **Import EDSY:** igual que en local; el navegador envía la URL/JSON al backend por HTTPS.
-- **Backups:** backups gestionados de Supabase; export lógico opcional del catálogo/seed.
-- **Migración de código:** el acceso a datos se abstrae tras repositorios; las consultas evitan SQL específico de SQLite (`INSERT OR REPLACE`, `AUTOINCREMENT`, etc.) para facilitar el port a Postgres.
-- **Lo que no cambia:** motor, reglas de negocio, contrato de planes y seed; el prototipo local sigue siendo la referencia y la suite de tests.
+- **Base de datos:** Supabase Postgres con `migrations_postgres/001_init.sql`; `user_id uuid NOT NULL DEFAULT auth.uid()` en tablas de usuario; catálogo compartido con RLS de solo lectura para `authenticated`; RLS de usuario con `USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid())`.
+- **Acceso a datos:** `app/db.py` mantiene SQLite en local y usa `psycopg` en nube. Cada conexión de usuario hace `SET ROLE authenticated` y fija `request.jwt.claims` con el `sub`, de modo que RLS filtra automáticamente. Las migraciones y el seed usan la conexión de propietario. El seed se carga en bloque con `executemany`.
+- **Auth:** Supabase Auth por enlace mágico con registro público deshabilitado y un solo usuario permitido. El frontend no usa `supabase-js`: llama a `/auth/v1/otp` y `/auth/v1/token` por REST, guarda la sesión en `localStorage` y envía `Authorization`. El backend valida cada JWT contra `GET /auth/v1/user` con la `SUPABASE_ANON_KEY` en una dependencia asíncrona (`require_user`) que propaga el contexto RLS al endpoint.
+- **Hosting:** Railway sirve FastAPI + frontend estático desde un `Dockerfile` multi-stage (Node 24 + Python 3.13, `uvicorn` en `0.0.0.0:$PORT`). Variables: `ETP_CLOUD_MODE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `SYNC_TOKEN`, `SYNC_USER_ID`, `APP_BASE_URL`, `ALLOWED_ORIGINS`. TLS y dominio gestionados por Railway.
+- **Sync local:** agente `engineering-sync` (`app/scripts/sync_agent.py`) que lee `Materials`, `EngineerProgress` y `Loadout` de los journals y los envía a `POST /api/sync/commander` con `Authorization: Bearer <SYNC_TOKEN>` y usuario `SYNC_USER_ID` (sin claves Supabase). La nube no lee journals locales.
+- **Seguridad nube:** CORS restringido con `ALLOWED_ORIGINS` y cabecera `Authorization`; CSP `connect-src` con la URL de Supabase; el middleware omite loopback/Host en nube; `/api/commander/refresh`, `PUT /api/settings` con `journal_dir` y `/api/catalog/refresh` son solo locales; health/diagnostics ocultan rutas locales; `service_role` nunca llega al frontend ni a logs.
+- **Lo que no cambia:** motor, reglas de negocio, contrato de planes y seed; el prototipo local sigue siendo la referencia y la suite de tests offline (53 tests).
 
 ---
 

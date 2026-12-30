@@ -9,10 +9,11 @@ import time
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.config import ensure_runtime_files
+from app.config import cloud_mode, ensure_runtime_files, env_value
 
 logger = logging.getLogger("etp.engineering.security")
 
@@ -110,6 +111,29 @@ async def _buffer_limited_body(
     return body, replay
 
 
+def _security_headers() -> list[tuple[bytes, bytes]]:
+    connect_src = "'self'"
+    if cloud_mode():
+        supabase_url = env_value("SUPABASE_URL")
+        if supabase_url:
+            parsed = urlsplit(supabase_url)
+            if parsed.scheme and parsed.netloc:
+                connect_src = f"'self' {parsed.scheme}://{parsed.netloc}"
+    csp = (
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src "
+        + connect_src
+        + "; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    )
+    return [
+        (b"x-content-type-options", b"nosniff"),
+        (b"x-frame-options", b"DENY"),
+        (b"referrer-policy", b"no-referrer"),
+        (b"permissions-policy", b"geolocation=(), microphone=(), camera=()"),
+        (b"content-security-policy", csp.encode("ascii")),
+    ]
+
+
 def middleware_response(
     status: int, code: str, message: str
 ) -> tuple[bytes, list[tuple[bytes, bytes]]]:
@@ -138,24 +162,25 @@ class SecurityMiddleware:
             await self.app(scope, receive, send)
             return
 
-        client = scope.get("client")
-        client_host = client[0] if client else None
-        if not is_loopback_host(client_host):
-            body, headers = middleware_response(
-                403, "FORBIDDEN", "Solo se aceptan conexiones desde loopback (127.0.0.1)"
-            )
-            await send({"type": "http.response.start", "status": 403, "headers": headers})
-            await send({"type": "http.response.body", "body": body})
-            return
-
         request_headers = {k.lower(): v for k, v in scope.get("headers", [])}
-        host_header = request_headers.get(b"host", b"").decode("latin-1")
-        hostname = hostname_from_header(host_header)
-        if hostname not in TRUSTED_HOSTNAMES:
-            body, headers = middleware_response(403, "INVALID_HOST", "Host no permitido")
-            await send({"type": "http.response.start", "status": 403, "headers": headers})
-            await send({"type": "http.response.body", "body": body})
-            return
+        if not cloud_mode():
+            client = scope.get("client")
+            client_host = client[0] if client else None
+            if not is_loopback_host(client_host):
+                body, headers = middleware_response(
+                    403, "FORBIDDEN", "Solo se aceptan conexiones desde loopback (127.0.0.1)"
+                )
+                await send({"type": "http.response.start", "status": 403, "headers": headers})
+                await send({"type": "http.response.body", "body": body})
+                return
+
+            host_header = request_headers.get(b"host", b"").decode("latin-1")
+            hostname = hostname_from_header(host_header)
+            if hostname not in TRUSTED_HOSTNAMES:
+                body, headers = middleware_response(403, "INVALID_HOST", "Host no permitido")
+                await send({"type": "http.response.start", "status": 403, "headers": headers})
+                await send({"type": "http.response.body", "body": body})
+                return
 
         method = scope.get("method", "GET")
         path = scope.get("path", "")
@@ -197,18 +222,7 @@ class SecurityMiddleware:
                 status_holder["status"] = message["status"]
                 headers = list(message.get("headers", []))
                 existing = {key.lower() for key, _ in headers}
-                additions = [
-                    (b"x-content-type-options", b"nosniff"),
-                    (b"x-frame-options", b"DENY"),
-                    (b"referrer-policy", b"no-referrer"),
-                    (b"permissions-policy", b"geolocation=(), microphone=(), camera=()"),
-                    (
-                        b"content-security-policy",
-                        b"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-                        b"img-src 'self' data:; connect-src 'self'; object-src 'none'; "
-                        b"base-uri 'none'; frame-ancestors 'none'",
-                    ),
-                ]
+                additions = _security_headers()
                 if path.startswith("/api/"):
                     additions.append((b"cache-control", b"no-store"))
                 for key, value in additions:

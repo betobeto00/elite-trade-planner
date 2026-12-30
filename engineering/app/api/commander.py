@@ -8,7 +8,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body
 
 from app import schemas
-from app.config import default_journal_dir, effective_settings
+from app.config import cloud_mode, default_journal_dir, effective_settings
 from app.db import connection, ensure_db
 from app.errors import ApiError
 from app.services import commander
@@ -48,6 +48,13 @@ def get_commander_state() -> dict[str, Any]:
 def refresh_commander(
     request: schemas.CommanderRefreshRequest | None = None,
 ) -> dict[str, Any]:
+    if cloud_mode():
+        raise ApiError(
+            400,
+            "LOCAL_ONLY",
+            "En la nube el estado se actualiza con engineering-sync o importando un snapshot",
+            {},
+        )
     ensure_db()
     with connection() as conn:
         override = request.journal_dir if request is not None else None

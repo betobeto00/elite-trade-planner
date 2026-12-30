@@ -15,6 +15,7 @@ from app.catalog_loader import (
     catalog_status,
     run_catalog_load,
 )
+from app.config import cloud_mode
 from app.db import connection, ensure_db
 from app.errors import ApiError
 
@@ -132,6 +133,13 @@ def refresh_catalog(
     payload: schemas.CatalogRefreshRequest | None = None,
 ) -> dict[str, Any]:
     _ = payload
+    if cloud_mode():
+        raise ApiError(
+            400,
+            "LOCAL_ONLY",
+            "En la nube el catálogo se carga desde el seed al arrancar",
+            {},
+        )
     ensure_db()
     with connection() as conn:
         try:

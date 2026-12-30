@@ -15,8 +15,22 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8788
 RUNTIME_ENV = "ETP_ENGINEERING_HOME"
 PORT_ENV = "ETP_ENGINEERING_PORT"
+CLOUD_MODE_ENV = "ETP_CLOUD_MODE"
 
 EDITABLE_SETTINGS = ("journal_dir", "include_colonia_default")
+
+
+def cloud_mode() -> bool:
+    value = os.environ.get(CLOUD_MODE_ENV, "").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
+def env_value(name: str) -> str | None:
+    value = os.environ.get(name)
+    if value is None:
+        return None
+    text = value.strip()
+    return text or None
 
 _init_lock = threading.Lock()
 
@@ -98,10 +112,14 @@ def load_config() -> dict[str, Any]:
 
 
 def effective_port() -> int:
-    env_value = os.environ.get(PORT_ENV)
-    if env_value:
+    candidates = [os.environ.get(PORT_ENV)]
+    if cloud_mode():
+        candidates.append(os.environ.get("PORT"))
+    for raw in candidates:
+        if not raw:
+            continue
         try:
-            port = int(env_value)
+            port = int(raw)
         except ValueError:
             port = 0
         if 1 <= port <= 65535:
@@ -118,7 +136,7 @@ def effective_settings(conn: sqlite3.Connection) -> dict[str, Any]:
     }
     try:
         rows = conn.execute("SELECT key, value_json FROM settings").fetchall()
-    except sqlite3.Error:
+    except Exception:
         return settings
     for row in rows:
         key = row[0]

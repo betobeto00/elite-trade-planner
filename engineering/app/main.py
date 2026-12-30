@@ -6,7 +6,7 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -14,9 +14,12 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import VERSION
+from app.api import auth as auth_api
 from app.api import builds, catalog, commander, health, plan, settings
+from app.api import sync as sync_api
+from app.auth import require_user
 from app.catalog_loader import CatalogLoadError, ensure_catalog_loaded
-from app.config import DEFAULT_HOST, effective_port
+from app.config import DEFAULT_HOST, effective_port, env_value
 from app.db import ensure_db
 from app.errors import ApiError
 from app.security import SecurityMiddleware, setup_logging
@@ -71,12 +74,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+def _cors_origins() -> list[str]:
+    origins = list(DEV_CORS_ORIGINS)
+    raw = env_value("ALLOWED_ORIGINS")
+    if raw:
+        origins.extend(origin.strip() for origin in raw.split(",") if origin.strip())
+    return origins
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=DEV_CORS_ORIGINS,
+    allow_origins=_cors_origins(),
     allow_credentials=False,
     allow_methods=["GET", "PUT", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
     max_age=600,
 )
 # Último middleware añadido = más externo: valida loopback/Host antes que nada.
@@ -138,11 +149,16 @@ async def unhandled_error_handler(_: Request, __: Exception) -> JSONResponse:
 
 
 app.include_router(health.router)
-app.include_router(catalog.router)
-app.include_router(builds.router)
-app.include_router(plan.router)
-app.include_router(commander.router)
-app.include_router(settings.router)
+app.include_router(auth_api.router)
+app.include_router(sync_api.router)
+for protected_router in (
+    catalog.router,
+    builds.router,
+    plan.router,
+    commander.router,
+    settings.router,
+):
+    app.include_router(protected_router, dependencies=[Depends(require_user)])
 
 
 if FRONTEND_DIST.is_dir():

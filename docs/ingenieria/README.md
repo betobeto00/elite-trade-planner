@@ -1,7 +1,7 @@
 # Guía de Ingeniería — anexo de Elite Trade Planner
 
-- **Versión:** 0.8 (2026-12-29) — E1–E6 implementados; prototipo local endurecido y sin auth
-- **Estado:** E0 aprobada, E1–E6 completados el 2026-12-29; E7–E8 pendientes ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md); siguiente paso E7 (nube: Railway + Supabase).
+- **Versión:** 0.9 (2026-12-29) — E1–E7 implementados; prototipo local y despliegue nube Railway + Supabase
+- **Estado:** E0 aprobada, E1–E7 completados; E8 en backlog ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md). Nube: `https://engineering-api-production-fa725732.up.railway.app` (login por enlace mágico; datos por usuario con RLS).
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Fuentes de datos](FUENTES_DATOS.md), [Roadmap](ROADMAP.md), [Operaciones](OPERACIONES.md), [Decisiones](../DECISIONES.md), [Informe de referencia](../INGENIERIA_KRATI.md)
 
 ---
@@ -24,7 +24,7 @@ Es la versión calculable y reutilizable del informe [INGENIERIA_KRATI.md](../IN
 
 - **Mismo repo, app separada (D-024):** vive en `engineering/` dentro de este repositorio, como servicio propio; no importa ni modifica el backend SQLite del MVP local.
 - **Prototipo 100 % local y sin auth primero (D-024):** `127.0.0.1:8788`, SQLite propio, lectura de journals en solo lectura y frontend estático local. Sin nube, sin cuentas, sin secretos.
-- **Nube después, como evolución (D-029):** Railway (FastAPI + frontend) + Supabase (Postgres + Auth + RLS) y un agente local de sincronización autenticado. Auth solo en esa fase.
+- **Nube como evolución (D-029):** Railway (FastAPI + frontend) + Supabase (Postgres + Auth + RLS) y un agente local de sincronización autenticado (`engineering-sync`). Auth solo en la nube; el prototipo local sigue sin auth y solo loopback.
 - **EDSY/SLEF como entrada principal (D-026):** se acepta el enlace de EDSY (`#/I=...`, gzip + base64url de un `Loadout`), SLEF JSON y `Loadout` de journal. Sin API oficial de EDSY; validación con builds reales en fase E3.
 - **Catálogo reproducible y atribuido (D-025):** recetas/experimentales de EDEngineer (MIT, snapshot fijado); requisitos de desbloqueo curados y verificados con fecha; alias de materiales normalizados.
 - **Alcance del prototipo:** ingeniería de **naves**. Ingenieros e ingeniería **a pie (Odyssey)** quedan fuera (se muestran como fuera de alcance si aparecen).

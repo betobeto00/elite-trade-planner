@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import logging
 import sqlite3
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app import VERSION
+from app.auth import require_user
 from app.catalog_loader import catalog_status
-from app.config import effective_settings, journal_dir_info
+from app.config import cloud_mode, effective_settings, journal_dir_info
 from app.db import connection, ensure_db
 from app.services.commander import journals_last_error
 
@@ -54,14 +55,17 @@ def health() -> dict[str, Any]:
         "materials": 0,
     }
     journal_dir = journal_dir_info(None)
+    if cloud_mode():
+        journal_dir = {"path": None, "configured": False, "readable": False}
     try:
         ensure_db()
         with connection() as conn:
             conn.execute("SELECT 1").fetchone()
             catalog = _catalog_counts(conn)
-            settings = effective_settings(conn)
-            journal_dir = journal_dir_info(settings.get("journal_dir"))
-    except sqlite3.Error:
+            if not cloud_mode():
+                settings = effective_settings(conn)
+                journal_dir = journal_dir_info(settings.get("journal_dir"))
+    except Exception:
         logger.exception("Fallo de base de datos en /api/health")
         db_status = "error"
     return {
@@ -75,7 +79,9 @@ def health() -> dict[str, Any]:
 
 
 @router.get("/diagnostics")
-def diagnostics() -> dict[str, Any]:
+def diagnostics(
+    _user: Annotated[dict[str, Any] | None, Depends(require_user)],
+) -> dict[str, Any]:
     db_status = "ok"
     schema_version: str | None = None
     table_counts: dict[str, str] = {
@@ -94,6 +100,8 @@ def diagnostics() -> dict[str, Any]:
     catalog_loaded = False
     settings: dict[str, Any] = {}
     journal_dir = journal_dir_info(None)
+    if cloud_mode():
+        journal_dir = {"path": None, "configured": False, "readable": False}
     last_journals_error: dict[str, Any] | None = None
     try:
         ensure_db()
@@ -108,9 +116,10 @@ def diagnostics() -> dict[str, Any]:
             catalog_warnings = status["warnings"]
             catalog_loaded = _catalog_loaded(conn, counts)
             settings = effective_settings(conn)
-            journal_dir = journal_dir_info(settings.get("journal_dir"))
-            last_journals_error = journals_last_error(conn)
-    except sqlite3.Error:
+            if not cloud_mode():
+                journal_dir = journal_dir_info(settings.get("journal_dir"))
+                last_journals_error = journals_last_error(conn)
+    except Exception:
         logger.exception("Fallo de base de datos en /api/diagnostics")
         db_status = "error"
     return {
@@ -129,7 +138,7 @@ def diagnostics() -> dict[str, Any]:
             "journal_dir": journal_dir,
         },
         "settings": {
-            "journal_dir": settings.get("journal_dir"),
+            "journal_dir": None if cloud_mode() else settings.get("journal_dir"),
             "include_colonia_default": settings.get("include_colonia_default", False),
         },
     }
