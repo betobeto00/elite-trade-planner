@@ -6,6 +6,7 @@ import ipaddress
 import json
 import logging
 import time
+from collections import deque
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any
@@ -22,8 +23,90 @@ MAX_LOG_BYTES = 1_000_000
 LOG_BACKUP_COUNT = 3
 MAX_REQUEST_BYTES = 8 * 1024 * 1024
 BODY_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+RATE_LIMIT_WINDOW_SECONDS = 60.0
+RATE_LIMIT_DEFAULT_PER_MINUTE = 120
+RATE_LIMIT_HEAVY_PER_MINUTE = 20
+HEAVY_PATH_PREFIXES = (
+    "/api/builds/import",
+    "/api/commander/refresh",
+    "/api/catalog/refresh",
+    "/api/auth/",
+)
 
 _log_state: dict[str, Any] = {"path": None, "file_handler": None}
+_rate_hits: dict[tuple[str, str], deque[float]] = {}
+
+
+def reset_rate_limiter() -> None:
+    _rate_hits.clear()
+
+
+def _rate_limit_setting(name: str, default: int) -> int:
+    raw = env_value(name)
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return max(1, min(value, 100000))
+
+
+def _rate_limit_enabled() -> bool:
+    raw = (env_value("ETP_RATE_LIMIT_ENABLED") or "1").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
+
+
+def _rate_bucket(method: str, path: str) -> str | None:
+    if not path.startswith("/api/"):
+        return None
+    if path.startswith("/api/auth/"):
+        return "heavy"
+    if method in BODY_METHODS and path.startswith(HEAVY_PATH_PREFIXES):
+        return "heavy"
+    return "api"
+
+
+def _client_key(scope: Scope, headers: dict[bytes, bytes]) -> str:
+    forwarded = headers.get(b"x-forwarded-for", b"").decode("latin-1")
+    if forwarded.strip():
+        return forwarded.split(",", 1)[0].strip() or "unknown"
+    client = scope.get("client")
+    return client[0] if client else "unknown"
+
+
+def _check_rate_limit(
+    scope: Scope, headers: dict[bytes, bytes], method: str, path: str
+) -> tuple[bool, int]:
+    """Devuelve ``(permitido, segundos_de_espera)``."""
+    if not _rate_limit_enabled():
+        return True, 0
+    bucket = _rate_bucket(method, path)
+    if bucket is None:
+        return True, 0
+    limit = _rate_limit_setting(
+        "ETP_RATE_LIMIT_HEAVY_PER_MINUTE"
+        if bucket == "heavy"
+        else "ETP_RATE_LIMIT_PER_MINUTE",
+        RATE_LIMIT_HEAVY_PER_MINUTE
+        if bucket == "heavy"
+        else RATE_LIMIT_DEFAULT_PER_MINUTE,
+    )
+    now = time.monotonic()
+    key = (_client_key(scope, headers), bucket)
+    hits = _rate_hits.setdefault(key, deque())
+    cutoff = now - RATE_LIMIT_WINDOW_SECONDS
+    while hits and hits[0] <= cutoff:
+        hits.popleft()
+    if len(hits) >= limit:
+        retry_after = max(1, int(RATE_LIMIT_WINDOW_SECONDS - (now - hits[0])) + 1)
+        return False, retry_after
+    hits.append(now)
+    if len(_rate_hits) > 4096:
+        stale = [item for item, values in _rate_hits.items() if not values]
+        for item in stale:
+            _rate_hits.pop(item, None)
+    return True, 0
 
 
 def is_loopback_host(host: str | None) -> bool:
@@ -143,7 +226,10 @@ def _cache_control_for(path: str) -> bytes:
 
 
 def middleware_response(
-    status: int, code: str, message: str
+    status: int,
+    code: str,
+    message: str,
+    extra_headers: list[tuple[bytes, bytes]] | None = None,
 ) -> tuple[bytes, list[tuple[bytes, bytes]]]:
     body = json.dumps(
         {"error": {"code": code, "message": message, "details": {}}}, ensure_ascii=False
@@ -156,6 +242,8 @@ def middleware_response(
         (b"referrer-policy", b"no-referrer"),
         (b"cache-control", b"no-store"),
     ]
+    if extra_headers:
+        headers.extend(extra_headers)
     return body, headers
 
 
@@ -192,6 +280,20 @@ class SecurityMiddleware:
 
         method = scope.get("method", "GET")
         path = scope.get("path", "")
+
+        allowed, retry_after = _check_rate_limit(
+            scope, request_headers, method, path
+        )
+        if not allowed:
+            body, headers = middleware_response(
+                429,
+                "RATE_LIMITED",
+                "Demasiadas solicitudes; inténtalo de nuevo más tarde",
+                [(b"retry-after", str(retry_after).encode("ascii"))],
+            )
+            await send({"type": "http.response.start", "status": 429, "headers": headers})
+            await send({"type": "http.response.body", "body": body})
+            return
 
         content_length = request_headers.get(b"content-length")
         if content_length:
@@ -232,6 +334,12 @@ class SecurityMiddleware:
                 existing = {key.lower() for key, _ in headers}
                 additions = _security_headers()
                 additions.append((b"cache-control", _cache_control_for(path)))
+                additions.append(
+                    (
+                        b"x-response-time-ms",
+                        f"{(time.perf_counter() - started) * 1000:.1f}".encode("ascii"),
+                    )
+                )
                 for key, value in additions:
                     if key not in existing:
                         headers.append((key, value))

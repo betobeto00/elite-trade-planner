@@ -60,12 +60,12 @@ GOLDEN_ENGINEERS: list[tuple[int, str | None, str, str, int, float]] = [
     (300160, "elvira-martuuk", "Elvira Martuuk", "unlocked", 2, 97.0),
     (300260, "tod-mcquinn", 'Tod "The Blaster" McQuinn', "unlocked", 3, 2.0),
     (300180, "the-dweller", "The Dweller", "unlocked", 2, 77.0),
-    (300401, None, "Hero Ferrari", "unlocked", 3, 10.0),
-    (300402, None, "Jude Navarro", "unlocked", 2, 20.0),
-    (300403, None, "Wellington Beck", "known", 0, 0.0),
-    (300404, None, "Kit Fowler", "known", 0, 0.0),
-    (300405, None, "Uma Laszlo", "known", 0, 0.0),
-    (300406, None, "Domino Green", "known", 0, 0.0),
+    (300401, "hero-ferrari", "Hero Ferrari", "unlocked", 3, 10.0),
+    (300402, "jude-navarro", "Jude Navarro", "unlocked", 2, 20.0),
+    (300403, "wellington-beck", "Wellington Beck", "known", 0, 0.0),
+    (300404, "kit-fowler", "Kit Fowler", "known", 0, 0.0),
+    (300405, "uma-laszlo", "Uma Laszlo", "known", 0, 0.0),
+    (300406, "domino-green", "Domino Green", "known", 0, 0.0),
 ]
 
 

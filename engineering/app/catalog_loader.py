@@ -15,7 +15,8 @@ from pydantic import ValidationError
 from app import schemas
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
-EXCLUDED_BLUEPRINT_TYPES = {"Suit", "Weapon", "Unlock", "Guardian", "Human"}
+EXCLUDED_BLUEPRINT_TYPES = {"Unlock", "Guardian", "Human"}
+ON_FOOT_TYPES = {"Suit", "Weapon"}
 
 CURATED_FILES = [
     ("curated_engineers", "engineers.json", "engineers"),
@@ -127,8 +128,12 @@ class CatalogSeed:
 def _material_kind(entry: dict[str, Any]) -> tuple[str, str | None]:
     kind = str(entry.get("Kind", ""))
     group = str(entry.get("Group") or "") or None
-    if kind == "Data":
+    if kind in ("Data", "OdysseyIngredient") and (
+        kind == "Data" or (group or "").lower() == "data"
+    ):
         return "encoded", group
+    if kind == "OdysseyIngredient":
+        return "manufactured", group
     if group and (group.lower() == "raw" or group.lower().startswith("category")):
         return "raw", group
     return "manufactured", group
@@ -163,7 +168,7 @@ def _build_materials(
     for entry in entry_rows:
         if not isinstance(entry, dict):
             raise CatalogLoadError("invalid_entry_data_row")
-        if entry.get("Kind") not in ("Material", "Data"):
+        if entry.get("Kind") not in ("Material", "Data", "OdysseyIngredient"):
             continue
         formatted = str(entry.get("FormattedName") or "").strip().lower()
         name = str(entry.get("Name") or "").strip()
@@ -173,10 +178,16 @@ def _build_materials(
         if key is None:
             raise CatalogLoadError(f"missing_material_alias:{formatted}")
         if key in seen_keys:
+            if entry.get("Kind") == "OdysseyIngredient":
+                name_to_key.setdefault(name, key)
+                continue
             raise CatalogLoadError(f"duplicate_material_key:{key}")
         seen_keys.add(key)
-        name_to_key[name] = key
+        name_to_key.setdefault(name, key)
         kind, group = _material_kind(entry)
+        origin_notes = _origin_notes(entry.get("OriginDetails"))
+        if origin_notes is None and entry.get("Kind") == "OdysseyIngredient":
+            origin_notes = "Pioneer Supplies (asentamientos y portapasos)"
         materials.append(
             {
                 "key": key,
@@ -186,7 +197,7 @@ def _build_materials(
                 "kind": kind,
                 "group_name": group,
                 "rarity": entry.get("Rarity"),
-                "origin_notes": _origin_notes(entry.get("OriginDetails")),
+                "origin_notes": origin_notes,
             }
         )
 
@@ -275,7 +286,10 @@ def _build_blueprints_and_experimentals(
     for row in accepted:
         module_type = str(row["Type"]).strip()
         name = str(row["Name"]).strip()
+        on_foot = module_type in ON_FOOT_TYPES
         grade = row.get("Grade")
+        if on_foot and grade is None:
+            grade = 1
         engineers = [str(engineer).strip() for engineer in row.get("Engineers") or []]
         if any(not engineer for engineer in engineers):
             raise CatalogLoadError("invalid_blueprint_engineer_name")
@@ -283,7 +297,7 @@ def _build_blueprints_and_experimentals(
         context = f"{module_type}|{name}|{grade}"
         ingredients = _recipe_ingredients(row, material_name_to_key, context)
 
-        if grade is None:
+        if grade is None and not on_foot:
             group = exp_groups.setdefault(
                 (module_type, name),
                 {
@@ -327,7 +341,7 @@ def _build_blueprints_and_experimentals(
                 "module_type": module_type,
                 "name": name,
                 "name_es": None,
-                "domain": "ship",
+                "domain": "on_foot" if module_type in ON_FOOT_TYPES else "ship",
                 "max_grade": max_grade,
             }
         )

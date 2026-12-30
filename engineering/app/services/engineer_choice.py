@@ -42,6 +42,8 @@ def eligible_engineers(
     blueprint_id: str,
     target_grade: int,
     experimental_id: str | None,
+    *,
+    domain: str = "ship",
 ) -> list[dict[str, Any]]:
     """Ingenieros que ofrecen el blueprint al grado y, si existe, el experimental."""
     rows = conn.execute(
@@ -65,7 +67,7 @@ def eligible_engineers(
     return [
         engineers[engineer_id]
         for engineer_id in sorted(engineers)
-        if engineers[engineer_id]["domain"] == "ship"
+        if engineers[engineer_id]["domain"] == domain
     ]
 
 
@@ -118,6 +120,7 @@ def choose_engineer(
     declared_engineer_id: str | None,
     states: EngineerStateIndex,
     include_colonia: bool,
+    domain: str = "ship",
 ) -> dict[str, Any]:
     """Elige ingeniero principal, alternativas y experimental válido del módulo."""
     warnings: list[str] = []
@@ -160,6 +163,7 @@ def choose_engineer(
         blueprint_id,
         target_grade,
         experimental_id if experimental_valid else None,
+        domain=domain,
     )
     candidates = base_candidates
     if experimental_valid and not candidates:
@@ -176,7 +180,9 @@ def choose_engineer(
         )
         experimental_valid = False
         experimental_row = None
-        candidates = eligible_engineers(conn, blueprint_id, target_grade, None)
+        candidates = eligible_engineers(
+            conn, blueprint_id, target_grade, None, domain=domain
+        )
 
     principal_pool = candidates
     if not include_colonia:

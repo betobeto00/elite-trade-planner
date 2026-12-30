@@ -1,9 +1,11 @@
 # API — Guía de Ingeniería (prototipo local)
 
-- **Versión:** 0.11 (2026-12-30) — contrato E1–E8.3 implementado
+- **Versión:** 0.13 (2026-12-30) — contrato E1–E9 implementado
 - **Base local:** `http://127.0.0.1:8788/api` · **Base nube:** `https://engineering-api-production-fa725732.up.railway.app/api`
 - **Autenticación:** ninguna en el prototipo local (bind loopback). En nube, Supabase Auth por enlace mágico (`Authorization: Bearer <access_token>`) en endpoints protegidos y bearer `SYNC_TOKEN` en `POST /api/sync/commander`.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md)
+
+> **E8.6/E9:** el catálogo incluye 339 materiales (Odyssey incluidos), 194 blueprints (34 a pie `domain='on_foot'`), 34 ingenieros (9 a pie). `GET /api/materials` y `GET /api/engineers` envían `ETag` y `Cache-Control: private, max-age=60` (aceptan `If-None-Match` → `304`). Todas las rutas `/api/*` aplican rate-limiting por cliente: 120 req/min general y 20 req/min pesado (importar builds, refrescar comandante/catálogo, auth); al excederlo responden `429` con `error.code="RATE_LIMITED"` y cabecera `Retry-After`. Las builds normalizadas a pie usan `item_symbol` `suit`/`weapon`, `ship: "on_foot"` y grado 1.
 
 ---
 
@@ -631,7 +633,7 @@ Cuerpo con campos a cambiar (`journal_dir`, `include_colonia_default`). Valida q
 - Cuerpo: mismo formato de importación que `POST /api/commander/import` (objeto con `materials`/`engineer_progress`/`loadout`, `{"events":[...]}`, lista o evento único); máximo 2 MB (`413 PAYLOAD_TOO_LARGE`).
 - Respuesta `201`: `{"snapshot": <CommanderSnapshot>, "synced": true}`. `source` es `"api"` y `journal_dir` es `null`.
 - Errores: `400 LOCAL_ONLY` en local, `401 UNAUTHORIZED` con bearer incorrecto, `503 SYNC_NOT_CONFIGURED` si faltan `SYNC_TOKEN`/`SYNC_USER_ID`, `422 JOURNAL_*`/`INVALID_EVENT`/`EMPTY_SNAPSHOT` según el lector de journals.
-- El agente local `engineering-sync` (entry point instalado con el paquete) lee los journals, construye el payload y hace la petición; ver [OPERACIONES §9.3](OPERACIONES.md#93-agente-local-engineering-sync).
+- El agente local `engineering-sync` (entry point instalado con el paquete) lee los journals, construye el payload y hace la petición; con `--capi-profile` sustituye el `Loadout` por el de un perfil CAPI/EDMC JSON y conserva los materiales e ingenieros de los journals. Ver [OPERACIONES §9.3](OPERACIONES.md#93-agente-local-engineering-sync).
 
 ### Flujo de login del frontend
 

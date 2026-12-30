@@ -178,7 +178,7 @@ def build_plan(
         blueprint_id = row["blueprint_id"]
         if blueprint_id is not None:
             blueprint_row = conn.execute(
-                "SELECT id, module_type, name, max_grade FROM blueprints WHERE id = ?",
+                "SELECT id, module_type, name, domain, max_grade FROM blueprints WHERE id = ?",
                 (blueprint_id,),
             ).fetchone()
 
@@ -279,6 +279,7 @@ def build_plan(
                 declared_engineer_id=row["declared_engineer_id"],
                 states=states,
                 include_colonia=include_colonia,
+                domain=str(blueprint_row["domain"]),
             )
             module_warnings.extend(selection["warnings"])
             unmatched.extend(selection["unmatched"])

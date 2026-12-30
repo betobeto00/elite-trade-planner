@@ -1,7 +1,7 @@
 # Modelo de datos — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.5 (2026-12-29) — esquema SQLite y esquema Postgres/RLS de nube implementados
-- **Estado:** esquema SQLite `migrations/001_init.sql` (E1–E6) y esquema Postgres `migrations_postgres/001_init.sql` (E7) aplicados en Supabase
+- **Versión:** 0.6 (2026-12-30) — esquema SQLite/Postgres, RLS y migración de índices E9
+- **Estado:** esquema SQLite `migrations/001_init.sql` (E1–E6), `migrations/002_e9_indexes.sql` (E9) y esquema Postgres `migrations_postgres/001_init.sql` (E7) + `002_e9_indexes.sql` (E9). E8.6 no cambia el esquema: usa `materials.kind` existente y `blueprints.domain='on_foot'`.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Fuentes de datos](FUENTES_DATOS.md), [API](API.md)
 
 ---

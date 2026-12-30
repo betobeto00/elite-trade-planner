@@ -7,9 +7,44 @@
       "note": "Alineado con la clave del journal (Análisis de patrones de escudo aberrantes)"
     },
     {
+      "alias_key": "accidentlogs",
+      "material_key": "accidentlogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "adaptiveencryptorscapture",
       "material_key": "adaptiveencryptorscapture",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "aerogel",
+      "material_key": "aerogel",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "agriculturalprocesssample",
+      "material_key": "agriculturalprocesssample",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "airqualityreports",
+      "material_key": "airqualityreports",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "amm_grenade_emp",
+      "material_key": "amm_grenade_emp",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "amm_grenade_frag",
+      "material_key": "amm_grenade_frag",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "amm_grenade_shield",
+      "material_key": "amm_grenade_shield",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "ancientbiologicaldata",
@@ -62,6 +97,11 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "atmosphericdata",
+      "material_key": "atmosphericdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "atypicaldisruptedwakeechoes",
       "material_key": "disruptedwakeechoes",
       "note": "Alineado con la clave del journal (Ecos de estelas interrumpidas atípicos)"
@@ -72,9 +112,44 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "audiologs",
+      "material_key": "audiologs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "axcombatlogs",
+      "material_key": "axcombatlogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ballisticsdata",
+      "material_key": "ballisticsdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "basicconductors",
       "material_key": "basicconductors",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "biochemicalagent",
+      "material_key": "biochemicalagent",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "biologicalsample",
+      "material_key": "biologicalsample",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "biologicalweapondata",
+      "material_key": "biologicalweapondata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "biometricdata",
+      "material_key": "biometricdata",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "biotechconductors",
@@ -82,9 +157,29 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "blacklistdata",
+      "material_key": "blacklistdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "bloodtestresults",
+      "material_key": "bloodtestresults",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "boron",
       "material_key": "boron",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "buildingschematic",
+      "material_key": "buildingschematic",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "bypass",
+      "material_key": "bypass",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "cadmium",
@@ -92,9 +187,44 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "californium",
+      "material_key": "californium",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "campaignplans",
+      "material_key": "campaignplans",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "carbon",
       "material_key": "carbon",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "carbonfibreplating",
+      "material_key": "carbonfibreplating",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "castfossil",
+      "material_key": "castfossil",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "catmedia",
+      "material_key": "catmedia",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "censusdata",
+      "material_key": "censusdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalcatalyst",
+      "material_key": "chemicalcatalyst",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "chemicaldistillery",
@@ -102,9 +232,29 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "chemicalexperimentdata",
+      "material_key": "chemicalexperimentdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalformulae",
+      "material_key": "chemicalformulae",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalinventory",
+      "material_key": "chemicalinventory",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "chemicalmanipulators",
       "material_key": "chemicalmanipulators",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalpatents",
+      "material_key": "chemicalpatents",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "chemicalprocessors",
@@ -112,9 +262,29 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "chemicalprocesssample",
+      "material_key": "chemicalprocesssample",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalsample",
+      "material_key": "chemicalsample",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "chemicalstorageunits",
       "material_key": "chemicalstorageunits",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalsuperbase",
+      "material_key": "chemicalsuperbase",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "chemicalweapondata",
+      "material_key": "chemicalweapondata",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "chromium",
@@ -122,9 +292,39 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "circuitboard",
+      "material_key": "circuitboard",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "circuitswitch",
+      "material_key": "circuitswitch",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "classicentertainment",
+      "material_key": "classicentertainment",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "classifiedscandata",
       "material_key": "classifiedscandata",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "cocktailrecipes",
+      "material_key": "cocktailrecipes",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "combatantperformance",
+      "material_key": "combatantperformance",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "combattrainingmaterial",
+      "material_key": "combattrainingmaterial",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "compactcomposites",
@@ -137,9 +337,19 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "compactlibrary",
+      "material_key": "compactlibrary",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "compoundshielding",
       "material_key": "compoundshielding",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "compressionliquefiedgas",
+      "material_key": "compressionliquefiedgas",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "conductiveceramics",
@@ -162,14 +372,34 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "conflicthistory",
+      "material_key": "conflicthistory",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "crackedindustrialfirmware",
       "material_key": "crackedindustrialfirmware",
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "criminalrecords",
+      "material_key": "criminalrecords",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "cropyieldanalysis",
+      "material_key": "cropyieldanalysis",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "crystalshards",
       "material_key": "crystalshards",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "culinaryrecipes",
+      "material_key": "culinaryrecipes",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "dataminedwakeexceptions",
@@ -182,9 +412,29 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "deepmantlesample",
+      "material_key": "deepmantlesample",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "degradedpowerregulator",
+      "material_key": "degradedpowerregulator",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "digitaldesigns",
+      "material_key": "digitaldesigns",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "distortedshieldcyclerecordings",
       "material_key": "distortedshieldcyclerecordings",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "dutyrota",
+      "material_key": "dutyrota",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "eccentrichyperspacetrajectories",
@@ -192,9 +442,24 @@
       "note": "Alineado con la clave del journal (Trayectorias de hiperespacio excéntricas)"
     },
     {
+      "alias_key": "electricalfuse",
+      "material_key": "electricalfuse",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "electricalwiring",
+      "material_key": "electricalwiring",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "electrochemicalarrays",
       "material_key": "electrochemicalarrays",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "electromagnet",
+      "material_key": "electromagnet",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "emissiondata",
@@ -202,9 +467,64 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "employeedirectory",
+      "material_key": "employeedirectory",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "employeeexpenses",
+      "material_key": "employeeexpenses",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "employeegeneticdata",
+      "material_key": "employeegeneticdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "employmenthistory",
+      "material_key": "employmenthistory",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "encodedscandata",
       "material_key": "encodedscandata",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "encryptedmemorychip",
+      "material_key": "encryptedmemorychip",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "energycell",
+      "material_key": "energycell",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "enhancedinterrogationrecordings",
+      "material_key": "enhancedinterrogationrecordings",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "epinephrine",
+      "material_key": "epinephrine",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "epoxyadhesive",
+      "material_key": "epoxyadhesive",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "espionagematerial",
+      "material_key": "espionagematerial",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "evacuationprotocols",
+      "material_key": "evacuationprotocols",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "exceptionalscrambledemissiondata",
@@ -212,9 +532,34 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "explorationjournals",
+      "material_key": "explorationjournals",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "exquisitefocuscrystals",
       "material_key": "exquisitefocuscrystals",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "extractionyielddata",
+      "material_key": "extractionyielddata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "factionassociates",
+      "material_key": "factionassociates",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "factiondonatorlist",
+      "material_key": "factiondonatorlist",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "factionnews",
+      "material_key": "factionnews",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "fedcorecomposites",
@@ -232,6 +577,16 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "financialprojections",
+      "material_key": "financialprojections",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "fleetregistry",
+      "material_key": "fleetregistry",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "focuscrystals",
       "material_key": "focuscrystals",
       "note": "Identidad: FormattedName = clave del journal"
@@ -242,9 +597,49 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "genesequencingdata",
+      "material_key": "genesequencingdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "geneticrepairmeds",
+      "material_key": "geneticrepairmeds",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "geneticresearch",
+      "material_key": "geneticresearch",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "geneticsample",
+      "material_key": "geneticsample",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "geographicaldata",
+      "material_key": "geographicaldata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "geologicaldata",
+      "material_key": "geologicaldata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "germanium",
       "material_key": "germanium",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "gmeds",
+      "material_key": "gmeds",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "graphene",
+      "material_key": "graphene",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "gridresistors",
@@ -292,6 +687,16 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "healthmonitor",
+      "material_key": "healthmonitor",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "healthpack",
+      "material_key": "healthpack",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "heatconductionwiring",
       "material_key": "heatconductionwiring",
       "note": "Identidad: FormattedName = clave del journal"
@@ -322,9 +727,19 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "hush",
+      "material_key": "hush",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "hybridcapacitors",
       "material_key": "hybridcapacitors",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "hydroponicdata",
+      "material_key": "hydroponicdata",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "imperialshielding",
@@ -337,9 +752,74 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "incidentlogs",
+      "material_key": "incidentlogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "inconsistentshieldsoakanalysis",
       "material_key": "shieldsoakanalysis",
       "note": "Alineado con la clave del journal (Análisis de absorción de escudos inconsistente)"
+    },
+    {
+      "alias_key": "inertiacanister",
+      "material_key": "inertiacanister",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "infinity",
+      "material_key": "infinity",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "influenceprojections",
+      "material_key": "influenceprojections",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "inorganiccontaminant",
+      "material_key": "inorganiccontaminant",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "insight",
+      "material_key": "insight",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "insightdatabank",
+      "material_key": "insightdatabank",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "insightentertainmentsuite",
+      "material_key": "insightentertainmentsuite",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "internalcorrespondence",
+      "material_key": "internalcorrespondence",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "interrogationrecordings",
+      "material_key": "interrogationrecordings",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "interviewrecordings",
+      "material_key": "interviewrecordings",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ionbattery",
+      "material_key": "ionbattery",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "ionisedgas",
+      "material_key": "ionisedgas",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "iron",
@@ -347,14 +827,49 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "jobapplications",
+      "material_key": "jobapplications",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "kompromat",
+      "material_key": "kompromat",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "largecapacitypowerregulator",
+      "material_key": "largecapacitypowerregulator",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "lazarus",
+      "material_key": "lazarus",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "lead",
       "material_key": "lead",
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "literaryfiction",
+      "material_key": "literaryfiction",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "maintenancelogs",
+      "material_key": "maintenancelogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "manganese",
       "material_key": "manganese",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "manufacturinginstructions",
+      "material_key": "manufacturinginstructions",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "mechanicalcomponents",
@@ -372,9 +887,64 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "medicalrecords",
+      "material_key": "medicalrecords",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "medicaltrialrecords",
+      "material_key": "medicaltrialrecords",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "meetingminutes",
+      "material_key": "meetingminutes",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "memorychip",
+      "material_key": "memorychip",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "mercury",
       "material_key": "mercury",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "metalcoil",
+      "material_key": "metalcoil",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "microbialinhibitor",
+      "material_key": "microbialinhibitor",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "microelectrode",
+      "material_key": "microelectrode",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "microhydraulics",
+      "material_key": "microhydraulics",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "microsupercapacitor",
+      "material_key": "microsupercapacitor",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "microthrusters",
+      "material_key": "microthrusters",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "microtransformer",
+      "material_key": "microtransformer",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "militarygradealloys",
@@ -385,6 +955,21 @@
       "alias_key": "militarysupercapacitors",
       "material_key": "militarysupercapacitors",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "mineralanalytics",
+      "material_key": "mineralanalytics",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "mineralsurvey",
+      "material_key": "mineralsurvey",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "mininganalytics",
+      "material_key": "mininganalytics",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "modifiedconsumerfirmware",
@@ -402,6 +987,36 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "motor",
+      "material_key": "motor",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "multimediaentertainment",
+      "material_key": "multimediaentertainment",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "mutageniccatalyst",
+      "material_key": "mutageniccatalyst",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "networkaccesshistory",
+      "material_key": "networkaccesshistory",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "networksecurityprotocols",
+      "material_key": "networksecurityprotocols",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "nextofkinrecords",
+      "material_key": "nextofkinrecords",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "nickel",
       "material_key": "nickel",
       "note": "Identidad: FormattedName = clave del journal"
@@ -412,9 +1027,59 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "nocdata",
+      "material_key": "nocdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "nutritionalconcentrate",
+      "material_key": "nutritionalconcentrate",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "opensymmetrickeys",
       "material_key": "opensymmetrickeys",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "operationalmanual",
+      "material_key": "operationalmanual",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "opinionpolls",
+      "material_key": "opinionpolls",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "opticalfibre",
+      "material_key": "opticalfibre",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "opticallens",
+      "material_key": "opticallens",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "oxygenicbacteria",
+      "material_key": "oxygenicbacteria",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "patienthistory",
+      "material_key": "patienthistory",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "patrolroutes",
+      "material_key": "patrolroutes",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "payrollinformation",
+      "material_key": "payrollinformation",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "peculiarshieldfrequencydata",
@@ -422,9 +1087,34 @@
       "note": "Alineado con la clave del journal (Datos de frecuencias de escudo peculiares)"
     },
     {
+      "alias_key": "personalcomputer",
+      "material_key": "personalcomputer",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "personaldocuments",
+      "material_key": "personaldocuments",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "personallogs",
+      "material_key": "personallogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "petrifiedfossil",
+      "material_key": "petrifiedfossil",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "pharmaceuticalisolators",
       "material_key": "pharmaceuticalisolators",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "pharmaceuticalpatents",
+      "material_key": "pharmaceuticalpatents",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "phasealloys",
@@ -432,9 +1122,29 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "phneutraliser",
+      "material_key": "phneutraliser",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "phosphorus",
       "material_key": "phosphorus",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "photoalbums",
+      "material_key": "photoalbums",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "plantgrowthcharts",
+      "material_key": "plantgrowthcharts",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "politicalaffiliations",
+      "material_key": "politicalaffiliations",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "polonium",
@@ -452,6 +1162,26 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "prisonerlogs",
+      "material_key": "prisonerlogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "productionreports",
+      "material_key": "productionreports",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "productionschedule",
+      "material_key": "productionschedule",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "propaganda",
+      "material_key": "propaganda",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "protoheatradiators",
       "material_key": "protoheatradiators",
       "note": "Identidad: FormattedName = clave del journal"
@@ -467,9 +1197,59 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "purchaserecords",
+      "material_key": "purchaserecords",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "purchaserequests",
+      "material_key": "purchaserequests",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "push",
+      "material_key": "push",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "pyrolyticcatalyst",
+      "material_key": "pyrolyticcatalyst",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "radioactivitydata",
+      "material_key": "radioactivitydata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "rdx",
+      "material_key": "rdx",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "reactoroutputreview",
+      "material_key": "reactoroutputreview",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "recyclinglogs",
+      "material_key": "recyclinglogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "refinedfocuscrystals",
       "material_key": "refinedfocuscrystals",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "refinementprocesssample",
+      "material_key": "refinementprocesssample",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "residentialdirectory",
+      "material_key": "residentialdirectory",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "rhenium",
@@ -477,9 +1257,19 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "riskassessments",
+      "material_key": "riskassessments",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "ruthenium",
       "material_key": "ruthenium",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "salesrecords",
+      "material_key": "salesrecords",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "salvagedalloys",
@@ -492,14 +1282,49 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "scrambler",
+      "material_key": "scrambler",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "securityexpenses",
+      "material_key": "securityexpenses",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "securityfirmwarepatch",
       "material_key": "securityfirmwarepatch",
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "securityplans",
+      "material_key": "securityplans",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "seedgeneaology",
+      "material_key": "seedgeneaology",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "selenium",
       "material_key": "selenium",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "settlementassaultplans",
+      "material_key": "settlementassaultplans",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "settlementdefenceplans",
+      "material_key": "settlementdefenceplans",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "shareholderinformation",
+      "material_key": "shareholderinformation",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "shielddensityreports",
@@ -517,9 +1342,39 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "shipschematic",
+      "material_key": "shipschematic",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "slushfundlogs",
+      "material_key": "slushfundlogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "smearcampaignplans",
+      "material_key": "smearcampaignplans",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "specialisedlegacyfirmware",
       "material_key": "specialisedlegacyfirmware",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "spectralanalysisdata",
+      "material_key": "spectralanalysisdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "spyware",
+      "material_key": "spyware",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "stellaractivitylogs",
+      "material_key": "stellaractivitylogs",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "strangewakesolutions",
@@ -527,14 +1382,49 @@
       "note": "Alineado con la clave del journal (Extrañas soluciones de estelas)"
     },
     {
+      "alias_key": "suitschematic",
+      "material_key": "suitschematic",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "sulphur",
       "material_key": "sulphur",
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "surveillanceequipment",
+      "material_key": "surveillanceequipment",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "surveilleancelogs",
+      "material_key": "surveilleancelogs",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "syntheticgenome",
+      "material_key": "syntheticgenome",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "syntheticpathogen",
+      "material_key": "syntheticpathogen",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tacticalplans",
+      "material_key": "tacticalplans",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "taggedencryptioncodes",
       "material_key": "taggedencryptioncodes",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "taxrecords",
+      "material_key": "taxrecords",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "technetium",
@@ -617,9 +1507,44 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "titaniumplating",
+      "material_key": "titaniumplating",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "topographicalsurveys",
+      "material_key": "topographicalsurveys",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "transmitter",
+      "material_key": "transmitter",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "travelpermits",
+      "material_key": "travelpermits",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "troopdeploymentrecords",
+      "material_key": "troopdeploymentrecords",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "trueformfossil",
+      "material_key": "trueformfossil",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "tungsten",
       "material_key": "tungsten",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "tungstencarbide",
+      "material_key": "tungstencarbide",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "uncutfocuscrystals",
@@ -630,6 +1555,16 @@
       "alias_key": "unidentifiedscanarchives",
       "material_key": "scanarchives",
       "note": "Alineado con la clave del journal (Archivos de escáner no identificados)"
+    },
+    {
+      "alias_key": "unionmembership",
+      "material_key": "unionmembership",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "universaltranslator",
+      "material_key": "universaltranslator",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "unknowncarapace",
@@ -672,14 +1607,79 @@
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "vaccinationrecords",
+      "material_key": "vaccinationrecords",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "vaccineresearch",
+      "material_key": "vaccineresearch",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "vanadium",
       "material_key": "vanadium",
       "note": "Identidad: FormattedName = clave del journal"
     },
     {
+      "alias_key": "vehicleschematic",
+      "material_key": "vehicleschematic",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "vipsecuritydetail",
+      "material_key": "vipsecuritydetail",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "virologydata",
+      "material_key": "virologydata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "virus",
+      "material_key": "virus",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "viscoelasticpolymer",
+      "material_key": "viscoelasticpolymer",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "visitorregister",
+      "material_key": "visitorregister",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "weaponcomponent",
+      "material_key": "weaponcomponent",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "weaponinventory",
+      "material_key": "weaponinventory",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "weaponschematic",
+      "material_key": "weaponschematic",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "weapontestdata",
+      "material_key": "weapontestdata",
+      "note": "Odyssey: FormattedName = clave del journal"
+    },
+    {
       "alias_key": "wornshieldemitters",
       "material_key": "wornshieldemitters",
       "note": "Identidad: FormattedName = clave del journal"
+    },
+    {
+      "alias_key": "xenodefenceprotocols",
+      "material_key": "xenodefenceprotocols",
+      "note": "Odyssey: FormattedName = clave del journal"
     },
     {
       "alias_key": "yttrium",

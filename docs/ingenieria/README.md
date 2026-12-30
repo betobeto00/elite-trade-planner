@@ -1,7 +1,7 @@
 # Guía de Ingeniería — anexo de Elite Trade Planner
 
-- **Versión:** 0.14 (2026-12-30) — E1–E7, E8.1–E8.3, E8.5 y E8.7–E8.8 implementados; prototipo local y despliegue nube Railway + Supabase
-- **Estado:** E0 aprobada, E1–E7 completados; E8.1 (descuento por `Loadout`), E8.2 (estimación de subida de rangos), E8.3 (orígenes de materiales y enlaces), E8.5 (comparación de builds), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) completados; resto de E8 en backlog ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md). Nube: `https://engineering-api-production-fa725732.up.railway.app` (login por enlace mágico; datos por usuario con RLS).
+- **Versión:** 0.16 (2026-12-30) — E1–E9 implementados; prototipo local y despliegue nube Railway + Supabase
+- **Estado:** E0 aprobada, E1–E9 completados: E8 incluye ingeniería a pie Odyssey (E8.6) y E9 añade seguridad/rate-limiting, eficiencia, eficacia y caché ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md). Nube: `https://engineering-api-production-fa725732.up.railway.app` (login por enlace mágico; datos por usuario con RLS).
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Fuentes de datos](FUENTES_DATOS.md), [Roadmap](ROADMAP.md), [Operaciones](OPERACIONES.md), [Decisiones](../DECISIONES.md), [Informe de referencia](../INGENIERIA_KRATI.md)
 
 ---
@@ -33,6 +33,7 @@ Es la versión calculable y reutilizable del informe [INGENIERIA_KRATI.md](../IN
 - **Exportación y aviso de inventario (E8.7–E8.8):** el Plan permite descargar la lista de materiales en CSV o JSON y muestra un aviso cuando el inventario cubre todos los materiales de la build; si quedan mercancías de desbloqueo manuales, indica cuántas revisar.
 - **Comparación de builds (E8.5):** el Plan permite elegir una segunda build y comparar ambas con el mismo inventario: materiales combinados con faltantes, materiales compartidos o exclusivos e ingenieros únicos, compartidos y desbloqueados.
 - **Orígenes y enlaces de materiales (E8.3):** cada material del Plan muestra sus pistas de origen del catálogo EDEngineer (traducidas al español) y enlaces externos para buscar farmeo y traders; la exportación CSV/JSON incluye el origen. No se usan datos en vivo ni rutas de comercio del MVP.
+- **Perfil CAPI/EDMC (E8.4):** `engineering-sync` acepta `--capi-profile <json>` (o `-` para stdin) para importar la nave actual y su ingeniería desde un perfil CAPI/EDMC y combinarla con los materiales e ingenieros de los journals locales; sin tokens OAuth ni cambios en la API.
 
 ---
 

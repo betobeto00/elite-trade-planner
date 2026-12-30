@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -22,7 +23,7 @@ from app.catalog_loader import CatalogLoadError, ensure_catalog_loaded
 from app.config import DEFAULT_HOST, effective_port, env_value
 from app.db import ensure_db
 from app.errors import ApiError
-from app.security import SecurityMiddleware, setup_logging
+from app.security import SecurityMiddleware, reset_rate_limiter, setup_logging
 
 logger = logging.getLogger("etp.engineering.main")
 
@@ -48,6 +49,7 @@ HTTP_MESSAGES = {
     405: "Método no permitido",
     409: "Conflicto",
     413: "El cuerpo de la solicitud es demasiado grande",
+    429: "Demasiadas solicitudes",
     422: "Solicitud inválida",
     500: "Error interno del servidor",
 }
@@ -56,6 +58,7 @@ HTTP_MESSAGES = {
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     setup_logging()
+    reset_rate_limiter()
     ensure_db()
     try:
         ensure_catalog_loaded()
@@ -82,6 +85,7 @@ def _cors_origins() -> list[str]:
     return origins
 
 
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins(),

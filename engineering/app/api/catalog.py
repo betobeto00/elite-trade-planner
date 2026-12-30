@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import sqlite3
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request, Response
 
 from app import schemas
 from app.catalog_loader import (
@@ -31,6 +33,24 @@ SOURCE_ORDER = {
     "curated_blueprint_aliases": 4,
     "curated_experimental_aliases": 5,
 }
+
+
+def _etag_payload(payload: dict[str, Any]) -> str:
+    encoded = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return '"' + hashlib.sha256(encoded).hexdigest()[:32] + '"'
+
+
+def _cached_catalog_response(
+    request: Request, response: Response, payload: dict[str, Any]
+) -> dict[str, Any] | Response:
+    etag = _etag_payload(payload)
+    headers = {"ETag": etag, "Cache-Control": "private, max-age=60"}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    response.headers.update(headers)
+    return payload
 
 
 def _ordered_status(conn: sqlite3.Connection) -> dict[str, Any]:
@@ -162,8 +182,10 @@ def refresh_catalog(
         return {**_ordered_status(conn), "reloaded": True}
 
 
-@router.get("/materials")
-def list_materials() -> dict[str, Any]:
+@router.get("/materials", response_model=None)
+def list_materials(
+    request: Request, response: Response
+) -> dict[str, Any] | Response:
     ensure_db()
     with connection() as conn:
         rows = conn.execute(
@@ -184,11 +206,13 @@ def list_materials() -> dict[str, Any]:
         }
         for row in rows
     ]
-    return {"materials": materials}
+    return _cached_catalog_response(request, response, {"materials": materials})
 
 
-@router.get("/engineers")
-def list_engineers() -> dict[str, Any]:
+@router.get("/engineers", response_model=None)
+def list_engineers(
+    request: Request, response: Response
+) -> dict[str, Any] | Response:
     ensure_db()
     with connection() as conn:
         snapshot_id = _latest_snapshot_id(conn)
@@ -223,7 +247,7 @@ def list_engineers() -> dict[str, Any]:
                 **_status_payload(state),
             }
         )
-    return {"engineers": engineers}
+    return _cached_catalog_response(request, response, {"engineers": engineers})
 
 
 @router.get("/engineers/{engineer_id}")

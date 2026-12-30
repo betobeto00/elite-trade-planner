@@ -7923,6 +7923,15 @@
       "notes": "FDevIDs outfitting.csv (símbolo en minúsculas)"
     },
     {
+      "item_symbol": "suit",
+      "module_type": "Suit",
+      "display_en": "Suit",
+      "display_es": null,
+      "default_size": null,
+      "default_class": null,
+      "notes": "Odyssey: traje a pie"
+    },
+    {
       "item_symbol": "type6_armour_grade1",
       "module_type": "Armour",
       "display_en": "Lightweight Alloy",
@@ -8416,6 +8425,15 @@
       "default_size": 1,
       "default_class": null,
       "notes": "FDevIDs outfitting.csv (símbolo en minúsculas)"
+    },
+    {
+      "item_symbol": "weapon",
+      "module_type": "Weapon",
+      "display_en": "Weapon",
+      "display_es": null,
+      "default_size": null,
+      "default_class": null,
+      "notes": "Odyssey: arma a pie"
     }
   ]
 }

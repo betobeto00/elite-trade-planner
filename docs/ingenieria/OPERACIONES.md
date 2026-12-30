@@ -1,7 +1,7 @@
 # Operaciones — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.13 (2026-12-30) — runbook del prototipo local y de la nube E7; incluye E8.1–E8.3, E8.5 y E8.7–E8.8
-- **Estado:** E1–E7 implementados (incluye Railway + Supabase, Auth magic link, RLS y agente `engineering-sync`); E8.1 (descuento por `Loadout`), E8.2 (estimación de subida de rangos), E8.3 (orígenes de materiales y enlaces), E8.5 (comparación de builds), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) completados; quedan los puntos 4 y 6 de E8. Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
+- **Versión:** 0.15 (2026-12-30) — runbook del prototipo local y de la nube E7; incluye E8 completa y E9
+- **Estado:** E1–E9 implementados (incluye Railway + Supabase, Auth magic link, RLS, agente `engineering-sync`, ingeniería a pie E8.6 y endurecimiento E9). Rate-limiting configurable: `ETP_RATE_LIMIT_ENABLED` (`0` lo desactiva), `ETP_RATE_LIMIT_PER_MINUTE` (120 por defecto) y `ETP_RATE_LIMIT_HEAVY_PER_MINUTE` (20 por defecto). Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
 - **Relacionados:** [README](README.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Roadmap](ROADMAP.md), [Operaciones del MVP](../OPERACIONES.md)
 
 ---
@@ -82,6 +82,7 @@ $diag.counts.snapshots      # 0
 - **Verificación E8.7–E8.8 (2026-12-30, `:8794` aislado con la build dorada):** «Exportar CSV» y «Exportar JSON» generan archivos con 48 filas/items; con el inventario completo aparece el aviso de materiales cubiertos y la nota de las 6 mercancías de desbloqueo manuales. `npm run lint` (0 errores/0 avisos) y `npm run build` OK.
 - **Verificación E8.5 (2026-12-30, `:8795` aislado con la build dorada y una segunda build):** el selector «Comparar con» muestra la comparación de builds: 41 materiales combinados, 34 faltantes, 25 compartidos, 16 solo en la segunda, 9 ingenieros combinados, 4 compartidos y 2 desbloqueados; las cifras coinciden con la API. `npm run lint` (0 errores/0 avisos) y `npm run build` OK; sin errores de consola.
 - **Verificación E8.3 (2026-12-30, `:8796` aislado con la build dorada):** la tabla de materiales muestra 41 filas con su origen en español y enlaces «Farmear»/«Traders»; la exportación CSV tiene la columna `origen` (48 filas) y el JSON incluye el campo `origen` (48 items). Suite completa **66 tests verdes**, `ruff` y frontend lint/build limpios; sin errores de consola.
+- **Verificación E8.4 (2026-12-30):** `test_e8_capi.py` convierte el perfil CAPI de la build dorada, rechaza perfiles sin nave/módulos y combina el `Loadout` CAPI con materiales e ingenieros del fixture de journals; el payload resultante se importa con `201` en la API local. Suite completa **70 tests verdes**; `ruff check app tests` limpio.
 
 ### 3.2 Primer uso
 
@@ -136,7 +137,7 @@ npm run build
 - **E8.1 (2026-12-30):** backend + UI del descuento opt-in por `Loadout`; suite completa **60 tests verdes**, `ruff check app tests` limpio, frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. Verificación UI del checkbox y estados `satisfied`/`loadout_status` en la sección 3.1.
 - **Hotfix de caché UI (2026-12-30):** `SecurityMiddleware` añade `Cache-Control: no-cache` a la entrada HTML, `public, max-age=31536000, immutable` a `/assets/*` y mantiene `no-store` en `/api/*`; prueba en `test_health.py`. Suite completa **61 tests verdes**; `ruff` y frontend lint/build limpios.
 - **E8.2 (2026-12-30):** backend + UI de la estimación de materiales para subir rangos (`rank_upgrades`, modelo `low_grade`); 4 tests nuevos en `test_e8.py` (helpers, dorado, reducción tras subir rangos/inventario y expansión si baja el rango). Suite completa **65 tests verdes**, `ruff check app tests` limpio, frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. La sección «Materiales para subir rangos» se añadió a la UI; no se verificó en navegador en esta sesión.
-- **Retomar desarrollo:** E8.1, hotfix de caché, E8.2, E8.3, E8.5, E8.7 y E8.8 cerrados; quedan los puntos 4 y 6 de E8 en [ROADMAP](ROADMAP.md).
+- **Retomar desarrollo:** E8.1, hotfix de caché, E8.2, E8.3, E8.4, E8.5, E8.7 y E8.8 cerrados; queda el punto 6 de E8 en [ROADMAP](ROADMAP.md).
 
 ### 5.1 Checklist de aceptación del prototipo local (Requisitos §7)
 
@@ -214,7 +215,8 @@ Logs en `%LOCALAPPDATA%\EliteTradePlanner\engineering\logs\`; no deben contener 
 - Instalado en el venv con `pip install -e .` (entry point `engineering-sync`; también `.venv/Scripts/python -m app.scripts.sync_agent`).
 - Lee `Journal*.log` en solo lectura (`Materials`, `EngineerProgress`, `Loadout`), construye el payload y llama a `POST {api}/api/sync/commander` con `Authorization: Bearer <SYNC_TOKEN>`.
 - Configuración por entorno o flags: `ETP_SYNC_URL` / `--api-url` (por defecto `http://127.0.0.1:8788`), `ETP_SYNC_TOKEN` / `--token`, `ETP_JOURNAL_DIR` / `--journal-dir` (si falta, usa `config.json`). No necesita claves de Supabase.
-- Uso manual antes de consultar la guía: `ETP_SYNC_URL=https://engineering-api-production-fa725732.up.railway.app ETP_SYNC_TOKEN=<token> engineering-sync`. Programar con el Programador de tareas de Windows tras jugar o ejecutar a mano.
+- Perfil CAPI/EDMC opcional: `--capi-profile <ruta>` (o `-` para leer JSON por stdin; env `ETP_CAPI_PROFILE`). El perfil (`/profile` de Frontier o un `cmdr_data` de EDMC guardado como JSON) sustituye el `Loadout` de los journals; los materiales e ingenieros siguen saliendo de los journals locales. No se leen tokens OAuth ni se llama a Frontier.
+- Uso manual antes de consultar la guía: `ETP_SYNC_URL=https://engineering-api-production-fa725732.up.railway.app ETP_SYNC_TOKEN=<token> engineering-sync`. Con CAPI: añadir `--capi-profile perfil.json` (o `Get-Content perfil.json -Raw | engineering-sync --capi-profile -`). Programar con el Programador de tareas de Windows tras jugar o ejecutar a mano.
 - El agente guarda el snapshot con `source=api` y `journal_dir=null`; la nube nunca lee journals locales. El usuario asociado es `SYNC_USER_ID`; un token incorrecto devuelve `401`.
 
 ### 9.4 Operación y backups

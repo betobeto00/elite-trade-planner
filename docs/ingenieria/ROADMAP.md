@@ -1,7 +1,7 @@
 # Roadmap — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.14 (2026-12-30)
-- **Estado:** E0 aprobada, E1–E7 completados; E8.1 (descuento por `Loadout`), E8.2 (estimación de subida de rangos), E8.3 (orígenes de materiales y enlaces), E8.5 (comparación de builds), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) completados; quedan los puntos 4 y 6 de E8 en backlog
+- **Versión:** 0.16 (2026-12-30)
+- **Estado:** E0 aprobada, E1–E7, E8 (incluida E8.6 de ingeniería a pie) y E9 (seguridad, rate-limiting, eficiencia, eficacia y caché) completados
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Operaciones](OPERACIONES.md), [Roadmap del MVP](../ROADMAP.md)
 
 ---
@@ -18,14 +18,33 @@
 | E5 | Estado del comandante + UI local | Completado 2026-12-29 | Lector de journals/upload, endpoints de comandante y ajustes, UI import/plan/comandante/ajustes; 6 tests nuevos (36 en total) |
 | E6 | Endurecimiento del prototipo local | Completado 2026-12-29 | Límites, validación estricta, last_error en diagnósticos, logs redactados, fixture anonimizada, pruebas de retención/rendimiento y checklist §7; 5 tests nuevos (41 en total) |
 | E7 | Nube: Railway + Supabase | Completado 2026-12-29 | Postgres/RLS, Auth magic link, Railway + Dockerfile, agente `engineering-sync`; 12 tests nuevos (53 en total) |
-| E8 | Mejoras post-prototype | En curso (E8.1–E8.3, E8.5, E8.7–E8.8 completados 2026-12-30) | Descuento por `Loadout` (E8.1), estimación de subida de rangos (E8.2), orígenes de materiales y enlaces (E8.3), comparación de builds (E8.5), exportación CSV/JSON (E8.7) y alerta de inventario completo (E8.8); quedan puntos 4 y 6: EDMC/CAPI e ingeniería a pie |
+| E8 | Mejoras post-prototype | Completado 2026-12-30 | Descuento por `Loadout` (E8.1), rangos (E8.2), orígenes (E8.3), perfil CAPI/EDMC (E8.4), comparación de builds (E8.5), ingeniería a pie Odyssey (E8.6), exportación CSV/JSON (E8.7) y alerta de inventario completo (E8.8) |
+| E9 | Seguridad, rate-limiting, eficiencia, eficacia y caché | Completado 2026-12-30 | Rate-limiting por cliente y bucket, cabeceras de tiempo, gzip, índices SQL 002 y ETag/caché en catálogo; 4 tests nuevos (76 en total) |
 
 ---
 
 ## Estado de traspaso (handoff) — 2026-12-30
 
-**Última fase cerrada:** E8.3 (orígenes de materiales y enlaces a farmeo/traders, 2026-12-30). **Siguiente trabajo:** puntos 4 y 6 de E8 en backlog.
+**Última fase cerrada:** E9 (seguridad, rate-limiting, eficiencia, eficacia y caché) y E8.6 (ingeniería a pie Odyssey), 2026-12-30. **Siguiente trabajo:** sin fases abiertas; verificar despliegue de E8.4/E8.6/E9 en Railway.
 
+- **Código E9 implementado:**
+  - `engineering/app/security.py`: rate-limiting por ventana deslizante de 60 s por cliente (`X-Forwarded-For` o IP) y bucket (`api` 120/min; `heavy` 20/min para importar builds, refrescar comandante/catálogo y auth). Responde `429 RATE_LIMITED` con `Retry-After`; se reinicia al arrancar y se puede desactivar con `ETP_RATE_LIMIT_ENABLED=0` o ajustar con `ETP_RATE_LIMIT_PER_MINUTE` / `ETP_RATE_LIMIT_HEAVY_PER_MINUTE`. Añade `X-Response-Time-Ms` a las respuestas.
+  - `engineering/app/main.py`: `GZipMiddleware` (respuestas ≥ 1 KB) dentro de `SecurityMiddleware`; mapeo HTTP 429.
+  - `engineering/migrations/002_e9_indexes.sql` y `migrations_postgres/002_e9_indexes.sql`: índices para pares blueprint/experimental‑ingeniero, requisitos/referidos, materiales por tipo, builds/plan y tablas de snapshot.
+  - `engineering/app/api/catalog.py`: `GET /api/materials` y `GET /api/engineers` devuelven `ETag` y `Cache-Control: private, max-age=60`, con `304` si `If-None-Match` coincide; el resto de `/api/*` sigue `no-store` y `/assets/*` inmutable.
+  - `engineering/tests/test_e9.py`: 4 tests nuevos (límite general y pesado, desactivación, ETag/304/gzip/cabeceras e índices). Suite completa **76 tests**.
+- **Verificación E9:** `.venv/Scripts/python -m pytest tests -q` → **76 tests verdes**; `ruff check app tests` limpio. Sin cambios de contrato rompedores ni de frontend; la UI consume los mismos endpoints.
+- **Código E8.6 implementado:**
+  - `engineering/app/catalog_loader.py`: carga `OdysseyIngredient` como materiales existentes (`Group=Data` → `encoded`; resto → `manufactured`, sin migración de esquema), tolera el `FormattedName` duplicado `virologydata` y da origen genérico a los 6 consumibles sin `OriginDetails`. Las 34 filas `Suit`/`Weapon` con `Grade=None` se cargan como blueprints `domain='on_foot'`, grado 1; se siguen excluyendo las filas `@Merchant`, `Unlock`, `Guardian` y `Human`.
+  - `engineering/data/`: 200 alias Odyssey en `material_aliases.json`, 9 ingenieros a pie en `engineers.json` (`needs_review=true`, sin sistema/estación verificados) y dos mappings `suit`/`weapon` en `modules.json`. Total: 339 materiales (28/147/164), 194 blueprints (160 nave + 34 a pie), 820 grados, 34 ingenieros, 63 requisitos, 937 mappings, 177 materiales usados.
+  - `engineering/app/services/engineer_choice.py` y `planner.py`: la elegibilidad filtra por el `domain` del blueprint, de modo que las builds a pie eligen solo entre los 9 ingenieros a pie y las de nave entre los 25 de nave. Las builds normalizadas a pie usan `item_symbol` `suit`/`weapon` y se planifican con el motor existente (sin descuento por `Loadout` de nave).
+  - `engineering/tests/test_e8_on_foot.py`: 2 tests nuevos (catálogo a pie y plan de traje/arma con ingenieros y materiales Odyssey); conteos y `engineer_id` de ingenieros a pie actualizados en el resto de tests.
+- **Verificación E8.6:** incluida en la suite de **76 tests verdes** y `ruff` limpio; sin cambios de frontend.
+- **Código E8.4 implementado:**
+  - `engineering/app/sources/capi.py`: convierte un perfil CAPI de Frontier o un `cmdr_data` de EDMC (JSON, con o sin envoltorio `data`/`profile`) en un evento `Loadout` de journal: nave, identificador, nombre, módulos y su ingeniería (`recipeName`, `recipeLevel`, `engineerName`/`engineerId` y `specialModifications`). Valida que haya nave y módulos; no usa tokens OAuth ni llamadas a red.
+  - `engineering/app/scripts/sync_agent.py`: nueva opción `--capi-profile <ruta>` (o `-` para stdin; env `ETP_CAPI_PROFILE`) que sustituye el `Loadout` de los journals por el del perfil CAPI y conserva los materiales e ingenieros leídos de los journals locales. El payload enviado a `POST /api/sync/commander` no cambia de formato; el backend sigue sin leer archivos locales.
+  - `engineering/tests/test_e8_capi.py`: 4 tests nuevos (conversión del loadout dorado y resolución con el parser de journals, nave desde `ships` y errores/experimental, combinación con journals y envío a `/api/commander/import`, y CLI con `--capi-profile`). Suite completa **70 tests**.
+- **Verificación E8.4:** `.venv/Scripts/python -m pytest tests -q` → **70 tests verdes**; `ruff check app tests` limpio. No hay cambios de frontend ni de contrato API; el prototipo local y el plugin EDMC del MVP quedan intactos.
 - **Código E8.3 implementado:**
   - Backend: `materials.origin_notes` (de `OriginDetails` de EDEngineer) se expone en `GET /api/materials` y en los totales de `materials.totals`, `unlock_materials.totals` y `rank_upgrades.totals` del plan. Sin llamadas de red ni datos en vivo.
   - Frontend (`engineering/frontend/src/App.tsx` y `App.css`): columnas «Origen y enlaces» en las tablas de materiales de ingeniería, desbloqueo y subida de rangos, con los orígenes de EDEngineer traducidos al español y enlaces externos «Farmear» (búsqueda web del material) y «Traders» (estaciones de Inara). La exportación CSV/JSON incluye el campo `origen`.
@@ -56,7 +75,7 @@
   - `engineering/tests/test_e8.py`: 5 tests (plan base intacto, descuento completo, grado parcial y discrepancias de blueprint/experimental, `Loadout` ausente, nave distinta). `test_plan.py` actualizado con el contrato dorado por defecto.
 - **Verificación E8.1:** `.venv/Scripts/python -m pytest tests -q` → **60 tests verdes**; `ruff check app tests` limpio; frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. Verificación UI en `:8793` aislado con el journal fixture y la build dorada: checkbox desmarcado → `Loadout no usado` y plan base 4/9 directos/totales, 33 faltantes; marcado → `Loadout aplicado`, 9 módulos `satisfied`, 0 ingenieros y 0 materiales, sin errores de consola.
 - **Hotfix de caché UI (2026-12-30):** entrada HTML con `Cache-Control: no-cache`, `/assets/*` immutable y `/api/*` `no-store`; suite **61 tests verdes**. Corrige que tras desplegar el navegador reutilizara la UI anterior (checkbox E8.1 ausente hasta refresco forzado).
-- **Pendiente E8:** puntos 4 y 6 (EDMC/CAPI, ingeniería a pie). E7 sin cambios pendientes.
+- **Pendiente E8:** punto 6 (ingeniería a pie). E7 sin cambios pendientes.
 
 ---
 
@@ -258,11 +277,23 @@
 1. **Completado 2026-12-30 (E8.1):** descuento opt-in de grados y experimental ya aplicados en la nave activa comparando la build con `Loadout` (`use_loadout=true`, plan desde `current_grade`); por defecto el plan sigue desde G1.
 2. **Completado 2026-12-30 (E8.2):** estimación de materiales para subir rangos de ingenieros desde rango actual (tiradas a rango bajo, modelo `low_grade`), separada en `rank_upgrades`; 4 tests nuevos (65 en total).
 3. **Completado 2026-12-30 (E8.3):** orígenes de materiales de EDEngineer traducidos en las tablas del Plan y en la exportación, con enlaces externos a farmeo y traders; sin integración con rutas del MVP porque no aportan materiales de ingeniería.
-4. Importación directa desde EDMC/CAPI o extensión del plugin `EliteTradeBridge` (modo nube).
+4. **Completado 2026-12-30 (E8.4):** importación directa de un perfil CAPI/EDMC JSON con `engineering-sync --capi-profile`, combinada con los materiales e ingenieros de los journals locales.
 5. **Completado 2026-12-30 (E8.5):** múltiples builds y comparación en el Plan (materiales combinados y ingenieros únicos de dos builds con el mismo inventario).
-6. Ingeniería a pie (Odyssey): requiere cargar filas `Suit`/`Weapon` con `domain='on_foot'`, ingenieros a pie (9) y sus alias/recetas; el esquema ya reserva la columna `domain`.
+6. **Completado 2026-12-30 (E8.6):** ingeniería a pie (Odyssey): 34 modificaciones `Suit`/`Weapon` con `domain='on_foot'` y grado 1, 9 ingenieros a pie, 200 materiales Odyssey y planificación con builds normalizadas a pie.
 7. **Completado 2026-12-30 (E8.7):** exportación de la lista de materiales (ingeniería, desbloqueo y subida de rangos) a CSV/JSON desde la UI.
 8. **Completado 2026-12-30 (E8.8):** aviso cuando el inventario cubre todos los materiales de la build (con nota aparte si quedan mercancías de desbloqueo manuales).
+
+---
+
+## E9 — Seguridad, rate-limiting, eficiencia, eficacia y caché (completado 2026-12-30)
+
+- **Seguridad:** se mantienen loopback/Host confiable, CSP y cabeceras, límite de cuerpo (8 MB), CORS, auth nube y logs; se añade rate-limiting por cliente y bucket con `429 RATE_LIMITED` + `Retry-After`.
+- **Rate-limiting:** ventana deslizante de 60 s; 120 req/min general y 20 req/min pesado (importar builds, refrescar comandante/catálogo, auth). Configurable por entorno; desactivable con `ETP_RATE_LIMIT_ENABLED=0`.
+- **Eficiencia:** compresión gzip (≥ 1 KB), cabecera `X-Response-Time-Ms` y migración `002` con índices para consultas de plan, catálogo y comandante en SQLite y Postgres.
+- **Eficacia:** respuestas deterministas para límite (`429`), caché condicional (`ETag`/`304`) y pruebas de regresión de los límites y la caché.
+- **Caché:** `GET /api/materials` y `GET /api/engineers` con `ETag` y `Cache-Control: private, max-age=60`; estáticos `/assets/*` inmutables; resto de API `no-store`.
+
+**Criterio de salida:** suite sin red en verde (76 tests), `ruff` limpio y comportamiento verificado por tests de rate-limit, cabeceras, gzip, ETag/304 e índices.
 
 ---
 

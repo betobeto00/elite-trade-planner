@@ -500,7 +500,7 @@ def test_material_origins_exposed_in_catalog_and_plan(client: TestClient) -> Non
     catalog = client.get("/api/materials")
     assert catalog.status_code == 200
     catalog_materials = catalog.json()["materials"]
-    assert len(catalog_materials) == 139
+    assert len(catalog_materials) == 339
     assert all(row["origin_notes"] for row in catalog_materials)
 
     plan = client.get("/api/builds/1/plan").json()

@@ -1,7 +1,7 @@
 # Fuentes de datos — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.5 (2026-12-30) — snapshot EDEngineer/curaduría E2, consumidores E3 y orígenes de materiales E8.3 implementados
-- **Estado:** descarga reproducible, snapshot fijado y catálogo curado en E2 (`engineering/data/`); formatos de build importables en E3
+- **Versión:** 0.7 (2026-12-30) — snapshot EDEngineer/curaduría E2, consumidores E3, orígenes E8.3, perfil CAPI/EDMC E8.4 e ingeniería a pie E8.6 implementados
+- **Estado:** descarga reproducible, snapshot fijado y catálogo curado en E2 (`engineering/data/`); formatos de build importables en E3. E8.6: se aceptan `OdysseyIngredient` (200 claves únicas; `Group=Data` → `encoded`, resto → `manufactured`) y las 34 filas `Suit`/`Weapon` sin grado de ingenieros a pie como blueprints `domain='on_foot'` grado 1; se excluyen las filas `@Merchant`, `Unlock`, `Guardian` y `Human`.
 - **Relacionados:** [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md), [Requisitos](REQUISITOS.md)
 
 ---
@@ -16,6 +16,7 @@
 | Mapeo artículo → tipo de módulo | Curación a partir de símbolos de journal/EDSY y datos de FDev/EDSY | JSON curado (`modules.json`) | Datos factuales; citar origen | Normalización de builds |
 | Builds | Enlace EDSY, SLEF, journal `Loadout` | URL gzip+base64url / JSON | Entrada del usuario | Importación |
 | Estado del comandante | Journals locales (`Materials`, `EngineerProgress`, `Loadout`) | JSONL | Datos locales del usuario | Inventario, ingenieros, nave |
+| Perfil CAPI/EDMC (nave actual) | Perfil `/profile` de Frontier obtenido por EDMC o archivo JSON equivalente | JSON | Datos de la cuenta del usuario; sin tokens | `Loadout` opcional al sincronizar (E8.4) |
 | Nombres en español | `Name_Localised` de los journals / localización del juego | Texto | Datos locales | Solo presentación |
 
 ---

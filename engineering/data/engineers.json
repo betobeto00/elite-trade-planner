@@ -166,6 +166,29 @@
       "verified_at": "2026-12-29"
     },
     {
+      "id": "domino-green",
+      "ed_id": 300406,
+      "edengineer_name": "Domino Green",
+      "display_name": "Domino Green",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
+    },
+    {
       "id": "elvira-martuuk",
       "ed_id": 300160,
       "edengineer_name": "Elvira Martuuk",
@@ -287,6 +310,52 @@
       "verified_at": "2026-12-29"
     },
     {
+      "id": "hero-ferrari",
+      "ed_id": 300401,
+      "edengineer_name": "Hero Ferrari",
+      "display_name": "Hero Ferrari",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "jude-navarro",
+      "ed_id": 300402,
+      "edengineer_name": "Jude Navarro",
+      "display_name": "Jude Navarro",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
+    },
+    {
       "id": "juri-ishmaak",
       "ed_id": 300250,
       "edengineer_name": "Juri Ishmaak",
@@ -319,6 +388,29 @@
       ],
       "source_url": "https://edfieldmanual.com/wiki/Unlocking_Juri_Ishmaak",
       "verified_at": "2026-12-29"
+    },
+    {
+      "id": "kit-fowler",
+      "ed_id": 300404,
+      "edengineer_name": "Kit Fowler",
+      "display_name": "Kit Fowler",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
     },
     {
       "id": "lei-cheung",
@@ -511,6 +603,29 @@
       "verified_at": "2026-12-29"
     },
     {
+      "id": "oden-geiger",
+      "ed_id": 300408,
+      "edengineer_name": "Oden Geiger",
+      "display_name": "Oden Geiger",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
+    },
+    {
       "id": "petra-olmanova",
       "ed_id": 300130,
       "edengineer_name": "Petra Olmanova",
@@ -635,6 +750,29 @@
       ],
       "source_url": "https://edfieldmanual.com/wiki/Unlocking_Selene_Jean",
       "verified_at": "2026-12-29"
+    },
+    {
+      "id": "terra-velasquez",
+      "ed_id": 300407,
+      "edengineer_name": "Terra Velasquez",
+      "display_name": "Terra Velasquez",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
     },
     {
       "id": "the-dweller",
@@ -772,6 +910,75 @@
       ],
       "source_url": "https://edfieldmanual.com/wiki/Unlocking_Tod_McQuinn",
       "verified_at": "2026-12-29"
+    },
+    {
+      "id": "uma-laszlo",
+      "ed_id": 300405,
+      "edengineer_name": "Uma Laszlo",
+      "display_name": "Uma Laszlo",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "wellington-beck",
+      "ed_id": 300403,
+      "edengineer_name": "Wellington Beck",
+      "display_name": "Wellington Beck",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "yarden-bond",
+      "ed_id": 300409,
+      "edengineer_name": "Yarden Bond",
+      "display_name": "Yarden Bond",
+      "journal_name": null,
+      "system": null,
+      "station": null,
+      "region": "bubble",
+      "domain": "on_foot",
+      "discovered": "Ingeniero Odyssey (a pie)",
+      "needs_review": true,
+      "requirements": [
+        {
+          "kind": "other",
+          "auto_detectable": false,
+          "value": "Desbloqueo a pie",
+          "notes": "Consultar requisitos de desbloqueo en la fuente antes de planificar."
+        }
+      ],
+      "source_url": "https://github.com/msarilar/EDEngineer",
+      "verified_at": "2026-12-30"
     },
     {
       "id": "zacariah-nemo",

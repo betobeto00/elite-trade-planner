@@ -338,14 +338,14 @@ def test_commander_refresh_endpoint_materials_and_settings(
             "in_catalog": True,
         },
         {
-            "engineer_id": None,
+            "engineer_id": "hero-ferrari",
             "ed_id": 400003,
             "name": "Hero Ferrari",
             "status": "unlocked",
             "rank": 5,
             "rank_progress": 50.0,
             "raw_progress": "Unlocked",
-            "in_catalog": False,
+            "in_catalog": True,
         },
     ]
 

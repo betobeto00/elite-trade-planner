@@ -1,7 +1,7 @@
 # Requisitos — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.6 (2026-12-30) — requisitos revisados; E1–E7, E8.1–E8.3, E8.5 y E8.7–E8.8 implementados
-- **Estado:** especificación revisada; E8.2 (estimación de subida de rangos), E8.3 (orígenes de materiales y enlaces), E8.5 (comparación de builds), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) implementadas; resto de E8 en backlog
+- **Versión:** 0.8 (2026-12-30) — requisitos revisados; E1–E9 implementados
+- **Estado:** especificación revisada; E8 completa (incluida ingeniería a pie E8.6) y E9 (rate-limiting, cabeceras de tiempo, gzip, índices y caché ETag) implementadas.
 - **Relacionados:** [README del módulo](README.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Fuentes](FUENTES_DATOS.md), [Roadmap](ROADMAP.md)
 
 ---
@@ -135,6 +135,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
   - `Loadout`: último loadout activo (última nave usada), con `Ship`/`ShipType`, `ShipIdent`, `ShipName`, modules y `Engineering`.
   - Timestamps de cada snapshot y del último evento relevante.
 - Soportar además **importación manual de snapshots JSON** (p. ej. `Materials`, `EngineerProgress`, `Loadout` pegados o subidos) para pruebas y portabilidad; en prototipo local ambos caminos son válidos.
+- En la nube, el agente `engineering-sync` puede recibir opcionalmente un perfil CAPI/EDMC JSON (`--capi-profile`) para usar su `Loadout` junto con los materiales e ingenieros de los journals locales; no se manejan tokens OAuth ni se llama a Frontier (E8.4).
 - Exponer estado derivado: materiales (solo los presentes en journal; el resto se asume 0), ingenieros, nave activa. Si no hay datos, indicar "sin datos" y no inventar valores.
 - La UI muestra la antigüedad de cada dato; recalcular el plan al refrescar.
 
@@ -256,6 +257,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 11. E8.7–E8.8: la exportación CSV/JSON incluye los materiales de ingeniería, desbloqueo y subida de rangos (48 items en el caso dorado); con inventario que cubre todos los materiales del plan se muestra el aviso de inventario completo (y la nota de mercancías manuales si las hay).
 12. E8.5: con dos builds y el mismo snapshot, la comparación suma las cantidades de ambas y las descuenta una sola vez del inventario; en el caso de prueba con la build dorada y una segunda build muestra 41 materiales combinados, 34 faltantes, 25 compartidos, 16 exclusivos de la segunda y 9 ingenieros combinados (4 compartidos).
 13. E8.3: todos los materiales del catálogo tienen `origin_notes`; el Plan y la exportación CSV/JSON muestran el origen traducido del material (p. ej. Arsenic: «Prospección en superficie · Minería · Recompensa de misión») y enlaces externos de farmeo y traders, sin hacer peticiones de red desde el backend.
+14. E8.4: un perfil CAPI/EDMC válido se convierte en un `Loadout` (nave, módulos y su ingeniería); el agente lo combina con materiales e ingenieros de los journals y el payload importado conserva ambos datos. Perfiles sin nave o sin módulos se rechazan con un error claro.
 
 ---
 

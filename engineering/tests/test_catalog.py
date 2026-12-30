@@ -19,13 +19,13 @@ from app.scripts import refresh_catalog
 def test_seed_integrity_counts_and_classification() -> None:
     seed = load_seed()
 
-    assert len(seed.materials) == 139
+    assert len(seed.materials) == 339
     assert Counter(row["kind"] for row in seed.materials) == {
         "raw": 28,
-        "manufactured": 64,
-        "encoded": 47,
+        "manufactured": 147,
+        "encoded": 164,
     }
-    assert len(seed.material_aliases) == 139
+    assert len(seed.material_aliases) == 339
     non_identity = {
         row["alias_key"]: row["material_key"]
         for row in seed.material_aliases
@@ -36,17 +36,17 @@ def test_seed_integrity_counts_and_classification() -> None:
     assert non_identity["strangewakesolutions"] == "wakesolutions"
     assert non_identity["peculiarshieldfrequencydata"] == "shieldfrequencydata"
 
-    assert len(seed.blueprints) == 160
-    assert len(seed.blueprint_grades) == 786
+    assert len(seed.blueprints) == 194
+    assert len(seed.blueprint_grades) == 820
     assert len(seed.experimentals) == 154
-    assert len(seed.blueprint_engineers) == 550
+    assert len(seed.blueprint_engineers) == 609
     assert len(seed.experimental_engineers) == 510
-    assert len(seed.blueprint_ingredients) == 1885
+    assert len(seed.blueprint_ingredients) == 2044
     assert len(seed.experimental_ingredients) == 508
     used = {row["material_key"] for row in seed.blueprint_ingredients} | {
         row["material_key"] for row in seed.experimental_ingredients
     }
-    assert len(used) == 104
+    assert len(used) == 177
     assert used <= seed.material_keys
 
     blueprint_ids = [row["id"] for row in seed.blueprints]
@@ -57,15 +57,15 @@ def test_seed_integrity_counts_and_classification() -> None:
     assert "multi-cannon-overcharged-weapon" in blueprint_ids
     assert "multi-cannon-auto-loader" in experimental_ids
 
-    assert len(seed.engineers) == 25
-    assert len(seed.engineer_requirements) == 54
+    assert len(seed.engineers) == 34
+    assert len(seed.engineer_requirements) == 63
     assert len(seed.engineer_referrals) == 20
     assert seed.warnings == []
-    assert len(seed.module_mappings) == 935
+    assert len(seed.module_mappings) == 937
     catalog_types = {row["module_type"] for row in seed.blueprints} | {
         row["module_type"] for row in seed.experimentals
     }
-    assert len(catalog_types) == 38
+    assert len(catalog_types) == 40
     assert catalog_types <= {row["module_type"] for row in seed.module_mappings}
     assert len(seed.catalog_sha256) == 64
 
@@ -130,12 +130,12 @@ def test_catalog_status_and_materials_endpoints(client: TestClient) -> None:
     assert status_response.status_code == 200
     status = status_response.json()
     assert status["counts"] == {
-        "materials": 139,
-        "blueprints": 160,
-        "blueprint_grades": 786,
+        "materials": 339,
+        "blueprints": 194,
+        "blueprint_grades": 820,
         "experimentals": 154,
-        "engineers": 25,
-        "module_mappings": 935,
+        "engineers": 34,
+        "module_mappings": 937,
     }
     assert status["warnings"] == []
     assert status["catalog_version"] == "2026-12-29"
@@ -149,11 +149,11 @@ def test_catalog_status_and_materials_endpoints(client: TestClient) -> None:
     materials_response = client.get("/api/materials")
     assert materials_response.status_code == 200
     materials = materials_response.json()["materials"]
-    assert len(materials) == 139
+    assert len(materials) == 339
     assert Counter(row["kind"] for row in materials) == {
         "raw": 28,
-        "manufactured": 64,
-        "encoded": 47,
+        "manufactured": 147,
+        "encoded": 164,
     }
     sample = next(row for row in materials if row["key"] == "scandatabanks")
     assert sample == {
@@ -173,7 +173,7 @@ def test_engineers_list_detail_and_snapshot_inventory(client: TestClient) -> Non
     listing = client.get("/api/engineers")
     assert listing.status_code == 200
     engineers = listing.json()["engineers"]
-    assert len(engineers) == 25
+    assert len(engineers) == 34
     ram = next(row for row in engineers if row["id"] == "ram-tah")
     assert ram["status"] == "unknown"
     assert ram["rank"] is None
@@ -261,7 +261,7 @@ def test_catalog_refresh_endpoint_and_body_validation(client: TestClient) -> Non
         assert response.status_code == 200
         body = response.json()
         assert body["reloaded"] is True
-        assert body["counts"]["blueprints"] == 160
+        assert body["counts"]["blueprints"] == 194
         assert body["counts"]["experimentals"] == 154
 
     invalid = client.post("/api/catalog/refresh", json={"source": "remote"})
@@ -306,7 +306,7 @@ def test_catalog_refresh_conflict_aborts_without_changes(
     assert "multi-cannon-overcharged-weapon" in error["details"]["missing_ids"]
 
     status = client.get("/api/catalog/status").json()
-    assert status["counts"]["blueprints"] == 160
+    assert status["counts"]["blueprints"] == 194
     with db.connection() as conn:
         row = conn.execute(
             "SELECT blueprint_id FROM build_modules WHERE build_id = ?", (build_id,)
@@ -364,4 +364,4 @@ def test_refresh_catalog_invalid_seed_returns_controlled_error(
 def test_refresh_catalog_script_reloads_bundled_seed(client: TestClient) -> None:
     assert refresh_catalog.main(["--data-dir", str(catalog_loader.DEFAULT_DATA_DIR)]) == 0
     status = client.get("/api/catalog/status").json()
-    assert status["counts"]["materials"] == 139
+    assert status["counts"]["materials"] == 339

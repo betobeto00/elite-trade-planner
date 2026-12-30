@@ -22,9 +22,9 @@ def test_health_creates_runtime_and_reports_loaded_catalog(
     assert body["db"] == "ok"
     assert body["catalog"] == {
         "loaded": True,
-        "blueprints": 160,
-        "engineers": 25,
-        "materials": 139,
+        "blueprints": 194,
+        "engineers": 34,
+        "materials": 339,
     }
     assert set(body["journal_dir"]) == {"path", "configured", "readable"}
     assert body["journal_dir"]["configured"] is True
@@ -96,9 +96,9 @@ def test_diagnostics_reports_counts_and_effective_settings(
     health = client.get("/api/health").json()
     assert health["catalog"] == {
         "loaded": True,
-        "blueprints": 160,
-        "engineers": 25,
-        "materials": 139,
+        "blueprints": 194,
+        "engineers": 34,
+        "materials": 339,
     }
     assert health["journal_dir"] == {
         "path": str(journal_dir),
@@ -110,7 +110,7 @@ def test_diagnostics_reports_counts_and_effective_settings(
     assert response.status_code == 200
     body = response.json()
     assert body["db"] == {"status": "ok", "schema_version": "1"}
-    assert body["counts"]["materials"] == 139
+    assert body["counts"]["materials"] == 339
     assert body["counts"]["builds"] == 0
     assert body["counts"]["snapshots"] == 0
     assert body["catalog"]["loaded"] is True

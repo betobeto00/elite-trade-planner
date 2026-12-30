@@ -1,7 +1,7 @@
 # Arquitectura — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.11 (2026-12-30) — E1–E7, E8.1–E8.3, E8.5 y E8.7–E8.8 implementados; prototipo local y nube Railway + Supabase
-- **Estado:** E1–E7 completados; E8.1 (descuento por `Loadout`), E8.2 (estimación de subida de rangos), E8.3 (orígenes de materiales y enlaces), E8.5 (comparación de builds), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) completados; resto de E8 en backlog
+- **Versión:** 0.13 (2026-12-30) — E1–E9 implementados; prototipo local y nube Railway + Supabase
+- **Estado:** E1–E9 completados. E8 incluye ingeniería a pie Odyssey (E8.6); E9 añade rate-limiting por cliente/bucket, `X-Response-Time-Ms`, gzip, índices SQL 002 y ETag/caché en catálogo.
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Decisiones](../DECISIONES.md)
 
 ---
@@ -152,7 +152,7 @@ Elite/
 - Solo lectura (`open(..., "r")`); nunca modifica ni mueve archivos; tolera líneas corruptas y archivos parciales.
 - Estrategia de eficiencia: buscar primero por fecha de modificación descendente y detenerse cuando ya se tienen los últimos eventos; para `EngineerProgress` acumular desde los archivos suficientes hasta cubrir a todos los ingenieros (o escanear todos si son pocos MB).
 - Salida: `CommanderSnapshot{materials_at, engineers_at, loadout_at, materials, engineers, loadout}`.
-- **No** usa EDMC ni CAPI en el prototipo.
+- El prototipo local **no** usa EDMC ni CAPI. En la nube, el agente `engineering-sync` puede importar opcionalmente un perfil CAPI/EDMC JSON (`app/sources/capi.py`, `--capi-profile`) para sustituir el `Loadout` manteniendo los materiales e ingenieros de los journals.
 
 ### 4.4 Catálogo (`services/catalog_loader.py`, `data/`)
 
@@ -253,9 +253,9 @@ flowchart LR
 - **Acceso a datos:** `app/db.py` mantiene SQLite en local y usa `psycopg` en nube. Cada conexión de usuario hace `SET ROLE authenticated` y fija `request.jwt.claims` con el `sub`, de modo que RLS filtra automáticamente. Las migraciones y el seed usan la conexión de propietario. El seed se carga en bloque con `executemany`.
 - **Auth:** Supabase Auth por enlace mágico con registro público deshabilitado y un solo usuario permitido. El frontend no usa `supabase-js`: llama a `/auth/v1/otp` y `/auth/v1/token` por REST, guarda la sesión en `localStorage` y envía `Authorization`. El backend valida cada JWT contra `GET /auth/v1/user` con la `SUPABASE_ANON_KEY` en una dependencia asíncrona (`require_user`) que propaga el contexto RLS al endpoint.
 - **Hosting:** Railway sirve FastAPI + frontend estático desde un `Dockerfile` multi-stage (Node 24 + Python 3.13, `uvicorn` en `0.0.0.0:$PORT`). Variables: `ETP_CLOUD_MODE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `SYNC_TOKEN`, `SYNC_USER_ID`, `APP_BASE_URL`, `ALLOWED_ORIGINS`. TLS y dominio gestionados por Railway.
-- **Sync local:** agente `engineering-sync` (`app/scripts/sync_agent.py`) que lee `Materials`, `EngineerProgress` y `Loadout` de los journals y los envía a `POST /api/sync/commander` con `Authorization: Bearer <SYNC_TOKEN>` y usuario `SYNC_USER_ID` (sin claves Supabase). La nube no lee journals locales.
+- **Sync local:** agente `engineering-sync` (`app/scripts/sync_agent.py`) que lee `Materials`, `EngineerProgress` y `Loadout` de los journals y los envía a `POST /api/sync/commander` con `Authorization: Bearer <SYNC_TOKEN>` y usuario `SYNC_USER_ID` (sin claves Supabase). La nube no lee journals locales. Con `--capi-profile`, `app/sources/capi.py` convierte un perfil CAPI/EDMC en un evento `Loadout` y el agente lo combina con los datos de los journals antes de enviar el payload (E8.4).
 - **Seguridad nube:** CORS restringido con `ALLOWED_ORIGINS` y cabecera `Authorization`; CSP `connect-src` con la URL de Supabase; el middleware omite loopback/Host en nube; `/api/commander/refresh`, `PUT /api/settings` con `journal_dir` y `/api/catalog/refresh` son solo locales; health/diagnostics ocultan rutas locales; `service_role` nunca llega al frontend ni a logs.
-- **Lo que no cambia:** motor, reglas de negocio, contrato de planes y seed; el prototipo local sigue siendo la referencia y la suite de tests offline (65 tests).
+- **Lo que no cambia:** motor, reglas de negocio, contrato de planes y seed; el prototipo local sigue siendo la referencia y la suite de tests offline (70 tests).
 
 ---
 
