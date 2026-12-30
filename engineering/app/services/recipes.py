@@ -14,9 +14,17 @@ def rolls_for_grade(grade: int) -> int:
 
 
 def blueprint_recipe(
-    conn: sqlite3.Connection, blueprint_id: str, target_grade: int
+    conn: sqlite3.Connection,
+    blueprint_id: str,
+    target_grade: int,
+    *,
+    current_grade: int = 0,
 ) -> list[dict[str, Any]]:
-    """Receta por grado con las tiradas totales para ``target_grade``."""
+    """Receta por grado con las tiradas totales para ``target_grade``.
+
+    ``current_grade`` es el grado ya aplicado en la nave activa; sus tiradas
+    y materiales no se vuelven a pedir.
+    """
     rows = conn.execute(
         """
         SELECT grade, material_key, quantity
@@ -32,7 +40,8 @@ def blueprint_recipe(
             (str(row["material_key"]), int(row["quantity"]))
         )
     rolls: list[dict[str, Any]] = []
-    for grade in range(1, target_grade + 1):
+    start_grade = max(0, int(current_grade)) + 1
+    for grade in range(start_grade, target_grade + 1):
         roll_count = rolls_for_grade(grade)
         ingredients = [
             {"key": key, "quantity": quantity * roll_count}
@@ -79,16 +88,22 @@ def module_materials(
     blueprint_id: str,
     target_grade: int,
     experimental_id: str | None,
+    *,
+    current_grade: int = 0,
+    apply_experimental: bool = True,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, int]]:
     """Devuelve ``(rolls, materials, material_map)`` de un módulo."""
-    rolls = blueprint_recipe(conn, blueprint_id, target_grade)
+    rolls = blueprint_recipe(
+        conn, blueprint_id, target_grade, current_grade=current_grade
+    )
     material_map: dict[str, int] = {}
     for roll in rolls:
         for ingredient in roll["ingredients"]:
             key = ingredient["key"]
             material_map[key] = material_map.get(key, 0) + ingredient["quantity"]
-    for key, quantity in experimental_recipe(conn, experimental_id).items():
-        material_map[key] = material_map.get(key, 0) + quantity
+    if apply_experimental:
+        for key, quantity in experimental_recipe(conn, experimental_id).items():
+            material_map[key] = material_map.get(key, 0) + quantity
     materials = [
         {"key": key, "quantity": quantity}
         for key, quantity in sorted(material_map.items())

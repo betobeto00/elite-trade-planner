@@ -1,6 +1,6 @@
 # API — Guía de Ingeniería (prototipo local)
 
-- **Versión:** 0.8 (2026-12-29) — contrato E1–E7 implementado
+- **Versión:** 0.10 (2026-12-30) — contrato E1–E8.2 implementado
 - **Base local:** `http://127.0.0.1:8788/api` · **Base nube:** `https://engineering-api-production-fa725732.up.railway.app/api`
 - **Autenticación:** ninguna en el prototipo local (bind loopback). En nube, Supabase Auth por enlace mágico (`Authorization: Bearer <access_token>`) en endpoints protegidos y bearer `SYNC_TOKEN` en `POST /api/sync/commander`.
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [Arquitectura](ARQUITECTURA.md)
@@ -350,6 +350,7 @@ Notas de implementación E5:
 
 Query:
 - `include_colonia` (bool, default `false`): permite elegir ingenieros de Colonia como principales.
+- `use_loadout` (bool, default `false`): descuenta los grados ya aplicados en el módulo equivalente del `Loadout` de la nave activa (E8.1). Con `false` el plan calcula desde G1 y conserva el contrato base.
 - `roll_model` (string, default `rank5`): en el MVP solo `rank5`.
 
 Respuesta `200`:
@@ -364,6 +365,9 @@ Respuesta `200`:
     "rolls_by_grade": {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5},
     "include_colonia": false,
     "from_grade": 1,
+    "use_loadout": false,
+    "loadout_status": "disabled",
+    "loadout_at": null,
     "snapshot_id": 3,
     "materials_at": "2026-12-29T18:58:21Z",
     "engineers_at": "2026-12-29T18:58:23Z"
@@ -388,7 +392,10 @@ Respuesta `200`:
       "display_name": "Multi-cannon 3C/F",
       "blueprint": {"id": "multi-cannon-overcharged-weapon", "name": "Overcharged Weapon", "max_grade": 5},
       "target_grade": 5,
+      "current_grade": 0,
       "experimental": {"id": "multi-cannon-auto-loader", "name": "Auto Loader"},
+      "experimental_already_applied": false,
+      "satisfied": false,
       "engineer": {
         "id": "tod-mcquinn",
         "name": "Tod \"The Blaster\" McQuinn",
@@ -478,17 +485,79 @@ Respuesta `200`:
       {"name": "Gold", "quantity": 200, "engineers": ["lei-cheung"], "have": null, "missing": null, "status": "manual_check"}
     ]
   },
+  "rank_upgrades": {
+    "model": "low_grade",
+    "assumption": {
+      "grade": 1,
+      "modifications_per_rank": 3,
+      "rolls_by_rank": {"1": 5, "2": 4, "3": 3, "4": 2, "5": 1},
+      "note": "Estimación: se completan 3 modificaciones G1 por salto de rango; las tiradas por modificación son orientativas porque la reputación exacta por tirada no está publicada."
+    },
+    "summary": {
+      "engineers": 9,
+      "assumed_start_ranks": 7,
+      "modifications": 72,
+      "rolls": 268,
+      "types_needed": 6,
+      "types_missing": 6,
+      "covered": 0
+    },
+    "totals": [
+      {"key": "sulphur", "display_name": "Sulphur", "display_name_en": "Sulphur", "kind": "raw", "group": "Category3", "rarity": "VeryCommon", "needed": 64, "have": 0, "missing": 64, "covered": false, "engineers": ["broo-tarquin", "the-dweller", "tod-mcquinn"]}
+    ],
+    "by_kind": {
+      "raw": {"types_needed": 4, "types_missing": 4, "quantity_needed": 196, "quantity_missing": 190},
+      "manufactured": {"types_needed": 1, "types_missing": 1, "quantity_needed": 42, "quantity_missing": 42},
+      "encoded": {"types_needed": 1, "types_missing": 1, "quantity_needed": 30, "quantity_missing": 30}
+    },
+    "covered": [],
+    "engineers": [
+      {
+        "engineer_id": "tod-mcquinn",
+        "name": "Tod \"The Blaster\" McQuinn",
+        "status": "unlocked",
+        "rank_current": 3,
+        "rank_progress": 2.0,
+        "rank_start": 3,
+        "progress_start": 2.0,
+        "rank_target": 5,
+        "progress_target": null,
+        "assumed_start_rank": false,
+        "reasons": ["direct", "referral"],
+        "blueprint": {
+          "id": "cannon-efficient-weapon",
+          "module_type": "Cannon",
+          "name": "Efficient Weapon",
+          "max_grade": 5,
+          "cost_units": 1,
+          "grade1_ingredients": [{"key": "sulphur", "quantity": 1, "rarity": "VeryCommon"}]
+        },
+        "modifications": 6,
+        "rolls": 15,
+        "steps": [
+          {"rank": 3, "progress_from": 2.0, "progress_to": 100.0, "modifications": 3, "rolls_per_modification": 3, "rolls": 9},
+          {"rank": 4, "progress_from": 0.0, "progress_to": 100.0, "modifications": 3, "rolls_per_modification": 2, "rolls": 6}
+        ],
+        "materials": [{"key": "sulphur", "quantity": 15}]
+      }
+    ],
+    "warnings": []
+  },
   "warnings": [],
   "unmatched": []
 }
 ```
 
-> El ejemplo recorta `modules` (1 de 9), `engineers` (1 de 9), `materials.totals` (2 de 33 faltantes) y `materials.covered` (1 de 8); `unlock_materials.totals` y `.commodities` están completos.
+> El ejemplo corresponde a `use_loadout=false` (plan dorado base) y recorta `modules` (1 de 9), `engineers` (1 de 9), `materials.totals` (2 de 33 faltantes), `materials.covered` (1 de 8) y `rank_upgrades` (1 de 9 ingenieros y 1 de 6 materiales en `totals`; `by_kind`, `covered` y `summary` están completos); `unlock_materials.totals` y `.commodities` están completos.
 
 Reglas de respuesta:
 
 - `modules` contiene solo módulos con ingeniería en la build, en el orden de la build; `modules[].index` es el índice 0-based entre los módulos ingenierizados. `modules[].engineer` incluye `status_ok` (`true` si `status == "unlocked"`). Los módulos sin ingeniería no se listan; los que no se pudieron interpretar van a `unmatched` con aviso.
-- `modules[].rolls`: una entrada por grado `1..target_grade`; `ingredients[].quantity` es el total para ese grado en ese módulo (cantidad de la receta × `rolls`). `modules[].materials` = suma de `rolls` más el experimental (una vez), ordenada por `key`.
+- `modules[].rolls`: una entrada por grado `current_grade+1..target_grade` (con `use_loadout=false`, `1..target_grade`); `ingredients[].quantity` es el total para ese grado en ese módulo (cantidad de la receta × `rolls`). `modules[].materials` = suma de `rolls` más el experimental (una vez), ordenada por `key`.
+- `assumptions.loadout_status`: `disabled` con `use_loadout=false`; con `true`, `matched` si el `Loadout` de la nave activa coincide con la nave de la build, `missing` si el snapshot no trae módulos de `Loadout` y `ship_mismatch` si es de otra nave. En `missing`/`ship_mismatch` se añade un aviso y no se descuenta nada; `loadout_at` es el timestamp del `Loadout` del snapshot (o `null`).
+- Descuento E8.1 (`use_loadout=true`): se empareja cada módulo por `slot` normalizado; si el artículo activo coincide (`item_symbol`) y el blueprint activo resuelto coincide con el de la build, `current_grade` es el grado activo y `rolls` empieza en `current_grade+1`; si el blueprint o artículo no coinciden, `current_grade=0`. `experimental_already_applied` es `true` solo si el módulo activo ya tiene el mismo experimental objetivo; en ese caso no se vuelve a cobrar.
+- `satisfied=true` cuando `current_grade >= target_grade` y el experimental objetivo no se pide o ya está aplicado. Un módulo satisfecho no asigna ingeniero (`engineer=null`), no tiene alternativas ni tiradas/materiales pendientes, y no cuenta para `engineers_required`, `engineers_total`, `unlock_order` ni `rank_required`. Si el grado ya es suficiente pero falta o difiere el experimental, `satisfied=false`, `rolls=[]`, solo se cobran los materiales del experimental y sigue requiriendo ingeniero.
+- `assumptions.from_grade` se mantiene en `1` como base global del modelo; el grado de partida real por módulo se expone en `current_grade`.
 - Un experimental solo es válido si el catálogo lo asocia al `module_type` y el ingeniero elegido lo ofrece (`experimental_engineers`); si no, se marca advertencia, no se suma el experimental y `modules[].experimental` queda `null`. Las alternativas también deben cumplir experimental.
 - `engineers[]` usa `id` y `name`; cada entrada incluye `status`, `rank_current`, `rank_progress`, `rank_required` (máximo grado objetivo de los módulos que le corresponden; `null` si solo es referidor), `rank_ok`, `referral_ready` y `required_for` (lista de `blueprint_id` o de marcadores `"referral:<engineer_id>"` si el ingeniero es referidor).
 - `engineers` contiene todos los ingenieros requeridos directa o indirectamente (incluye referidores). Los ingenieros sin ficha curada aparecen con `steps=[]` y un aviso en `warnings`.
@@ -509,6 +578,12 @@ Notas de implementación E4:
 - `unmatched[].reason` puede ser: `unknown_module`, `missing_blueprint`, `unknown_blueprint`, `invalid_grade`, `grade_exceeds_blueprint`, `unknown_experimental`, `experimental_module_mismatch` o `experimental_unavailable`. Los motivos de importación del módulo se trasladan al plan; un módulo con motivo no resoluble se omite de `modules`.
 - En `engineers[].steps`, los pasos `material_item` incluyen `item_key`, `item_name`, `quantity`, `have`, `missing` y `status` (`ok`/`missing`); los `commodity` incluyen `note` si el requisito curado la trae; `engineer_rank` puede incluir `rank_progress_required` cuando el paso es para poder referir.
 - `engineers[].rank_ok` es `false` si `rank_required` es `null` (solo referidor); `referral_ready` refleja el umbral de referido.
+- E8.1: la nave activa se compara por tipo normalizado (`normalize_ship_type`) y/o identificador (`ShipIdent`, sin distinguir mayúsculas); si ambos existen deben coincidir. Los módulos se emparejan por `slot` en minúsculas y el artículo por `item_symbol` sin distinguir mayúsculas. `use_loadout=true` no modifica inventario, ingenieros ni desbloqueos; solo reduce grados/experimental ya aplicados en la nave activa.
+- E8.2 (`rank_upgrades`, estimación de subida de rangos): es un objeto de primer nivel independiente de `assumptions` y `summary`, que mantienen su forma E8.1. Modelo `low_grade`: se aplican 3 modificaciones G1 por cada salto de rango (redondeo hacia arriba, tolerancia 0.01) y las tiradas por modificación de G1 son `5-(rank-1)` (rango 1→5, 2→4, 3→3, 4→2, 5→1). La estimación es orientativa porque la reputación exacta por tirada no está publicada; se declara en `rank_upgrades.assumption`.
+- `rank_upgrades.engineers` incluye solo ingenieros de `engineers[]` con subida pendiente: por motivo `direct` (rango actual menor que el máximo grado objetivo de sus módulos, siempre que ese máximo sea ≥ 2) o `referral` (no está listo para referir o su rango es menor que el exigido por el referido). `assumed_start_rank=true` cuando el ingeniero no está desbloqueado o no tiene rango conocido: se estima desde rango 1 y progreso 0. Cada entrada trae `rank_current`, `rank_progress`, `rank_start`, `progress_start`, `rank_target`, `progress_target` (o `null`), `reasons`, `modifications`, `rolls`, `steps` por rango (`rank`, `progress_from`, `progress_to`, `modifications`, `rolls_per_modification`, `rolls`), `blueprint` y `materials`.
+- `rank_upgrades.engineers[].blueprint` es el blueprint G1 más barato que ofrece el ingeniero (`blueprint_engineers.max_grade >= 1`): menor coste ponderado por rareza (`verycommon` 1, `common` 2, `standard` 3, `rare` 5, `veryrare` 8), luego menor cantidad total, menor número de ingredientes e ID estable. Los materiales de la subida son los ingredientes G1 de ese blueprint multiplicados por `rolls`. Si el ingeniero no tiene blueprint G1, `blueprint=null` y se añade aviso.
+- `rank_upgrades.totals` agrega los materiales de todos los ingenieros con la misma forma que `materials.totals` (incluye `engineers` con los IDs que consumen cada material), ordenado por `kind`, `group`, `key`. Se compara contra el mismo inventario del snapshot (`have`, `missing`, `covered`) y `rank_upgrades.covered` lista los cubiertos; `by_kind` y `summary` resumen tipos/cantidades, ingenieros, rangos asumidos, modificaciones y tiradas. No se mezcla con `materials` ni `unlock_materials`, y no modifica el inventario.
+- `rank_upgrades.warnings` se añade también a `warnings` del plan. `rank_upgrades` se recalcula en cada petición igual que el resto del plan y no cambia el contrato E8.1 cuando no hay subidas pendientes (por ejemplo, con `use_loadout=true` y todos los módulos satisfechos queda vacío).
 - El plan se recalcula en cada petición y no escribe en `plan_runs`.
 
 ### `GET /api/builds/{id}/plan/export?format=csv|json` (opcional E5)
@@ -548,6 +623,7 @@ Cuerpo con campos a cambiar (`journal_dir`, `include_colonia_default`). Valida q
 - Sin token: `401 UNAUTHORIZED` (`Falta la sesión de Supabase`); token caducado/inválido: `401 UNAUTHORIZED` (`Sesión no válida o caducada`); Supabase no disponible: `503 AUTH_UNAVAILABLE`.
 - En nube, `POST /api/commander/refresh` y `POST /api/catalog/refresh` responden `400 LOCAL_ONLY`; `PUT /api/settings` con `journal_dir` no nulo responde `400 LOCAL_SETTING_ONLY`. `GET/PUT /api/settings` permiten `include_colonia_default` por usuario.
 - CORS: orígenes locales de desarrollo + `ALLOWED_ORIGINS` (lista separada por comas); cabeceras permitidas `Content-Type` y `Authorization`. CSP de nube añade `connect-src https://<ref>.supabase.co`.
+- Caché: `/api/*` usa `Cache-Control: no-store`; la entrada HTML (`/`, `index.html`) usa `no-cache`; los assets con hash bajo `/assets/*` usan `public, max-age=31536000, immutable`.
 
 ### `POST /api/sync/commander`
 

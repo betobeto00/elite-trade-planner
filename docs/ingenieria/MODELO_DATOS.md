@@ -412,7 +412,7 @@ Estructura del seed (JSON versionado, validado con Pydantic en carga). Ejemplo a
   - Evento de subida de rango con `Rank` y sin `Progress` se interpreta como `unlocked` (conservando el `status` previo si ya era `unlocked`; si no había estado previo, `unlocked`).
   - `rank` (0–5) y `rank_progress` (0–100; el journal lo da como entero 0–100) tal cual; ausentes → `NULL`. `raw_progress` guarda el `Progress` original.
   - `engineer_id` se resuelve por `ed_id` (o nombre normalizado si falta `ed_id` en la ficha); si no hay ficha (ingenieros a pie o nuevos), queda `NULL` y `engineer_name` conserva el nombre del journal.
-- `commander_loadout_modules`: última nave con `Loadout` (informativo para E5/E8; no resta materiales en el MVP).
+- `commander_loadout_modules`: última nave con `Loadout` (slot, `item_symbol`, `module_type`, `engineering_json`). E5 lo muestra en el estado; E8.1 lo consume con `use_loadout=true` para descontar grados/experimental ya aplicados si la nave coincide con la build; con el valor por defecto no resta materiales. Si no hay filas, el plan informa `loadout_status=missing`.
 - `commander_snapshots`: historial acotado (conservar últimos 20); al purgar, `plan_runs.snapshot_id` pasa a `NULL`.
 - `settings`: valores efectivos editables en BD; en el primer arranque se inicializan desde `config.json` (si faltan). `PUT /api/settings` escribe en BD; el puerto solo se lee de `config.json`/entorno.
 - En E7 (nube), todas estas tablas llevan `user_id`; el agente local sube un snapshot y el backend lo inserta para ese usuario.

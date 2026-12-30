@@ -1,7 +1,7 @@
 # Roadmap — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.9 (2026-12-29)
-- **Estado:** E0 aprobada, E1–E7 completados; E8 en backlog
+- **Versión:** 0.11 (2026-12-30)
+- **Estado:** E0 aprobada, E1–E7 completados; E8.1 (descuento por `Loadout`) y E8.2 (estimación de subida de rangos) completados; quedan los puntos 3–8 de E8 en backlog
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Operaciones](OPERACIONES.md), [Roadmap del MVP](../ROADMAP.md)
 
 ---
@@ -18,11 +18,34 @@
 | E5 | Estado del comandante + UI local | Completado 2026-12-29 | Lector de journals/upload, endpoints de comandante y ajustes, UI import/plan/comandante/ajustes; 6 tests nuevos (36 en total) |
 | E6 | Endurecimiento del prototipo local | Completado 2026-12-29 | Límites, validación estricta, last_error en diagnósticos, logs redactados, fixture anonimizada, pruebas de retención/rendimiento y checklist §7; 5 tests nuevos (41 en total) |
 | E7 | Nube: Railway + Supabase | Completado 2026-12-29 | Postgres/RLS, Auth magic link, Railway + Dockerfile, agente `engineering-sync`; 12 tests nuevos (53 en total) |
-| E8 | Mejoras post-prototype | Backlog | Descuento por grado actual, farmeo, EDMC, multi-build, etc. |
+| E8 | Mejoras post-prototype | En curso (E8.1–E8.2 completados 2026-12-30) | Descuento por `Loadout` (E8.1) y estimación de materiales para subir rangos (E8.2); quedan puntos 3–8: farmeo, EDMC, multi-build, etc. |
 
 ---
 
-## Estado de traspaso (handoff) — 2026-12-29
+## Estado de traspaso (handoff) — 2026-12-30
+
+**Última fase cerrada:** E8.2 (estimación de materiales para subir rangos; segunda mejora de E8, completada 2026-12-30). **Siguiente trabajo:** puntos 3–8 de E8 en backlog.
+
+- **Código E8.2 implementado:**
+  - `engineering/app/services/rank_upgrade.py`: modelo `low_grade` (`rolls_at_rank`, `modifications_for_progress`, `modifications_to_finish_rank`) y `build_rank_upgrades`; calcula subidas pendientes `direct`/`referral`, `assumed_start_rank` cuando falta rango, pasos por rango, blueprint G1 más barato por ingeniero, materiales, totales con inventario, `by_kind`, `covered`, `warnings` y `assumption`/`summary`.
+  - `engineering/app/services/planner.py`: añade `rank_upgrades` como objeto de primer nivel (después de `unlock_materials`), sin cambiar `assumptions` ni `summary`; sus avisos se suman a `warnings`.
+  - `engineering/frontend/src/App.tsx`: sección «Materiales para subir rangos» en Plan (tarjetas por ingeniero con rango/progreso, motivo, blueprint G1, pasos y materiales; tabla por categoría y aviso de estimación).
+  - `engineering/tests/test_e8.py`: 4 tests nuevos E8.2 (helpers del modelo, dorado con totales y Tod/The Dweller/Broo/Hera, reducción tras subir rangos y añadir inventario, expansión si baja el rango). Total de `test_e8.py`: 9 tests; suite completa **65 tests**.
+- **Verificación E8.2:** `.venv/Scripts/python -m pytest tests -q` → **65 tests verdes** (61 previos + 4 nuevos); `ruff check app tests` limpio; frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. La sección de UI de rangos no se verificó en navegador en esta sesión.
+- **Documentación E8.2:** [API](API.md) 0.10 (ejemplo y reglas de `rank_upgrades`), [REQUISITOS](REQUISITOS.md) 0.3 (RF-GI-04/05/07, RN-GI-07 y criterio 10), [ARQUITECTURA](ARQUITECTURA.md) 0.8 (árbol, flujo y frontend), [README](README.md) 0.11, [ROADMAP](ROADMAP.md) 0.11 y [OPERACIONES](OPERACIONES.md) 0.10.
+- **Código E8.1 implementado:**
+  - `engineering/app/services/loadout_discount.py`: `LoadoutContext`, `ModuleDiscount`, `load_loadout_context` y `module_discount`; empareja nave activa/build por tipo normalizado y/o identificador, módulos por slot/artículo y blueprint; expone `current_grade`, `experimental_already_applied` y `satisfied`.
+  - `engineering/app/services/recipes.py`: `blueprint_recipe` y `module_materials` aceptan `current_grade` y `apply_experimental`; las recetas empiezan en `current_grade+1` y no vuelven a cobrar un experimental ya aplicado.
+  - `engineering/app/services/planner.py` y `engineering/app/api/plan.py`: query `use_loadout` (default `false`), assumptions `use_loadout`/`loadout_status`/`loadout_at`, nuevos campos por módulo, avisos de `missing`/`ship_mismatch` y omisión de ingeniero/desbloqueos para módulos `satisfied`.
+  - `engineering/frontend/src/App.tsx`: checkbox «Descontar grados ya aplicados en la nave activa», query `use_loadout`, estado del `Loadout` en el resumen y badges/textos de módulo cumplido, grado actual y experimental ya aplicado.
+  - `engineering/tests/test_e8.py`: 5 tests (plan base intacto, descuento completo, grado parcial y discrepancias de blueprint/experimental, `Loadout` ausente, nave distinta). `test_plan.py` actualizado con el contrato dorado por defecto.
+- **Verificación E8.1:** `.venv/Scripts/python -m pytest tests -q` → **60 tests verdes**; `ruff check app tests` limpio; frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. Verificación UI en `:8793` aislado con el journal fixture y la build dorada: checkbox desmarcado → `Loadout no usado` y plan base 4/9 directos/totales, 33 faltantes; marcado → `Loadout aplicado`, 9 módulos `satisfied`, 0 ingenieros y 0 materiales, sin errores de consola.
+- **Hotfix de caché UI (2026-12-30):** entrada HTML con `Cache-Control: no-cache`, `/assets/*` immutable y `/api/*` `no-store`; suite **61 tests verdes**. Corrige que tras desplegar el navegador reutilizara la UI anterior (checkbox E8.1 ausente hasta refresco forzado).
+- **Pendiente E8:** puntos 3–8 (farmeo/rutas, EDMC/CAPI, multi-build, ingeniería a pie, exportación y alertas de inventario). E7 sin cambios pendientes.
+
+---
+
+## Estado de traspaso (handoff) — 2026-12-29 (E7)
 
 **Última fase cerrada:** E7. **Siguiente fase:** E8 (backlog, sin iniciar).
 
@@ -215,10 +238,10 @@
 
 ---
 
-## E8 — Mejoras post-prototype (backlog)
+## E8 — Mejoras post-prototype (en curso)
 
-1. Descontar grados ya aplicados en la nave activa comparando build objetivo con `Loadout` (plan desde grado actual).
-2. Estimación de materiales para subir rangos de ingenieros desde rango actual (tiradas a rango bajo).
+1. **Completado 2026-12-30 (E8.1):** descuento opt-in de grados y experimental ya aplicados en la nave activa comparando la build con `Loadout` (`use_loadout=true`, plan desde `current_grade`); por defecto el plan sigue desde G1.
+2. **Completado 2026-12-30 (E8.2):** estimación de materiales para subir rangos de ingenieros desde rango actual (tiradas a rango bajo, modelo `low_grade`), separada en `rank_upgrades`; 4 tests nuevos (65 en total).
 3. Ubicación de materiales / enlaces a farmeo y traders; integración con rutas de comercio del MVP si aporta.
 4. Importación directa desde EDMC/CAPI o extensión del plugin `EliteTradeBridge` (modo nube).
 5. Múltiples builds, comparación de builds y objetivos de ingeniería.

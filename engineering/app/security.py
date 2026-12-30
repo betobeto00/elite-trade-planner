@@ -134,6 +134,14 @@ def _security_headers() -> list[tuple[bytes, bytes]]:
     ]
 
 
+def _cache_control_for(path: str) -> bytes:
+    if path.startswith("/api/"):
+        return b"no-store"
+    if path.startswith("/assets/"):
+        return b"public, max-age=31536000, immutable"
+    return b"no-cache"
+
+
 def middleware_response(
     status: int, code: str, message: str
 ) -> tuple[bytes, list[tuple[bytes, bytes]]]:
@@ -223,8 +231,7 @@ class SecurityMiddleware:
                 headers = list(message.get("headers", []))
                 existing = {key.lower() for key, _ in headers}
                 additions = _security_headers()
-                if path.startswith("/api/"):
-                    additions.append((b"cache-control", b"no-store"))
+                additions.append((b"cache-control", _cache_control_for(path)))
                 for key, value in additions:
                     if key not in existing:
                         headers.append((key, value))

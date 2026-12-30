@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { ChangeEvent, FormEvent, ReactNode } from 'react'
 
 type ApiErrorBody = {
   error?: { code?: string; message?: string }
@@ -226,7 +226,10 @@ type PlanModule = {
   display_name: string | null
   blueprint: { id: string; name: string; max_grade: number }
   target_grade: number
+  current_grade: number
   experimental: { id: string; name: string } | null
+  experimental_already_applied: boolean
+  satisfied: boolean
   engineer: ModuleEngineer | null
   alternatives: AlternativeEngineer[]
   rolls: RollEntry[]
@@ -274,6 +277,67 @@ type KindSummary = {
   quantity_missing: number
 }
 
+type RankUpgradeBlueprint = {
+  id: string
+  module_type: string
+  name: string
+  max_grade: number
+  cost_units: number
+  grade1_ingredients: { key: string; quantity: number; rarity: string | null }[]
+}
+
+type RankUpgradeStep = {
+  rank: number
+  progress_from: number
+  progress_to: number
+  modifications: number
+  rolls_per_modification: number
+  rolls: number
+}
+
+type RankUpgradeEngineer = {
+  engineer_id: string
+  name: string
+  status: string
+  rank_current: number | null
+  rank_progress: number | null
+  rank_start: number
+  progress_start: number
+  rank_target: number
+  progress_target: number | null
+  assumed_start_rank: boolean
+  reasons: string[]
+  blueprint: RankUpgradeBlueprint | null
+  modifications: number
+  rolls: number
+  steps: RankUpgradeStep[]
+  materials: { key: string; quantity: number }[]
+}
+
+type RankUpgradePlan = {
+  model: string
+  assumption: {
+    grade: number
+    modifications_per_rank: number
+    rolls_by_rank: Record<string, number>
+    note: string
+  }
+  summary: {
+    engineers: number
+    assumed_start_ranks: number
+    modifications: number
+    rolls: number
+    types_needed: number
+    types_missing: number
+    covered: number
+  }
+  totals: UnlockMaterial[]
+  by_kind: Record<string, KindSummary>
+  covered: UnlockMaterial[]
+  engineers: RankUpgradeEngineer[]
+  warnings: string[]
+}
+
 type PlanResponse = {
   build_id: number
   build_name: string | null
@@ -283,6 +347,9 @@ type PlanResponse = {
     rolls_by_grade: Record<string, number>
     include_colonia: boolean
     from_grade: number
+    use_loadout: boolean
+    loadout_status: 'disabled' | 'missing' | 'ship_mismatch' | 'matched'
+    loadout_at: string | null
     snapshot_id: number
     materials_at: string | null
     engineers_at: string | null
@@ -310,6 +377,7 @@ type PlanResponse = {
     totals: UnlockMaterial[]
     commodities: CommodityItem[]
   }
+  rank_upgrades: RankUpgradePlan
   warnings: string[]
   unmatched: { slot: string; item_symbol: string; reason: string }[]
 }
@@ -590,17 +658,278 @@ function ImportView({
   )
 }
 
-function PlanMaterialsTables({ plan }: { plan: PlanResponse }) {
+type BuildProgress = {
+  percent: number
+  materialsPercent: number
+  materialsCovered: number
+  materialsTotal: number
+  engineersPercent: number
+  engineersReady: number
+  engineersTotal: number
+  modulesKnown: boolean
+  modulesPercent: number
+  modulesDone: number
+  modulesTotal: number
+}
+
+function computeBuildProgress(plan: PlanResponse): BuildProgress {
+  const materialsTotal = plan.summary.materials.types_needed
+  const materialsCovered = plan.summary.materials.covered
+  const materialsRatio = materialsTotal > 0 ? Math.min(1, materialsCovered / materialsTotal) : 1
+  const engineersTotal = plan.engineers.length
+  const engineersReady = plan.engineers.filter(
+    (engineer) => engineer.status === 'unlocked' && engineer.rank_ok,
+  ).length
+  const engineersRatio = engineersTotal > 0 ? engineersReady / engineersTotal : 1
+  const modulesKnown =
+    plan.assumptions.use_loadout && plan.assumptions.loadout_status === 'matched'
+  const modulesTotal = plan.modules.length
+  const modulesDone = plan.modules.filter((module) => module.satisfied).length
+  const modulesRatio = modulesTotal > 0 ? modulesDone / modulesTotal : 1
+  const parts = [materialsRatio, engineersRatio]
+  if (modulesKnown) parts.push(modulesRatio)
+  const percent =
+    modulesTotal > 0 && parts.length > 0
+      ? Math.round((parts.reduce((sum, value) => sum + value, 0) / parts.length) * 100)
+      : 0
+  return {
+    percent,
+    materialsPercent: Math.round(materialsRatio * 100),
+    materialsCovered,
+    materialsTotal,
+    engineersPercent: Math.round(engineersRatio * 100),
+    engineersReady,
+    engineersTotal,
+    modulesKnown,
+    modulesPercent: Math.round(modulesRatio * 100),
+    modulesDone,
+    modulesTotal,
+  }
+}
+
+function PlanProgressBar({ plan }: { plan: PlanResponse }) {
+  const progress = computeBuildProgress(plan)
+  return (
+    <div className="progress-card" id="plan-progreso">
+      <div className="progress-head">
+        <h3>Progreso del build</h3>
+        <strong className="progress-pct">{progress.percent}%</strong>
+      </div>
+      <div
+        className="progress-track"
+        role="progressbar"
+        aria-label="Progreso del build"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress.percent}
+      >
+        <div className="progress-fill" style={{ width: `${progress.percent}%` }} />
+      </div>
+      <div className="progress-parts">
+        <span className="chip">
+          Materiales: {progress.materialsCovered}/{progress.materialsTotal} tipos (
+          {progress.materialsPercent}%)
+        </span>
+        <span className="chip">
+          Ingenieros listos: {progress.engineersReady}/{progress.engineersTotal} (
+          {progress.engineersPercent}%)
+        </span>
+        {progress.modulesKnown ? (
+          <span className="chip">
+            Módulos objetivo: {progress.modulesDone}/{progress.modulesTotal} (
+            {progress.modulesPercent}%)
+          </span>
+        ) : (
+          <span className="chip">Módulos objetivo: activa el Loadout para medir</span>
+        )}
+      </div>
+      <p className="meta">
+        Promedio de materiales e ingenieros listos (desbloqueados y con rango suficiente).
+        {progress.modulesKnown
+          ? ' Incluye los módulos objetivo según el Loadout.'
+          : ' Los módulos se miden cuando el Loadout coincide con la nave.'}
+      </p>
+    </div>
+  )
+}
+
+function PlanSection({
+  id,
+  title,
+  meta,
+  open,
+  onToggle,
+  children,
+}: {
+  id: string
+  title: string
+  meta?: string
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
+  return (
+    <section className="plan-section" id={id}>
+      <button
+        type="button"
+        className="plan-section-toggle"
+        aria-expanded={open}
+        aria-controls={`${id}-body`}
+        onClick={onToggle}
+      >
+        <span className="plan-section-title">
+          <span className="plan-section-chevron" aria-hidden="true">
+            {open ? '▾' : '▸'}
+          </span>
+          {title}
+        </span>
+        {meta && <span className="section-meta">{meta}</span>}
+      </button>
+      {open && (
+        <div className="plan-section-body" id={`${id}-body`}>
+          {children}
+        </div>
+      )}
+    </section>
+  )
+}
+
+type PlanIndexGroup = {
+  key: string
+  title: string
+  count?: number
+  items: { id: string; label: string; section?: string }[]
+}
+
+function PlanIndex({
+  plan,
+  openGroups,
+  onToggleGroup,
+  onNavigate,
+  onClose,
+}: {
+  plan: PlanResponse
+  openGroups: Record<string, boolean>
+  onToggleGroup: (key: string) => void
+  onNavigate: (targetId: string, sectionId?: string) => void
+  onClose: () => void
+}) {
+  const groups: PlanIndexGroup[] = [
+    {
+      key: 'resumen',
+      title: 'Resumen',
+      items: [
+        { id: 'plan-progreso', label: 'Progreso del build' },
+        ...(plan.warnings.length > 0
+          ? [{ id: 'plan-avisos', label: `Avisos (${plan.warnings.length})` }]
+          : []),
+        ...(plan.unmatched.length > 0
+          ? [{ id: 'plan-no-resueltos', label: `No resueltos (${plan.unmatched.length})` }]
+          : []),
+      ],
+    },
+    {
+      key: 'modules',
+      title: 'Módulos',
+      count: plan.modules.length,
+      items: plan.modules.map((module) => ({
+        id: `module-${module.index}`,
+        label: `${module.display_name ?? module.module_type} · ${module.slot}`,
+        section: 'plan-modulos',
+      })),
+    },
+    {
+      key: 'engineers',
+      title: 'Ingenieros',
+      count: plan.engineers.length,
+      items: plan.engineers.map((engineer) => ({
+        id: `engineer-${engineer.id}`,
+        label: engineer.name,
+        section: 'plan-ingenieros',
+      })),
+    },
+    {
+      key: 'materials',
+      title: 'Materiales',
+      count: 3,
+      items: [
+        { id: 'plan-materiales-ingenieria', label: 'Ingeniería', section: 'plan-materiales-ingenieria' },
+        { id: 'plan-materiales-desbloqueo', label: 'Desbloqueo', section: 'plan-materiales-desbloqueo' },
+        { id: 'plan-subir-rangos', label: 'Subir rangos', section: 'plan-subir-rangos' },
+      ],
+    },
+  ]
+
+  return (
+    <div className="index-overlay" role="presentation" onClick={onClose}>
+      <aside
+        className="plan-index"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Índice del plan"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="plan-index-head">
+          <h3>Índice del plan</h3>
+          <button
+            type="button"
+            className="ghost index-close"
+            onClick={onClose}
+            aria-label="Cerrar índice"
+          >
+            ✕
+          </button>
+        </div>
+        <nav className="index-tree" aria-label="Índice de secciones">
+          {groups.map((group) => {
+            const isOpen = Boolean(openGroups[group.key])
+            return (
+              <div className="index-group" key={group.key}>
+                <button
+                  type="button"
+                  className="index-group-toggle"
+                  aria-expanded={isOpen}
+                  onClick={() => onToggleGroup(group.key)}
+                >
+                  <span className="index-chevron" aria-hidden="true">
+                    {isOpen ? '▾' : '▸'}
+                  </span>
+                  <span>{group.title}</span>
+                  {group.count !== undefined && (
+                    <span className="index-count">{group.count}</span>
+                  )}
+                </button>
+                {isOpen && (
+                  <div className="index-children">
+                    {group.items.length === 0 ? (
+                      <span className="muted small">Sin elementos.</span>
+                    ) : (
+                      group.items.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="index-item"
+                          onClick={() => onNavigate(item.id, item.section)}
+                        >
+                          {item.label}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </nav>
+      </aside>
+    </div>
+  )
+}
+
+function EngineeringMaterialsTables({ plan }: { plan: PlanResponse }) {
   const kinds = ['raw', 'manufactured', 'encoded']
   return (
     <>
-      <div className="section-head">
-        <h3>Materiales de ingeniería</h3>
-        <span className="muted">
-          {plan.summary.materials.types_needed} tipos · {plan.summary.materials.types_missing}{' '}
-          faltan · {plan.summary.materials.covered} cubiertos
-        </span>
-      </div>
       <div className="table-wrap">
         <table>
           <thead>
@@ -677,12 +1006,13 @@ function PlanMaterialsTables({ plan }: { plan: PlanResponse }) {
         </details>
       )}
 
-      <div className="section-head">
-        <h3>Materiales de desbloqueo</h3>
-        <span className="muted">
-          {plan.summary.unlock_materials_missing} material(es) por completar
-        </span>
-      </div>
+    </>
+  )
+}
+
+function UnlockMaterialsTables({ plan }: { plan: PlanResponse }) {
+  return (
+    <>
       {plan.unlock_materials.totals.length === 0 ? (
         <p className="empty">Sin requisitos de materiales para desbloqueo.</p>
       ) : (
@@ -747,6 +1077,160 @@ function PlanMaterialsTables({ plan }: { plan: PlanResponse }) {
   )
 }
 
+function RankUpgradesSection({ plan }: { plan: PlanResponse }) {
+  const upgrades = plan.rank_upgrades
+  const names = new Map(upgrades.engineers.map((item) => [item.engineer_id, item.name]))
+  const kinds = ['raw', 'manufactured', 'encoded']
+
+  return (
+    <>
+      <p className="meta">{upgrades.assumption.note}</p>
+      {upgrades.engineers.length === 0 ? (
+        <p className="empty">No hay subidas de rango pendientes para esta build.</p>
+      ) : (
+        <>
+          <div className="cards">
+            {upgrades.engineers.map((entry) => (
+              <article className="card" key={entry.engineer_id}>
+                <div className="card-head">
+                  <div>
+                    <strong>{entry.name}</strong>
+                    <p className="meta">
+                      Rango {entry.rank_start} → {entry.rank_target}
+                      {entry.progress_target !== null
+                        ? ` · progreso objetivo ${entry.progress_target}%`
+                        : ''}
+                    </p>
+                  </div>
+                  <span className={`badge ${statusClass(entry.status)}`}>{entry.status}</span>
+                </div>
+                {entry.assumed_start_rank && (
+                  <p className="meta">Estimado desde rango 1: rango actual desconocido.</p>
+                )}
+                <p className="meta">
+                  Motivo: {entry.reasons.join(', ') || '—'}
+                  {entry.blueprint
+                    ? ` · Blueprint G1: ${entry.blueprint.module_type} — ${entry.blueprint.name}`
+                    : ' · Sin blueprint G1 disponible'}
+                </p>
+                <p className="meta">
+                  {entry.modifications} modificaciones · {entry.rolls} tiradas G1
+                  {entry.progress_start > 0 ? ` · progreso actual ${entry.progress_start}%` : ''}
+                </p>
+                {entry.steps.length > 0 && (
+                  <details className="details">
+                    <summary>Pasos por rango ({entry.steps.length})</summary>
+                    <ul className="issues">
+                      {entry.steps.map((step) => (
+                        <li key={step.rank}>
+                          Rango {step.rank}: {step.progress_from}% → {step.progress_to}% ·{' '}
+                          {step.modifications} mod · {step.rolls} tiradas (
+                          {step.rolls_per_modification}/mod)
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+                {entry.materials.length > 0 && (
+                  <div className="chips">
+                    {entry.materials.map((item) => (
+                      <span className="chip" key={item.key}>
+                        {item.key} × {item.quantity}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Categoría</th>
+                  <th>Tipos necesarios</th>
+                  <th>Tipos faltantes</th>
+                  <th>Cantidad necesaria</th>
+                  <th>Cantidad faltante</th>
+                </tr>
+              </thead>
+              <tbody>
+                {kinds.map((kind) => {
+                  const summary = upgrades.by_kind[kind]
+                  if (!summary) return null
+                  return (
+                    <tr key={kind}>
+                      <td>{kind}</td>
+                      <td>{summary.types_needed}</td>
+                      <td>{summary.types_missing}</td>
+                      <td>{summary.quantity_needed}</td>
+                      <td>{summary.quantity_missing}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {upgrades.totals.length === 0 ? (
+            <p className="empty">Sin materiales G1 estimados.</p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Material</th>
+                    <th>Tipo</th>
+                    <th>Ingenieros</th>
+                    <th>Necesario</th>
+                    <th>Tengo</th>
+                    <th>Falta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {upgrades.totals.map((item) => (
+                    <tr key={item.key} className={item.covered ? 'covered-row' : ''}>
+                      <td>
+                        <strong>{item.display_name}</strong>
+                        <div className="muted small">{item.key}</div>
+                      </td>
+                      <td>{item.kind}</td>
+                      <td>
+                        {item.engineers.map((id) => names.get(id) ?? id).join(', ')}
+                      </td>
+                      <td>{item.needed}</td>
+                      <td>{item.have}</td>
+                      <td>
+                        <span className={`badge ${item.covered ? 'ok' : 'bad'}`}>
+                          {item.missing}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {upgrades.covered.length > 0 && (
+            <details className="details">
+              <summary>Materiales G1 ya cubiertos ({upgrades.covered.length})</summary>
+              <div className="chips">
+                {upgrades.covered.map((item) => (
+                  <span className="chip ok" key={item.key}>
+                    {item.display_name}: {item.have}/{item.needed}
+                  </span>
+                ))}
+              </div>
+            </details>
+          )}
+        </>
+      )}
+    </>
+  )
+}
+
 function PlanView({
   builds,
   selectedBuildId,
@@ -766,12 +1250,17 @@ function PlanView({
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
+  const [useLoadout, setUseLoadout] = useState(false)
+  const [indexOpen, setIndexOpen] = useState(false)
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
     if (selectedBuildId === null) return
     let active = true
     const query = new URLSearchParams({
       include_colonia: includeColonia ? 'true' : 'false',
+      use_loadout: useLoadout ? 'true' : 'false',
     })
     api<PlanResponse>(`/api/builds/${selectedBuildId}/plan?${query.toString()}`)
       .then((data) => {
@@ -792,14 +1281,63 @@ function PlanView({
     return () => {
       active = false
     }
-  }, [selectedBuildId, includeColonia, snapshotVersion, reloadToken])
+  }, [selectedBuildId, includeColonia, useLoadout, snapshotVersion, reloadToken])
+
+  useEffect(() => {
+    if (!indexOpen) return
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setIndexOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [indexOpen])
+
+  function toggleSection(id: string) {
+    setOpenSections((current) => ({ ...current, [id]: !current[id] }))
+  }
+
+  function toggleGroup(key: string) {
+    setOpenGroups((current) => ({ ...current, [key]: !current[key] }))
+  }
+
+  function navigateTo(targetId: string, sectionId?: string) {
+    if (sectionId) {
+      setOpenSections((current) => ({ ...current, [sectionId]: true }))
+    }
+    setIndexOpen(false)
+    window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
+  }
 
   return (
     <section className="panel" aria-labelledby="plan-titulo">
       <div className="panel-head">
         <h2 id="plan-titulo">Plan de ingeniería</h2>
-        <span className="badge wait">{loading ? 'calculando…' : 'actualizado'}</span>
+        <div className="plan-head-actions">
+          {plan && (
+            <button
+              type="button"
+              className="ghost index-button"
+              onClick={() => setIndexOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={indexOpen}
+            >
+              ☰ Índice
+            </button>
+          )}
+          <span className="badge wait">{loading ? 'calculando…' : 'actualizado'}</span>
+        </div>
       </div>
+      {indexOpen && plan && (
+        <PlanIndex
+          plan={plan}
+          openGroups={openGroups}
+          onToggleGroup={toggleGroup}
+          onNavigate={navigateTo}
+          onClose={() => setIndexOpen(false)}
+        />
+      )}
       <div className="toolbar">
         <label>
           <span>Build</span>
@@ -808,6 +1346,8 @@ function PlanView({
             onChange={(event: ChangeEvent<HTMLSelectElement>) => {
               setPlan(null)
               setLoading(true)
+              setOpenSections({})
+              setIndexOpen(false)
               onSelectBuild(event.target.value ? Number(event.target.value) : null)
             }}
           >
@@ -829,6 +1369,16 @@ function PlanView({
           />
           <span>Incluir Colonia como ingeniero principal</span>
         </label>
+        <label className="inline-check">
+          <input
+            type="checkbox"
+            checked={useLoadout}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              setUseLoadout(event.target.checked)
+            }
+          />
+          <span>Descontar grados ya aplicados en la nave activa</span>
+        </label>
         <button
           type="button"
           className="ghost"
@@ -849,6 +1399,7 @@ function PlanView({
 
       {plan && (
         <>
+          <PlanProgressBar plan={plan} />
           <div className="summary-grid">
             <div className="stat"><span>Módulos</span><strong>{plan.summary.engineered_modules}</strong></div>
             <div className="stat"><span>Grupos de blueprint</span><strong>{plan.summary.blueprint_groups}</strong></div>
@@ -862,11 +1413,19 @@ function PlanView({
           <p className="meta">
             Snapshot #{plan.assumptions.snapshot_id} · materiales {fmtDate(plan.assumptions.materials_at)} ·
             ingenieros {fmtDate(plan.assumptions.engineers_at)} · modelo {plan.assumptions.roll_model} ·
-            Colonia {plan.assumptions.include_colonia ? 'sí' : 'no'} · generado {fmtDate(plan.generated_at)}
+            Colonia {plan.assumptions.include_colonia ? 'sí' : 'no'} · Loadout{' '}
+            {plan.assumptions.loadout_status === 'matched'
+              ? `aplicado (${fmtDate(plan.assumptions.loadout_at)})`
+              : plan.assumptions.loadout_status === 'missing'
+                ? 'sin datos'
+                : plan.assumptions.loadout_status === 'ship_mismatch'
+                  ? 'de otra nave'
+                  : 'no usado'}
+            {' '}· generado {fmtDate(plan.generated_at)}
           </p>
 
           {plan.warnings.length > 0 && (
-            <div className="warning-box">
+            <div className="warning-box" id="plan-avisos">
               <h3>Avisos</h3>
               <ul>
                 {plan.warnings.map((warning, index) => (
@@ -876,7 +1435,7 @@ function PlanView({
             </div>
           )}
           {plan.unmatched.length > 0 && (
-            <div className="warning-box">
+            <div className="warning-box" id="plan-no-resueltos">
               <h3>Elementos no resueltos</h3>
               <ul>
                 {plan.unmatched.map((item, index) => (
@@ -888,12 +1447,16 @@ function PlanView({
             </div>
           )}
 
-          <div className="section-head">
-            <h3>Módulos ({plan.modules.length})</h3>
-          </div>
-          <div className="cards">
-            {plan.modules.map((module) => (
-              <article className="card" key={module.index}>
+          <PlanSection
+            id="plan-modulos"
+            title={`Módulos (${plan.modules.length})`}
+            meta={`${plan.modules.filter((module) => module.satisfied).length} de ${plan.modules.length} cumplidos`}
+            open={Boolean(openSections['plan-modulos'])}
+            onToggle={() => toggleSection('plan-modulos')}
+          >
+            <div className="cards">
+              {plan.modules.map((module) => (
+                <article className="card" id={`module-${module.index}`} key={module.index}>
                 <div className="card-head">
                   <div>
                     <h4>
@@ -902,16 +1465,29 @@ function PlanView({
                     </h4>
                     <p className="meta">
                       {module.blueprint.name} G{module.target_grade}
-                      {module.experimental ? ` · Experimental: ${module.experimental.name}` : ''}
+                      {module.current_grade > 0 ? ` · actual G${module.current_grade}` : ''}
+                      {module.experimental
+                        ? ` · Experimental: ${module.experimental.name}${
+                            module.experimental_already_applied ? ' (ya aplicado)' : ''
+                          }`
+                        : ''}
                     </p>
                   </div>
-                  {module.engineer && (
-                    <span className={`badge ${statusClass(module.engineer.status)}`}>
-                      {module.engineer.status}
-                    </span>
+                  {module.satisfied ? (
+                    <span className="badge ok">objetivo cumplido</span>
+                  ) : (
+                    module.engineer && (
+                      <span className={`badge ${statusClass(module.engineer.status)}`}>
+                        {module.engineer.status}
+                      </span>
+                    )
                   )}
                 </div>
-                {module.engineer ? (
+                {module.satisfied ? (
+                  <p className="meta">
+                    Objetivo ya cumplido en la nave activa; no requiere ingeniero.
+                  </p>
+                ) : module.engineer ? (
                   <p className="meta">
                     <strong>{module.engineer.name}</strong> ({module.engineer.region}) · rango{' '}
                     {module.engineer.rank_current ?? '—'}/{module.engineer.rank_required} ·{' '}
@@ -942,7 +1518,9 @@ function PlanView({
                 )}
                 <details className="details">
                   <summary>
-                    Tiradas y materiales ({module.materials.length} tipos)
+                    {module.satisfied
+                      ? 'Sin tiradas ni materiales pendientes'
+                      : `Tiradas y materiales (${module.materials.length} tipos)`}
                   </summary>
                   <div className="table-wrap">
                     <table>
@@ -976,19 +1554,21 @@ function PlanView({
                     ))}
                   </div>
                 </details>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          </PlanSection>
 
-          <div className="section-head">
-            <h3>Ingenieros ({plan.engineers.length})</h3>
-            <span className="muted">
-              Orden de desbloqueo: {plan.unlock_order.join(' → ') || 'ninguno pendiente'}
-            </span>
-          </div>
-          <div className="cards">
-            {plan.engineers.map((engineer) => (
-              <article className="card" key={engineer.id}>
+          <PlanSection
+            id="plan-ingenieros"
+            title={`Ingenieros (${plan.engineers.length})`}
+            meta={`Orden de desbloqueo: ${plan.unlock_order.join(' → ') || 'ninguno pendiente'}`}
+            open={Boolean(openSections['plan-ingenieros'])}
+            onToggle={() => toggleSection('plan-ingenieros')}
+          >
+            <div className="cards">
+              {plan.engineers.map((engineer) => (
+                <article className="card" id={`engineer-${engineer.id}`} key={engineer.id}>
                 <div className="card-head">
                   <div>
                     <h4>{engineer.name}</h4>
@@ -1036,11 +1616,38 @@ function PlanView({
                     {engineer.verified_at ? ` · verificado ${engineer.verified_at}` : ''}
                   </p>
                 )}
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          </PlanSection>
 
-          <PlanMaterialsTables plan={plan} />
+          <PlanSection
+            id="plan-materiales-ingenieria"
+            title="Materiales de ingeniería"
+            meta={`${plan.summary.materials.types_needed} tipos · ${plan.summary.materials.types_missing} faltan · ${plan.summary.materials.covered} cubiertos`}
+            open={Boolean(openSections['plan-materiales-ingenieria'])}
+            onToggle={() => toggleSection('plan-materiales-ingenieria')}
+          >
+            <EngineeringMaterialsTables plan={plan} />
+          </PlanSection>
+          <PlanSection
+            id="plan-materiales-desbloqueo"
+            title="Materiales de desbloqueo"
+            meta={`${plan.summary.unlock_materials_missing} material(es) por completar`}
+            open={Boolean(openSections['plan-materiales-desbloqueo'])}
+            onToggle={() => toggleSection('plan-materiales-desbloqueo')}
+          >
+            <UnlockMaterialsTables plan={plan} />
+          </PlanSection>
+          <PlanSection
+            id="plan-subir-rangos"
+            title="Materiales para subir rangos"
+            meta={`${plan.rank_upgrades.summary.engineers} ingenieros · ${plan.rank_upgrades.summary.modifications} modificaciones · ${plan.rank_upgrades.summary.rolls} tiradas G1`}
+            open={Boolean(openSections['plan-subir-rangos'])}
+            onToggle={() => toggleSection('plan-subir-rangos')}
+          >
+            <RankUpgradesSection plan={plan} />
+          </PlanSection>
         </>
       )}
     </section>

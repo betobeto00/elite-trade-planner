@@ -1,7 +1,7 @@
 # Operaciones — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.9 (2026-12-29) — runbook del prototipo local y de la nube E7
-- **Estado:** E1–E7 implementados (incluye Railway + Supabase, Auth magic link, RLS y agente `engineering-sync`). Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
+- **Versión:** 0.10 (2026-12-30) — runbook del prototipo local y de la nube E7; incluye E8.1–E8.2
+- **Estado:** E1–E7 implementados (incluye Railway + Supabase, Auth magic link, RLS y agente `engineering-sync`); E8.1 (descuento por `Loadout`) y E8.2 (estimación de subida de rangos) completados; quedan los puntos 3–8 de E8. Estado exacto y siguientes pasos: [ROADMAP § Estado de traspaso](ROADMAP.md).
 - **Relacionados:** [README](README.md), [Arquitectura](ARQUITECTURA.md), [API](API.md), [Roadmap](ROADMAP.md), [Operaciones del MVP](../OPERACIONES.md)
 
 ---
@@ -78,6 +78,7 @@ $diag.counts.snapshots      # 0
 - En **Comandante**, pulsar **Releer journals**; en **Importar / Builds**, importar la build; abrir **Plan** y comprobar resumen y faltantes. Al cambiar el inventario y releer journals, el plan se recalcula.
 - Limpiar al terminar: cerrar el proceso y `Remove-Item Env:ETP_ENGINEERING_HOME, Env:ETP_ENGINEERING_PORT`.
 - En la verificación E6 también se probó un `POST /api/commander/import` con más de 2 MB (`413 PAYLOAD_TOO_LARGE`), un refresh fallido seguido de `/api/diagnostics` (`journals.last_error`) y un refresh correcto que lo limpia.
+- **Verificación E8.1 (2026-12-30, `:8793` aislado con el journal fixture y la build dorada):** con el checkbox «Descontar grados ya aplicados en la nave activa» desmarcado, la UI muestra `Loadout no usado` y el plan dorado (4 directos/9 totales, 33 faltantes); al marcarlo, muestra `Loadout aplicado (2026-12-29 20:54:55 UTC)`, 0 ingenieros/materiales, los 9 módulos con «objetivo cumplido», grado actual (`G5`/`G1`) y experimental ya aplicado. Sin errores de consola.
 
 ### 3.2 Primer uso
 
@@ -121,14 +122,18 @@ npm run lint
 npm run build
 ```
 
-- Base E1–E6: **41 tests verdes** (runtime/migración, health, diagnostics/settings, precedencia de ajustes, rechazo loopback/Host, error uniforme, raíz estática/fallback, integridad del seed, alias del journal, endpoints de catálogo/materiales/ingenieros, refresco/conflicto, script de mantenimiento, importación/CRUD de builds, motor de plan, lector de journals, refresh/import de comandante, ajustes, retención/cascada de snapshots, límites de tamaño, validación estricta, diagnóstico del último error, logs redactados, journals solo lectura, fixture anonimizada y rendimiento).
+- Base E1–E7: **53 tests verdes** (runtime/migración, health, diagnostics/settings, precedencia de ajustes, rechazo loopback/Host, error uniforme, raíz estática/fallback, integridad del seed, alias del journal, endpoints de catálogo/materiales/ingenieros, refresco/conflicto, script de mantenimiento, importación/CRUD de builds, motor de plan, lector de journals, refresh/import de comandante, ajustes, retención/cascada de snapshots, límites de tamaño, validación estricta, diagnóstico del último error, logs redactados, journals solo lectura, fixture anonimizada, rendimiento y nube/auth/sync/RLS).
 
 - Pruebas E3 en `engineering/tests/test_builds.py`: helpers offline con enlace EDSY (gzip+base64url y `%3D`), SLEF, journal `Loadout`, JSON normalizado, build dorada `TA-27K` (9 módulos), errores tipificados, módulos/blueprints desconocidos, CRUD y persistencia.
 - Pruebas E4 en `engineering/tests/test_plan.py`: snapshot dorado congelado insertado en `commander_snapshots`/`commander_materials`/`commander_engineers` (sin lector de journals todavía), plan dorado `TA-27K` completo (9 módulos, 41/33/8 tipos de material, `by_kind` 12/12-110/104, 24/17-250/175, 5/4-45/33, cadenas y `unlock_order`, `scandatabanks` 12→38, 6 mercancías), determinismo, `404 BUILD_NOT_FOUND`, `409 NO_COMMANDER_STATE`, Colonia por defecto vs `include_colonia=true`, actualización de rango/inventario y `unmatched`/experimental inválido. Los fixtures de journals están en `engineering/tests/fixtures/` y son anonimizados (sin CMDR/FID/rutas/tokens).
 - Pruebas E5 en `engineering/tests/test_commander.py`: lectura/acumulación de journals (último `Materials`/`Loadout`, estados y `Rank` sin `Progress`, materiales desconocidos), `POST /api/commander/refresh`, `GET /api/commander/materials`, `POST /api/commander/import` (objeto envoltorio, lista, `events`, errores), `GET/PUT /api/settings`, snapshot dorado desde journals reales (`TA-27K`) con plan y recálculo tras cambiar inventario/rangos.
 - Pruebas E6 en `engineering/tests/test_e6.py`: retención de 20 snapshots con cascada y `plan_runs.snapshot_id=NULL`; límites de 2 MB (payload) y 8 MB (cuerpo) con `413 PAYLOAD_TOO_LARGE`; `extra=forbid` en builds/refresh y error uniforme; `journals.last_error` en `/api/diagnostics` y limpieza tras refresh correcto; logs sin datos del journal ni rutas; fixture anonimizada sin escritura en journals; y rendimiento con el catálogo completo (import <2 s, plan <500 ms; en este equipo ~19 ms y ~5–13 ms).
+- Pruebas E8.1 en `engineering/tests/test_e8.py` (5 tests): `use_loadout=false` conserva exactamente el plan dorado (41/33/8); descuento completo con el `Loadout` dorado (9 módulos `satisfied`, 0 ingenieros, 0 materiales); grado parcial/experimental ya aplicado, blueprint distinto, experimental distinto y módulo sin tocar; snapshot sin `Loadout` y `Loadout` de otra nave (aviso y plan base sin descuento).
 - Flujo UI verificado en Chrome headless (DevTools Protocol) con `ETP_ENGINEERING_HOME` y `ETP_ENGINEERING_PORT` temporales: ajustes, refresh de journals, importación de build, plan, recálculo al refrescar e importar snapshot, sin errores de consola ni HTTP >=400. En esa revisión se corrigió el refresco del estado de la carpeta tras guardar ajustes y el puerto mostrado en el pie.
-- **Retomar desarrollo:** E6 cerrado; el siguiente trabajo es E7 (nube: Railway + Supabase) según el handoff de [ROADMAP](ROADMAP.md).
+- **E8.1 (2026-12-30):** backend + UI del descuento opt-in por `Loadout`; suite completa **60 tests verdes**, `ruff check app tests` limpio, frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. Verificación UI del checkbox y estados `satisfied`/`loadout_status` en la sección 3.1.
+- **Hotfix de caché UI (2026-12-30):** `SecurityMiddleware` añade `Cache-Control: no-cache` a la entrada HTML, `public, max-age=31536000, immutable` a `/assets/*` y mantiene `no-store` en `/api/*`; prueba en `test_health.py`. Suite completa **61 tests verdes**; `ruff` y frontend lint/build limpios.
+- **E8.2 (2026-12-30):** backend + UI de la estimación de materiales para subir rangos (`rank_upgrades`, modelo `low_grade`); 4 tests nuevos en `test_e8.py` (helpers, dorado, reducción tras subir rangos/inventario y expansión si baja el rango). Suite completa **65 tests verdes**, `ruff check app tests` limpio, frontend `npm run lint` (0 errores/0 avisos) y `npm run build` OK. La sección «Materiales para subir rangos» se añadió a la UI; no se verificó en navegador en esta sesión.
+- **Retomar desarrollo:** E8.1, hotfix de caché y E8.2 cerrados; quedan los puntos 3–8 de E8 en [ROADMAP](ROADMAP.md).
 
 ### 5.1 Checklist de aceptación del prototipo local (Requisitos §7)
 
@@ -140,8 +145,10 @@ npm run build
 | 4 | Plan dorado `TA-27K`: 9 módulos, 5 grupos, 4 directos/9 totales, 7 bloqueados, 1 rango insuficiente, 41/33/8 materiales, `scandatabanks` 12→38 y 6 mercancías `manual_check` | Cumple | `test_plan.py`, `test_commander.py`, `test_e6.py` |
 | 5 | Tres cadenas completas, `unlock_order` exacto y pasos de subida para Tod y The Dweller | Cumple | `test_plan.py` y `test_e6.py` |
 | 6 | Releer journals actualiza timestamps y recalcula el plan; estados `acquainted`/`barred`, ingenieros a pie y materiales desconocidos no rompen la ingesta (45 materiales) | Cumple | `test_commander.py`, `test_e6.py`, flujo UI E5 |
-| 7 | Tests unitarios/integración sin red; lint limpio; sin secretos ni escritura en journals | Cumple | 41 tests verdes, `ruff` limpio, `npm run lint` 0 avisos, `test_e6.py` de solo lectura y logs redactados |
+| 7 | Tests unitarios/integración sin red; lint limpio; sin secretos ni escritura en journals | Cumple | 65 tests verdes, `ruff` limpio, `npm run lint` 0 avisos, `test_e6.py` de solo lectura y logs redactados |
 | 8 | README/operaciones permiten arrancar el prototipo desde cero en este equipo con el seed versionado | Cumple | Esta sección 3.1 verificada en E6; `npm run build`, arranque con `ETP_ENGINEERING_HOME` temporal y seed empaquetado |
+| 9 | E8.1: plan base intacto por defecto; `use_loadout=true` descuenta grados/experimental ya aplicados y marca módulos satisfechos; `Loadout` ausente o de otra nave avisa sin descontar | Cumple | `test_plan.py`, `test_e8.py` y verificación UI E8.1 (sección 3.1) |
+| 10 | E8.2: `rank_upgrades` estima materiales para subir rangos (`low_grade`) separado de `materials`/`unlock_materials`; caso dorado 9 ingenieros, 72 modificaciones, 268 tiradas y 6 tipos (64 `sulphur`); responde a cambios de rango e inventario | Cumple | `test_e8.py` (helpers, dorado, reducción y expansión) |
 - No incluir journals personales sin anonimizar ni secretos.
 
 ---

@@ -124,7 +124,7 @@ Campos relevantes (verificados en journal 2026-12-29):
 
 - `BlueprintName` es genérico por tipo de módulo (`Weapon_Efficient`, `Weapon_Overcharged`, `FSD_LongRange`) y requiere alias por `(module_type, alias)`; ver §4.1. `ExperimentalEffect` es un símbolo (`special_multicannon_autoloader`, `special_fsd_heavy`, `special_shield_lightweight`) que requiere `experimental_aliases` por `(module_type, alias)`.
 - Los `Modifiers` no se usan para el plan.
-- El grado objetivo de la build importada es `Engineering.Level`; la calidad no afecta al cálculo de materiales. En el prototipo el plan calcula desde G1 aunque `Loadout` muestre grados ya aplicados (mejora E8).
+- El grado objetivo de la build importada es `Engineering.Level`; la calidad no afecta al cálculo de materiales. Por defecto el plan calcula desde G1. Con `use_loadout=true` (E8.1), el `Loadout` de la nave activa aporta el grado y experimental ya aplicados de cada módulo emparejado por slot/artículo/blueprint, siempre que la nave coincida con la build; si falta o es de otra nave, se avisa y se calcula desde G1.
 
 ### 3.4 JSON normalizado (auxiliar)
 

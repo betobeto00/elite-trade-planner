@@ -187,5 +187,18 @@ def test_root_serves_frontend_or_status_fallback(client: TestClient) -> None:
     if (FRONTEND_DIST / "index.html").is_file():
         assert "text/html" in response.headers["content-type"]
         assert "Guía de Ingeniería" in response.text
+        assert response.headers["cache-control"] == "no-cache"
     else:
         assert response.json()["health"] == "/api/health"
+
+
+def test_frontend_assets_are_immutable(client: TestClient) -> None:
+    assets_dir = FRONTEND_DIST / "assets"
+    if not assets_dir.is_dir():
+        return
+    asset = next(iter(sorted(path for path in assets_dir.iterdir() if path.is_file())), None)
+    if asset is None:
+        return
+    response = client.get(f"/assets/{asset.name}")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "public, max-age=31536000, immutable"

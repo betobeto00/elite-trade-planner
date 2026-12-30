@@ -1,7 +1,7 @@
 # Arquitectura — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.6 (2026-12-29) — E1–E7 implementados; prototipo local y nube Railway + Supabase
-- **Estado:** E1–E7 implementados (incluye nube E7); E8 en backlog
+- **Versión:** 0.8 (2026-12-30) — E1–E7 y E8.1–E8.2 implementados; prototipo local y nube Railway + Supabase
+- **Estado:** E1–E7 completados; E8.1 (descuento por `Loadout`) y E8.2 (estimación de subida de rangos) completados; resto de E8 en backlog
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Decisiones](../DECISIONES.md)
 
 ---
@@ -12,7 +12,7 @@
 2. **Local-first primero:** el prototipo corre en el PC del comandante, sin auth y sin red; los journals se leen en solo lectura.
 3. **Datos separados de lógica:** catálogo versionado (EDEngineer + curado) en archivos del repo; estado del comandante y builds en SQLite; el motor es una función pura sobre catálogo + snapshot + build.
 4. **Portable a Supabase/Postgres:** SQL estándar, sin tipos específicos de SQLite en la lógica; capa de acceso repositorio; el esquema se migra a Postgres en E7.
-5. **Trazabilidad:** cada plan incluye los timestamps de los datos usados y el modelo de tiradas.
+5. **Trazabilidad:** cada plan incluye los timestamps de los datos usados y el modelo de tiradas; las estimaciones (p. ej. subida de rangos, E8.2) declaran su modelo y sus suposiciones y se devuelven separadas de los cálculos exactos.
 
 ---
 
@@ -97,6 +97,8 @@ Elite/
    │  ├─ services/
    │  │  ├─ importer.py            # normalización de builds
    │  │  ├─ planner.py             # orquestación del plan
+   │  │  ├─ loadout_discount.py    # descuento por grados/experimental del Loadout (E8.1)
+   │  │  ├─ rank_upgrade.py        # estimación de materiales para subir rangos (E8.2)
    │  │  ├─ recipes.py             # tiradas y agregación de materiales
    │  │  ├─ unlock.py              # cadenas y requisitos de ingenieros
    │  │  ├─ engineer_choice.py     # selección/alternativas
@@ -179,25 +181,27 @@ Elite/
 Flujo `generar_plan(build, snapshot, catálogo, opciones)`:
 
 1. **Resolver módulos:** por cada `build_module` con ingeniería (`engineered=1`) → blueprint/grado/experimental; validar coherencia.
-2. **Elegir ingeniero:** filtrar elegibles con `max_grade >= target_grade` y, si hay experimental, presentes en `experimental_engineers`; aplicar preferencias (desbloqueado, rango suficiente, mayor rango, burbuja antes que Colonia, nombre); armar alternativas.
-3. **Recetas:** para cada módulo, generar `rolls[]` según modelo (`rank5`: 1..g); multiplicar ingredientes; sumar experimental una vez. Salida: `needed_by_module` y `totals`.
-4. **Inventario:** cruzar `totals` con `snapshot.materials` → `have/missing/covered`; no mutar el snapshot.
-5. **Ingenieros:** para todos los ingenieros requeridos (incluidos referidores):
+2. **Descuento opcional por `Loadout` (E8.1):** con `use_loadout=false` no hace nada (`loadout_status=disabled`). Con `true`, `services/loadout_discount.py` comprueba que el `Loadout` del snapshot exista y que la nave activa coincida con la build; empareja módulos por slot normalizado, artículo y blueprint, y expone `current_grade`, `experimental_already_applied` y `satisfied`. Si falta el `Loadout` o es de otra nave, emite aviso y no descuenta.
+3. **Elegir ingeniero:** un módulo `satisfied` no elige ingeniero ni cuenta para desbloqueos/rangos. Para el resto, filtrar elegibles con `max_grade >= target_grade` y, si hay experimental, presentes en `experimental_engineers`; aplicar preferencias (desbloqueado, rango suficiente, mayor rango, burbuja antes que Colonia, nombre); armar alternativas.
+4. **Recetas:** para cada módulo, generar `rolls[]` según modelo (`rank5`: 1..g) desde `current_grade+1` (por defecto 1..g); multiplicar ingredientes; sumar experimental una vez salvo que ya esté aplicado en el módulo activo. Salida: `needed_by_module` y `totals`.
+5. **Inventario:** cruzar `totals` con `snapshot.materials` → `have/missing/covered`; no mutar el snapshot.
+6. **Ingenieros:** para todos los ingenieros requeridos (incluidos referidores):
    - estado/rank actual desde `snapshot.engineers`;
    - `rank_required` = máximo grado objetivo de sus módulos (mínimo 1; `null` si solo es referidor) y `rank_ok`; `referral_ready` = `unlocked` y (`rank > 3` o (`rank == 3` y `rank_progress >= 33.34`));
    - cadena de desbloqueo recursiva: `unlock_chain` con IDs desde el primer referidor hasta el ingeniero (incluye eslabones ya desbloqueados); `steps` con invitación (`pending`/`ok`), requisitos curados (`manual_check`, o `have/missing` en `material_item`) y paso `engineer_rank` si falta rango (para aplicar grados o para referir);
    - calcular `unlock_order` topológico solo con ingenieros no desbloqueados.
-6. **Materiales de desbloqueo:** agregar `material_item` con `have/missing/covered` aparte del plan; listar `commodity` con `have=null`/`missing=null` y `manual_check`; `unlock_materials_missing` cuenta solo `material_item` con faltante.
-7. **Resultado:** `PlanResult` con `assumptions`, `modules`, `engineers`, `materials`, `unlock_materials`, `summary`, `warnings`, `unmatched`.
+7. **Materiales de desbloqueo:** agregar `material_item` con `have/missing/covered` aparte del plan; listar `commodity` con `have=null`/`missing=null` y `manual_check`; `unlock_materials_missing` cuenta solo `material_item` con faltante.
+8. **Subida de rangos (E8.2):** `services/rank_upgrade.py` calcula, para los ingenieros de `engineers[]` con subida pendiente (`direct`/`referral`), el modelo `low_grade` (3 modificaciones G1 por salto de rango; tiradas G1 = `5 - (rank - 1)`), el blueprint G1 más barato por ingeniero, los materiales totales y su cruce con inventario. Devuelve `rank_upgrades` separado de `materials` y `unlock_materials`, con `assumption`, `summary`, `totals`, `by_kind`, `covered`, `engineers` y `warnings`.
+9. **Resultado:** `PlanResult` con `assumptions`, `modules`, `engineers`, `materials`, `unlock_materials`, `rank_upgrades`, `summary`, `warnings`, `unmatched`.
 
 El motor es determinista: todas las listas se ordenan por claves estables y no usa relojes salvo `generated_at`.
 
 ### 4.7 Frontend (`engineering/frontend/`)
 
 - React 19 + TypeScript + Vite, sin router externo obligatorio (estado de vista simple) y sin librerías de estado.
-- Vistas: Importar/Builds, Plan, Comandante, Catálogo/Ajustes (ver RF-GI-08).
+- Vistas: Importar/Builds, Plan, Comandante, Catálogo/Ajustes (ver RF-GI-08). El Plan incluye un checkbox opt-in `use_loadout` («Descontar grados ya aplicados en la nave activa»), muestra el estado del `Loadout` en las assumptions y marca módulos con `satisfied`, grado actual y experimental ya aplicado. También muestra la sección «Materiales para subir rangos» (E8.2): tarjetas por ingeniero con rango/progreso, motivo, blueprint G1, pasos y materiales, y totales por categoría con el aviso de estimación.
 - Cliente `fetch` tipado; errores uniformes `{error:{code,message}}`; estilos propios.
-- El build se sirve desde `frontend/dist` por FastAPI; en desarrollo Vite en `5173` con proxy a `8788`.
+- El build se sirve desde `frontend/dist` por FastAPI; en desarrollo Vite en `5173` con proxy a `8788`. El HTML de entrada se sirve con `Cache-Control: no-cache` y los assets con hash de `/assets/*` como `immutable`, para que un despliegue nuevo no quede oculto por la caché del navegador.
 - Reutiliza ideas y utilidades del frontend del MVP solo si son agnósticas (formato español, descarga de archivos); no se acopla al cliente API del MVP.
 
 ### 4.8 Scripts y migraciones
@@ -251,7 +255,7 @@ flowchart LR
 - **Hosting:** Railway sirve FastAPI + frontend estático desde un `Dockerfile` multi-stage (Node 24 + Python 3.13, `uvicorn` en `0.0.0.0:$PORT`). Variables: `ETP_CLOUD_MODE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `SYNC_TOKEN`, `SYNC_USER_ID`, `APP_BASE_URL`, `ALLOWED_ORIGINS`. TLS y dominio gestionados por Railway.
 - **Sync local:** agente `engineering-sync` (`app/scripts/sync_agent.py`) que lee `Materials`, `EngineerProgress` y `Loadout` de los journals y los envía a `POST /api/sync/commander` con `Authorization: Bearer <SYNC_TOKEN>` y usuario `SYNC_USER_ID` (sin claves Supabase). La nube no lee journals locales.
 - **Seguridad nube:** CORS restringido con `ALLOWED_ORIGINS` y cabecera `Authorization`; CSP `connect-src` con la URL de Supabase; el middleware omite loopback/Host en nube; `/api/commander/refresh`, `PUT /api/settings` con `journal_dir` y `/api/catalog/refresh` son solo locales; health/diagnostics ocultan rutas locales; `service_role` nunca llega al frontend ni a logs.
-- **Lo que no cambia:** motor, reglas de negocio, contrato de planes y seed; el prototipo local sigue siendo la referencia y la suite de tests offline (53 tests).
+- **Lo que no cambia:** motor, reglas de negocio, contrato de planes y seed; el prototipo local sigue siendo la referencia y la suite de tests offline (65 tests).
 
 ---
 
@@ -272,7 +276,7 @@ flowchart LR
 
 ## 8. Testing y calidad
 
-- **Unitarios:** decoder EDSY (gzip+base64url, `%3D`, payload inválido), parser SLEF/Loadout, normalización de alias, `recipes` (tiradas 1..g y experimentales), `unlock` (cadenas, rango 3+1/3, requisitos materiales vs mercancías), `engineer_choice` (preferencias y alternativas), agregación de inventario.
+- **Unitarios:** decoder EDSY (gzip+base64url, `%3D`, payload inválido), parser SLEF/Loadout, normalización de alias, `recipes` (tiradas 1..g y experimentales), `unlock` (cadenas, rango 3+1/3, requisitos materiales vs mercancías), `engineer_choice` (preferencias y alternativas), `rank_upgrade` (tiradas por rango, modificaciones por progreso y por salto), agregación de inventario.
 - **Integración ASGI:** import → build guardada → plan; refresh de estado → plan actualizado; errores 400/404/422.
 - **Fixture dorada:** build `TA-27K` + snapshot del 2026-12-29 + expectativas del informe `INGENIERIA_KRATI.md` y de [REQUISITOS §7](REQUISITOS.md#7-criterios-de-aceptación-del-prototipo-local) (41/33/8 tipos; 9 módulos, 5 grupos; 9 ingenieros totales, 4 directos, 7 bloqueados, 1 directo con rango insuficiente; 6 mercancías + 1 `material_item`).
 - **Integridad del seed:** 139 materiales, 160 blueprints, 786 grados, 154 experimentales, 25 ingenieros de nave, 104 materiales usados, 0 alias sin resolver, IDs únicos de blueprint/experimental.

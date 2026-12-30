@@ -18,6 +18,7 @@ def get_build_plan_endpoint(
     build_id: int,
     include_colonia: bool = Query(default=False),
     roll_model: Literal["rank5"] = Query(default="rank5"),
+    use_loadout: bool = Query(default=False),
 ) -> dict[str, Any]:
     ensure_db()
     with connection() as conn:
@@ -27,6 +28,7 @@ def get_build_plan_endpoint(
                 build_id,
                 include_colonia=include_colonia,
                 roll_model=roll_model,
+                use_loadout=use_loadout,
             )
         except planner.PlanError as exc:
             raise ApiError(

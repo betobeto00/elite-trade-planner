@@ -6,7 +6,14 @@ import sqlite3
 from typing import Any
 
 from app.db import utc_now_iso
-from app.services import engineer_choice, recipes, unlock
+from app.services import (
+    engineer_choice,
+    loadout_discount,
+    rank_upgrade,
+    recipes,
+    unlock,
+)
+from app.services.importer import CatalogLookup
 
 ROLL_MODELS = {"rank5"}
 KIND_ORDER = {"raw": 0, "manufactured": 1, "encoded": 2}
@@ -93,6 +100,7 @@ def build_plan(
     *,
     include_colonia: bool = False,
     roll_model: str = "rank5",
+    use_loadout: bool = False,
 ) -> dict[str, Any]:
     if roll_model not in ROLL_MODELS:
         raise PlanError(
@@ -103,7 +111,8 @@ def build_plan(
         )
 
     build = conn.execute(
-        "SELECT id, name FROM builds WHERE id = ?", (build_id,)
+        "SELECT id, name, ship_type, ship_ident, ship_name FROM builds WHERE id = ?",
+        (build_id,),
     ).fetchone()
     if build is None:
         raise PlanError(
@@ -124,6 +133,10 @@ def build_plan(
     snapshot_id = int(snapshot["id"])
     inventory = _inventory(conn, snapshot_id)
     states = unlock.load_commander_engineers(conn, snapshot_id)
+    loadout = loadout_discount.load_loadout_context(
+        conn, snapshot, build, use_loadout=use_loadout
+    )
+    lookup = CatalogLookup(conn) if loadout.status == "matched" else None
 
     module_rows = conn.execute(
         """
@@ -136,6 +149,15 @@ def build_plan(
     ).fetchall()
 
     warnings: list[str] = []
+    if loadout.status == "missing":
+        warnings.append(
+            "El snapshot no incluye Loadout; no se descuentan grados ya aplicados"
+        )
+    elif loadout.status == "ship_mismatch":
+        warnings.append(
+            "El Loadout activo no coincide con la nave de la build; "
+            "no se descuentan grados ya aplicados"
+        )
     unmatched: list[dict[str, Any]] = []
     modules_out: list[dict[str, Any]] = []
     material_maps: list[dict[str, int]] = []
@@ -206,51 +228,95 @@ def build_plan(
             )
             module_warnings.append(message)
 
-        selection = engineer_choice.choose_engineer(
-            conn,
-            slot=slot,
-            item_symbol=item_symbol,
-            module_type=str(module_type),
-            blueprint_id=blueprint_id,
-            target_grade=target_grade,
-            experimental_id=row["experimental_id"],
-            declared_engineer_id=row["declared_engineer_id"],
-            states=states,
-            include_colonia=include_colonia,
-        )
-        module_warnings.extend(selection["warnings"])
-        unmatched.extend(selection["unmatched"])
-
-        principal = selection["engineer"]
-        experimental = selection["experimental"]
-        experimental_id = experimental["id"] if experimental else None
-        rolls, materials, material_map = recipes.module_materials(
-            conn, blueprint_id, target_grade, experimental_id
-        )
-        material_maps.append(material_map)
+        discount = loadout_discount.NO_DISCOUNT
+        if lookup is not None:
+            discount = loadout_discount.module_discount(
+                loadout.modules.get(slot.casefold()),
+                item_symbol=item_symbol,
+                module_type=str(module_type),
+                blueprint_id=blueprint_id,
+                target_grade=target_grade,
+                experimental_id=row["experimental_id"],
+                target_has_experimental=bool(
+                    row["experimental_id"] or row["experimental_raw"]
+                ),
+                lookup=lookup,
+            )
 
         module_engineer: dict[str, Any] | None = None
-        if principal is not None:
-            state = states.get(principal["id"], principal["ed_id"])
-            module_engineer = {
-                "id": principal["id"],
-                "name": principal["name"],
-                "region": principal["region"],
-                "status": state.status,
-                "rank_current": state.rank,
-                "rank_required": target_grade,
-                "rank_ok": unlock.rank_ok_for(state, target_grade),
-                "status_ok": state.status == "unlocked",
-            }
-            if principal["id"] not in direct_order:
-                direct_order.append(str(principal["id"]))
-            assignment = direct_assignments.setdefault(
-                str(principal["id"]), {"max_grade": 0, "blueprints": set()}
+        alternatives: list[dict[str, Any]] = []
+        experimental: dict[str, Any] | None = None
+        if discount.satisfied:
+            if row["experimental_id"] is not None:
+                experimental_row = conn.execute(
+                    "SELECT id, name FROM experimentals WHERE id = ?",
+                    (row["experimental_id"],),
+                ).fetchone()
+                if experimental_row is not None:
+                    experimental = {
+                        "id": experimental_row["id"],
+                        "name": experimental_row["name"],
+                    }
+            rolls, materials, material_map = recipes.module_materials(
+                conn,
+                blueprint_id,
+                target_grade,
+                row["experimental_id"],
+                current_grade=discount.current_grade,
+                apply_experimental=False,
             )
-            assignment["max_grade"] = max(
-                int(assignment["max_grade"]), target_grade
+            material_maps.append(material_map)
+        else:
+            selection = engineer_choice.choose_engineer(
+                conn,
+                slot=slot,
+                item_symbol=item_symbol,
+                module_type=str(module_type),
+                blueprint_id=blueprint_id,
+                target_grade=target_grade,
+                experimental_id=row["experimental_id"],
+                declared_engineer_id=row["declared_engineer_id"],
+                states=states,
+                include_colonia=include_colonia,
             )
-            assignment["blueprints"].add(blueprint_id)
+            module_warnings.extend(selection["warnings"])
+            unmatched.extend(selection["unmatched"])
+
+            principal = selection["engineer"]
+            experimental = selection["experimental"]
+            alternatives = selection["alternatives"]
+            experimental_id = experimental["id"] if experimental else None
+            rolls, materials, material_map = recipes.module_materials(
+                conn,
+                blueprint_id,
+                target_grade,
+                experimental_id,
+                current_grade=discount.current_grade,
+                apply_experimental=not discount.experimental_already_applied,
+            )
+            material_maps.append(material_map)
+
+            if principal is not None:
+                state = states.get(principal["id"], principal["ed_id"])
+                module_engineer = {
+                    "id": principal["id"],
+                    "name": principal["name"],
+                    "region": principal["region"],
+                    "status": state.status,
+                    "rank_current": state.rank,
+                    "rank_required": target_grade,
+                    "rank_ok": unlock.rank_ok_for(state, target_grade),
+                    "status_ok": state.status == "unlocked",
+                }
+                if principal["id"] not in direct_order:
+                    direct_order.append(str(principal["id"]))
+                assignment = direct_assignments.setdefault(
+                    str(principal["id"]), {"max_grade": 0, "blueprints": set()}
+                )
+                assignment["max_grade"] = max(
+                    int(assignment["max_grade"]), target_grade
+                )
+                assignment["blueprints"].add(blueprint_id)
 
         warnings.extend(module_warnings)
         modules_out.append(
@@ -266,9 +332,14 @@ def build_plan(
                     "max_grade": int(blueprint_row["max_grade"]),
                 },
                 "target_grade": target_grade,
+                "current_grade": discount.current_grade,
                 "experimental": experimental,
+                "experimental_already_applied": (
+                    discount.experimental_already_applied
+                ),
+                "satisfied": discount.satisfied,
                 "engineer": module_engineer,
-                "alternatives": selection["alternatives"],
+                "alternatives": alternatives,
                 "rolls": rolls,
                 "materials": materials,
                 "warnings": module_warnings,
@@ -286,6 +357,14 @@ def build_plan(
     warnings.extend(unlock_plan["warnings"])
 
     materials_catalog = _material_rows(conn)
+    rank_upgrades = rank_upgrade.build_rank_upgrades(
+        conn,
+        unlock_plan=unlock_plan,
+        direct_assignments=direct_assignments,
+        inventory=inventory,
+        materials_catalog=materials_catalog,
+    )
+    warnings.extend(rank_upgrades["warnings"])
     totals_map = recipes.aggregate_material_maps(material_maps)
     totals: list[dict[str, Any]] = []
     for key, needed in totals_map.items():
@@ -386,6 +465,9 @@ def build_plan(
             },
             "include_colonia": bool(include_colonia),
             "from_grade": 1,
+            "use_loadout": bool(use_loadout),
+            "loadout_status": loadout.status,
+            "loadout_at": snapshot["loadout_at"],
             "snapshot_id": snapshot_id,
             "materials_at": snapshot["materials_at"],
             "engineers_at": snapshot["engineers_at"],
@@ -400,6 +482,7 @@ def build_plan(
             "covered": covered,
         },
         "unlock_materials": unlock_plan["unlock_materials"],
+        "rank_upgrades": rank_upgrades,
         "warnings": warnings,
         "unmatched": unmatched,
     }

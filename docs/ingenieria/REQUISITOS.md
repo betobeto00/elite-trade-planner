@@ -1,7 +1,7 @@
 # Requisitos — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.2 (2026-12-29) — requisitos revisados; implementación pendiente
-- **Estado:** especificación revisada; sin código todavía
+- **Versión:** 0.3 (2026-12-30) — requisitos revisados; E1–E7 y E8.1–E8.2 implementados
+- **Estado:** especificación revisada; E8.2 (estimación de subida de rangos) implementada; resto de E8 en backlog
 - **Relacionados:** [README del módulo](README.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Fuentes](FUENTES_DATOS.md), [Roadmap](ROADMAP.md)
 
 ---
@@ -13,6 +13,7 @@ Dar al comandante una **guía viva** de ingeniería para una build de nave de El
 - Importar una build desde EDSY (enlace compartido) o desde JSON/SLEF/journal.
 - Cruzarla con el estado real del comandante (inventario de materiales, progreso de ingenieros y loadout) obtenido de los journals locales.
 - Decir qué materiales necesita y cuáles le faltan, qué ingeniero debe usar para cada módulo, cuáles debe desbloquear o subir de rango y en qué orden, con sus requisitos y cadenas de referidos.
+- Estimar los materiales para subir de rango a los ingenieros implicados (E8.2).
 
 El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabase) es una fase posterior.
 
@@ -25,7 +26,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - Ingeniería de **módulos de nave** (armas, utilidades, núcleo, opcionales).
 - Blueprints con grados G1–G5 y efectos experimentales.
 - Catálogo de ingenieros de la burbuja y de Colonia (región etiquetada; Colonia excluida por defecto en el plan).
-- Cálculo de materiales desde G1 hasta el grado objetivo con el modelo de tiradas a rango 5.
+- Cálculo de materiales desde G1 hasta el grado objetivo con el modelo de tiradas a rango 5; opcionalmente (`use_loadout=true`, E8.1) descuenta grados y experimental ya aplicados en la nave activa si el `Loadout` coincide con la build.
 - Requisitos de desbloqueo y cadenas de referidos; estado desbloqueado/rango desde `EngineerProgress`.
 - Comparación con `Materials` del journal.
 - Builds guardadas en SQLite local y planes recalculables bajo demanda.
@@ -38,7 +39,6 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - Modificar el juego, aplicar ingeniería, enviar datos a Frontier/Inara/EDDN ni escribir journals.
 - Precios de mercado, rutas comerciales, ubicación de materiales o rutas de farmeo (puede añadirse después).
 - Escritura/exportación a EDSY, Coriolis o Inara.
-- Cálculo del descuento por grados ya aplicados en la nave activa (mejora E8; el plan base calcula desde G1).
 - Portaaviones, naves de flota o módulos pre-ingenierizados de tecnología humana/Guardián (se ignoran con aviso si no son blueprints de ingeniero estándar).
 
 ---
@@ -98,8 +98,9 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 
 ### RF-GI-04 — Cálculo de materiales del plan
 
-- Modelo de tiradas por defecto: ingeniero en **rango 5**; para aplicar un grado `g` se necesitan `g` tiradas (G1=1, G2=2, G3=3, G4=4, G5=5). Se asume construcción **desde G1** hasta el grado objetivo: un módulo a G5 recorre G1–G5; uno a G1 solo G1.
-- Cada tirada consume los ingredientes de la fila `(blueprint, grado)`; un experimental consume sus ingredientes **una vez por módulo**.
+- Modelo de tiradas por defecto: ingeniero en **rango 5**; para aplicar un grado `g` se necesitan `g` tiradas (G1=1, G2=2, G3=3, G4=4, G5=5). Por defecto se asume construcción **desde G1** hasta el grado objetivo: un módulo a G5 recorre G1–G5; uno a G1 solo G1. Con `use_loadout=true` (E8.1), si el `Loadout` de la nave activa coincide con la build, un módulo emparejado parte de su `current_grade` y solo recorre los grados superiores.
+- Cada tirada consume los ingredientes de la fila `(blueprint, grado)`; un experimental consume sus ingredientes **una vez por módulo**, salvo que el módulo activo ya tenga aplicado ese mismo experimental (E8.1).
+- Un módulo cuyo grado actual ya alcanza el objetivo y cuyo experimental objetivo ya está aplicado (o no se pide) queda `satisfied=true`: no requiere ingeniero, tiradas ni materiales. Si el grado ya alcanza pero falta o difiere el experimental, solo se cobran los materiales experimentales.
 - Agregar por módulo y en total; distinguir Raw, Manufacturado y Encoded; conservar desglose por blueprint/módulo y por tipo de material.
 - Comparar totales con el inventario actual (`Materials`):
   - `needed`, `have`, `missing = max(0, needed - have)`, `covered = have >= needed`;
@@ -107,6 +108,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
   - mostrar también los materiales ya cubiertos.
 - Los ingredientes de desbloqueo que sean **materiales/datos** (p. ej. 50 Classified Scan Databanks) se comparan también con el inventario y se listan aparte (`unlock_materials`), sin mezclarse con los del plan de ingeniería.
 - Los ingredientes de desbloqueo que sean **mercancías** (Landmines, Fujin Tea, etc.) no existen en `Materials`; se muestran como compra/minado/entrega con cantidad y se marcan como no verificables automáticamente.
+- Estimar aparte los materiales para **subir de rango** a los ingenieros con subida pendiente (E8.2): se devuelven en `rank_upgrades`, separados de `materials` y `unlock_materials`, con inventario/gap propios y sin modificar el inventario ni el contrato E8.1. La estimación es orientativa (modelo `low_grade`, ver RN-GI-07).
 - Los cálculos deben ser reproducibles y deterministas; el redondeo de créditos (si se incluye) es informativo.
 
 ### RF-GI-05 — Ingenieros a desbloquear, requisitos y cadenas
@@ -123,6 +125,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - Si el requisito es un material/dato, comparar con `Materials` (p. ej. Ram Tah 50 Classified Scan Databanks: have 12 → missing 38; es el único `material_item` del caso dorado). Si es mercancía, indicar que no es inventariable por `Materials`, con `have=null`/`missing=null` y `manual_check` (Landmines 200, Kamitra Cigars 50, Fujin Tea 50, Painite 10 minado, Lavian Brandy 50, Gold 200).
 - Devolver una lista global `engineers` y un orden recomendado (`unlock_order`) que respete dependencias (primero los referidores, luego los referidos) y **excluya a los ya desbloqueados**; la cadena completa de cada ingeniero (`unlock_chain`) sí incluye a los referidores ya desbloqueados.
 - No afirmar que un requisito no detectable está cumplido: mostrarlo como "verificar manualmente".
+- La estimación de materiales para subir de rango se devuelve aparte en `rank_upgrades` (RF-GI-04 y RN-GI-07), no dentro de `engineers[]`.
 
 ### RF-GI-06 — Estado del comandante
 
@@ -140,7 +143,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - Guardar builds con identificador, nombre, nave, procedencia y módulos normalizados.
 - Permitir listar, abrir, renombrar y borrar builds.
 - `GET plan` recalcula bajo demanda con el snapshot actual y parámetros (`include_colonia`, modelo de tiradas); devuelve `assumptions` con timestamps de los datos usados.
-- Un plan debe incluir siempre: módulos con su ingeniería, ingenieros necesarios con estado y requisitos, materiales totales con faltantes, cubiertos, materiales de desbloqueo y avisos.
+- Un plan debe incluir siempre: módulos con su ingeniería, ingenieros necesarios con estado y requisitos, materiales totales con faltantes, cubiertos, materiales de desbloqueo, estimación de subida de rangos (`rank_upgrades`) y avisos.
 - Las builds guardadas no dependen del snapshot: si se actualiza el inventario, el mismo plan cambia.
 
 ### RF-GI-08 — Interfaz web local
@@ -148,7 +151,7 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - Servida por el propio backend del módulo en `http://127.0.0.1:8788` (build estático servido por FastAPI, igual que el MVP local).
 - Vistas mínimas:
   1. **Importar / builds:** pegar enlace EDSY o JSON, nombre opcional, lista de builds guardadas.
-  2. **Plan:** por módulo (blueprint, grado, experimental, ingeniero, estado/rango, alternativas); resumen de ingenieros y cadenas; tablas de materiales (necesario/tengo/falta) y cubiertos; avisos/unmatched.
+  2. **Plan:** por módulo (blueprint, grado, experimental, ingeniero, estado/rango, alternativas); resumen de ingenieros y cadenas; tablas de materiales (necesario/tengo/falta) y cubiertos; materiales para subir rangos; avisos/unmatched.
   3. **Estado del comandante:** fecha de `Materials`/`EngineerProgress`/`Loadout`, botón "releer journals", importar JSON, nave activa.
   4. **Catálogo/ajustes:** ruta de journals, incluir Colonia (off por defecto), número de blueprints/ingenieros cargados, versión del seed.
 - Sin librerías de UI externas obligatorias: React + TypeScript + Vite, cliente `fetch` tipado y estilos propios (misma línea del MVP).
@@ -186,8 +189,8 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - Con ingeniero en rango 5: aplicar grado `g` requiere `g` tiradas; completar G1→G5 requiere 15 tiradas.
 - Cada tirada de grado `g` consume los ingredientes de la fila `g` del blueprint.
 - Si en el futuro se modelan rangos menores, las tiradas por grado aumentan (hasta 5 por grado a rango 1); no es necesario para el MVP si se asume rango 5.
-- Un módulo que ya tiene grado `g0` en la build y se quiere dejar en `g` (g > g0) no está contemplado en el MVP: se calcula desde G1 (mejora E8).
-- Los experimentales se consumen una vez por módulo, no por tirada.
+- Por defecto se calcula desde G1. Con `use_loadout=true` (E8.1), un módulo que ya tiene grado `g0` en la nave activa y se quiere dejar en `g` (g > g0) calcula solo `g0+1..g`; si el blueprint/artículo no coincide no hay descuento. El grado de partida real por módulo se expone como `current_grade`.
+- Los experimentales se consumen una vez por módulo, no por tirada, y no se vuelven a cobrar si el módulo activo ya tiene el mismo experimental.
 
 ### RN-GI-02 — Disponibilidad por ingeniero
 
@@ -222,7 +225,15 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - El grado objetivo de un módulo es el grado indicado en la build; si no hay ingeniería, el módulo no entra en el plan (solo informativo).
 - Un efecto experimental sin blueprint de ingeniería (o en un módulo sin ingeniería) se marca como inconsistencia de la build y no se suman sus ingredientes.
 - Si la build no declara ingeniero, el plan lo elige (RF-GI-03); si lo declara, se respeta solo si es elegible (grado y experimental) y se ofrecen alternativas.
-- El grado objetivo se calcula desde G1; el `Loadout` del journal no reduce materiales en el prototipo (mejora E8).
+- Por defecto el grado objetivo se calcula desde G1. Con `use_loadout=true` (E8.1), el `Loadout` del journal reduce grados y experimental ya aplicados solo si la nave activa coincide con la build y cada módulo coincide por slot/artículo/blueprint; si falta el `Loadout` o es de otra nave, se avisa y se calcula desde G1.
+
+### RN-GI-07 — Estimación de subida de rangos (E8.2)
+
+- Modelo `low_grade`: cada salto de rango se cubre con 3 modificaciones G1; las tiradas de una modificación G1 son `5 - (rank - 1)` (rango 1 → 5 tiradas, rango 2 → 4, rango 3 → 3, rango 4 → 2, rango 5 → 1). El progreso porcentual necesario se convierte en modificaciones con redondeo hacia arriba (`max(1, ceil(fracción × 3 - 0.01))`). La estimación es orientativa: la reputación exacta por tirada no está publicada y se declara en `rank_upgrades.assumption`.
+- Solo entran ingenieros de `engineers[]` con subida pendiente: motivo `direct` si su rango actual es menor que el máximo grado objetivo de sus módulos (si ese máximo es ≥ 2) y `referral` si no está listo para referir (referido) o su rango es menor que el exigido. Si el ingeniero no está desbloqueado o no tiene rango conocido, se asume rango inicial 1 y progreso 0 (`assumed_start_rank=true`).
+- Para cada ingeniero se elige como blueprint de subida el **G1 más barato** que ofrece (`max_grade ≥ 1`): menor coste ponderado por rareza (`VeryCommon` 1, `Common` 2, `Standard` 3, `Rare` 5, `VeryRare` 8), luego menor cantidad total, menor número de ingredientes y ID estable. Los materiales son los ingredientes G1 de ese blueprint × tiradas totales; si no hay blueprint G1, se emite aviso y no se estiman materiales.
+- La agregación `rank_upgrades.totals` se compara una sola vez contra el inventario actual (`have`, `missing = max(0, needed - have)`, `covered`) y lista los `engineers` que consumen cada material; `rank_upgrades.covered`, `by_kind` y `summary` resumen el total. No se mezcla con `materials` ni `unlock_materials` ni muta el inventario.
+- `rank_upgrades` es un objeto de primer nivel independiente de `assumptions` y `summary`; si no hay subidas pendientes, devuelve `engineers=[]`, `totals=[]` y resumen a cero (por ejemplo, con `use_loadout=true` y todos los módulos satisfechos).
 
 ---
 
@@ -240,6 +251,8 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 6. Releer journals locales actualiza timestamps y, si cambia el inventario, el plan cambia sin reimportar la build; los estados `acquainted`/`barred`, ingenieros a pie y materiales desconocidos no rompen la ingesta (`45` materiales en el snapshot dorado).
 7. Tests unitarios e integración pasan sin red; lint limpio; no hay secretos ni escritura en journals.
 8. Un README/operaciones permite arrancar el prototipo desde cero en este equipo con el seed versionado.
+9. E8.1: por defecto (`use_loadout=false`) el plan dorado no cambia; con `use_loadout=true` y el `Loadout` de la nave activa coincidente, los módulos ya en objetivo quedan `satisfied` sin ingeniero/materiales, los grados parciales descuentan desde `current_grade`, el experimental ya aplicado no se vuelve a cobrar y un `Loadout` ausente o de otra nave solo añade aviso sin descontar.
+10. E8.2: con el snapshot dorado y `use_loadout=false`, `rank_upgrades.summary` da `engineers=9`, `assumed_start_ranks=7`, `modifications=72`, `rolls=268`, `types_needed=6`, `types_missing=6`, `covered=0`; por categoría: raw 4/4 tipos y 196/190 cantidad necesaria/faltante, manufactured 1/1 y 42/42, encoded 1/1 y 30/30. Tod McQuinn parte de rango 3 (2 %) hasta rango 5 (`direct`+`referral`): 6 modificaciones, 15 tiradas, 15 `sulphur` y pasos `(rango 3: 3 mod, 9 tiradas; rango 4: 3 mod, 6 tiradas)` usando `cannon-efficient-weapon`; The Dweller (rango 2, 77 %, `referral`) necesita rango 3 con 33.34 %: 2 modificaciones, 7 tiradas y 7 `sulphur`; Broo Tarquin y Hera Tani (sin rango conocido) se estiman desde rango 1. Totales: `sulphur` 64 (have 0, missing 64) y `nickel` 60 (have 6, missing 54). Al subir Tod a rango 5 y The Dweller a rango 3 con 40 %, y añadir 50 `sulphur` al inventario, quedan 7 ingenieros, 64 modificaciones y 246 tiradas, con `sulphur` cubierto; si Tod baja a rango 1, se estiman 12 modificaciones y 42 tiradas con pasos 1–4.
 
 ---
 
@@ -249,4 +262,4 @@ El prototipo es **100 % local y sin autenticación**. La nube (Railway + Supabas
 - **Datos de desbloqueo:** cambian poco, pero la fuente es comunitaria; cada registro lleva `verified_at` y fuente. Requisitos no detectables se marcan como verificación manual.
 - **Cobertura de módulos:** el mapeo símbolo de artículo → tipo de blueprint debe cubrir los módulos comunes; los desconocidos se avisan.
 - **EDEngineer:** snapshot fijado; la actualización es manual y revisada; se atribuye licencia MIT.
-- **Supuesto de rango 5:** el cálculo de tiradas asume ingeniero en rango 5; el plan lo indica en `assumptions`. Subir rangos puede consumir materiales adicionales que el prototipo no estima.
+- **Supuesto de rango 5 y estimación de subida:** el cálculo de tiradas del plan asume ingeniero en rango 5 y lo indica en `assumptions`. Los materiales para subir rangos se estiman aparte en `rank_upgrades` con el modelo orientativo `low_grade` (RN-GI-07); no son cifras exactas de juego y no se suman a `materials` ni a `unlock_materials`.
