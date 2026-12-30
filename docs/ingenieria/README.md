@@ -1,7 +1,7 @@
 # Guía de Ingeniería — anexo de Elite Trade Planner
 
-- **Versión:** 0.11 (2026-12-30) — E1–E7 y E8.1–E8.2 implementados; prototipo local y despliegue nube Railway + Supabase
-- **Estado:** E0 aprobada, E1–E7 completados; E8.1 (descuento por `Loadout`) y E8.2 (estimación de subida de rangos) completados; resto de E8 en backlog ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md). Nube: `https://engineering-api-production-fa725732.up.railway.app` (login por enlace mágico; datos por usuario con RLS).
+- **Versión:** 0.12 (2026-12-30) — E1–E7, E8.1–E8.2 y E8.7–E8.8 implementados; prototipo local y despliegue nube Railway + Supabase
+- **Estado:** E0 aprobada, E1–E7 completados; E8.1 (descuento por `Loadout`), E8.2 (estimación de subida de rangos), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) completados; resto de E8 en backlog ([ROADMAP](ROADMAP.md)). **Para retomar:** ver «Estado de traspaso (handoff)» en [ROADMAP](ROADMAP.md). Nube: `https://engineering-api-production-fa725732.up.railway.app` (login por enlace mágico; datos por usuario con RLS).
 - **Relacionados:** [Requisitos](REQUISITOS.md), [Arquitectura](ARQUITECTURA.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Fuentes de datos](FUENTES_DATOS.md), [Roadmap](ROADMAP.md), [Operaciones](OPERACIONES.md), [Decisiones](../DECISIONES.md), [Informe de referencia](../INGENIERIA_KRATI.md)
 
 ---
@@ -30,6 +30,7 @@ Es la versión calculable y reutilizable del informe [INGENIERIA_KRATI.md](../IN
 - **Alcance del prototipo:** ingeniería de **naves**. Ingenieros e ingeniería **a pie (Odyssey)** quedan fuera (se muestran como fuera de alcance si aparecen).
 - **Descuento por estado actual (E8.1):** por defecto el plan calcula desde G1; con `use_loadout=true` (checkbox en la UI) descuenta grados y experimental ya aplicados en la nave activa si el `Loadout` coincide con la build.
 - **Estimación de subida de rangos (E8.2):** el plan incluye aparte `rank_upgrades` con los materiales estimados (modelo orientativo `low_grade`) para subir de rango a los ingenieros con subida pendiente; se muestra en la sección «Materiales para subir rangos» y no se mezcla con el plan de ingeniería ni con los materiales de desbloqueo.
+- **Exportación y aviso de inventario (E8.7–E8.8):** el Plan permite descargar la lista de materiales en CSV o JSON y muestra un aviso cuando el inventario cubre todos los materiales de la build; si quedan mercancías de desbloqueo manuales, indica cuántas revisar.
 
 ---
 

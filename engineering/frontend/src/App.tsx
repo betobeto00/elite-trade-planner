@@ -707,6 +707,148 @@ function computeBuildProgress(plan: PlanResponse): BuildProgress {
   }
 }
 
+type PlanMaterialExportRow = {
+  section: string
+  key: string
+  display_name: string
+  kind: string
+  group: string | null
+  needed: number
+  have: number
+  missing: number
+  covered: boolean
+  engineers: string[]
+}
+
+function buildMaterialExportRows(plan: PlanResponse): PlanMaterialExportRow[] {
+  const engineerNames = new Map(
+    plan.engineers.map((engineer) => [engineer.id, engineer.name]),
+  )
+  const mapRows = (
+    section: string,
+    items: (MaterialNeed | UnlockMaterial)[],
+  ): PlanMaterialExportRow[] =>
+    items.map((item) => ({
+      section,
+      key: item.key,
+      display_name: item.display_name,
+      kind: item.kind,
+      group: item.group,
+      needed: item.needed,
+      have: item.have,
+      missing: item.missing,
+      covered: item.covered,
+      engineers:
+        'engineers' in item
+          ? item.engineers.map((id) => engineerNames.get(id) ?? id)
+          : [],
+    }))
+  return [
+    ...mapRows('ingenieria', plan.materials.totals),
+    ...mapRows('desbloqueo', plan.unlock_materials.totals),
+    ...mapRows('subir_rangos', plan.rank_upgrades.totals),
+  ]
+}
+
+function csvCell(value: string | number | boolean | null): string {
+  const text = value === null ? '' : String(value)
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+
+function exportPlanMaterials(plan: PlanResponse, format: 'csv' | 'json') {
+  const rows = buildMaterialExportRows(plan)
+  const baseName = `plan-materiales-build-${plan.build_id}`
+  let content: string
+  let mimeType: string
+  let extension: string
+  if (format === 'json') {
+    content = JSON.stringify(
+      {
+        build_id: plan.build_id,
+        build_name: plan.build_name,
+        generated_at: plan.generated_at,
+        snapshot_id: plan.assumptions.snapshot_id,
+        items: rows,
+      },
+      null,
+      2,
+    )
+    mimeType = 'application/json'
+    extension = 'json'
+  } else {
+    const header = [
+      'seccion',
+      'clave',
+      'nombre',
+      'tipo',
+      'grupo',
+      'necesario',
+      'tengo',
+      'falta',
+      'cubierto',
+      'ingenieros',
+    ]
+    const lines = rows.map((row) =>
+      [
+        row.section,
+        row.key,
+        row.display_name,
+        row.kind,
+        row.group,
+        row.needed,
+        row.have,
+        row.missing,
+        row.covered ? 'si' : 'no',
+        row.engineers.join('; '),
+      ]
+        .map(csvCell)
+        .join(','),
+    )
+    content = `\uFEFF${[header.join(','), ...lines].join('\r\n')}\r\n`
+    mimeType = 'text/csv;charset=utf-8'
+    extension = 'csv'
+  }
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `${baseName}.${extension}`
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
+
+function PlanInventoryAlert({ plan }: { plan: PlanResponse }) {
+  const sections = [
+    plan.materials.totals,
+    plan.unlock_materials.totals,
+    plan.rank_upgrades.totals,
+  ]
+  const totalTypes = sections.reduce((sum, items) => sum + items.length, 0)
+  const missingTypes = sections.reduce(
+    (sum, items) => sum + items.filter((item) => item.missing > 0).length,
+    0,
+  )
+  if (totalTypes === 0) return null
+  if (missingTypes === 0) {
+    if (plan.unlock_materials.commodities.length > 0) {
+      return (
+        <p className="notice inventory-alert" id="plan-inventario" role="status">
+          Materiales cubiertos. Revisa las {plan.unlock_materials.commodities.length}{' '}
+          mercancía(s) de desbloqueo manualmente.
+        </p>
+      )
+    }
+    return (
+      <p className="notice inventory-alert" id="plan-inventario" role="status">
+        Inventario completo: tienes todos los materiales de esta build.
+      </p>
+    )
+  }
+  return null
+}
+
 function PlanProgressBar({ plan }: { plan: PlanResponse }) {
   const progress = computeBuildProgress(plan)
   return (
@@ -1316,15 +1458,31 @@ function PlanView({
         <h2 id="plan-titulo">Plan de ingeniería</h2>
         <div className="plan-head-actions">
           {plan && (
-            <button
-              type="button"
-              className="ghost index-button"
-              onClick={() => setIndexOpen(true)}
-              aria-haspopup="dialog"
-              aria-expanded={indexOpen}
-            >
-              ☰ Índice
-            </button>
+            <>
+              <button
+                type="button"
+                className="ghost index-button"
+                onClick={() => setIndexOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={indexOpen}
+              >
+                ☰ Índice
+              </button>
+              <button
+                type="button"
+                className="ghost export-button"
+                onClick={() => exportPlanMaterials(plan, 'csv')}
+              >
+                Exportar CSV
+              </button>
+              <button
+                type="button"
+                className="ghost export-button"
+                onClick={() => exportPlanMaterials(plan, 'json')}
+              >
+                Exportar JSON
+              </button>
+            </>
           )}
           <span className="badge wait">{loading ? 'calculando…' : 'actualizado'}</span>
         </div>
@@ -1400,6 +1558,7 @@ function PlanView({
       {plan && (
         <>
           <PlanProgressBar plan={plan} />
+          <PlanInventoryAlert plan={plan} />
           <div className="summary-grid">
             <div className="stat"><span>Módulos</span><strong>{plan.summary.engineered_modules}</strong></div>
             <div className="stat"><span>Grupos de blueprint</span><strong>{plan.summary.blueprint_groups}</strong></div>

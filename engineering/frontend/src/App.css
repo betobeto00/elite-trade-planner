@@ -592,9 +592,14 @@ tbody tr:last-child td {
   gap: 0.65rem;
 }
 
-.index-button {
+.index-button,
+.export-button {
   padding: 0.4rem 0.75rem;
   font-size: 0.82rem;
+}
+
+.inventory-alert {
+  margin: 1rem 0 0;
 }
 
 .progress-card {

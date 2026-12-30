@@ -1,7 +1,7 @@
 # Arquitectura — Guía de Ingeniería (anexo)
 
-- **Versión:** 0.8 (2026-12-30) — E1–E7 y E8.1–E8.2 implementados; prototipo local y nube Railway + Supabase
-- **Estado:** E1–E7 completados; E8.1 (descuento por `Loadout`) y E8.2 (estimación de subida de rangos) completados; resto de E8 en backlog
+- **Versión:** 0.9 (2026-12-30) — E1–E7, E8.1–E8.2 y E8.7–E8.8 implementados; prototipo local y nube Railway + Supabase
+- **Estado:** E1–E7 completados; E8.1 (descuento por `Loadout`), E8.2 (estimación de subida de rangos), E8.7 (exportación CSV/JSON) y E8.8 (alerta de inventario completo) completados; resto de E8 en backlog
 - **Relacionados:** [README](README.md), [Requisitos](REQUISITOS.md), [Modelo de datos](MODELO_DATOS.md), [API](API.md), [Decisiones](../DECISIONES.md)
 
 ---
@@ -199,7 +199,7 @@ El motor es determinista: todas las listas se ordenan por claves estables y no u
 ### 4.7 Frontend (`engineering/frontend/`)
 
 - React 19 + TypeScript + Vite, sin router externo obligatorio (estado de vista simple) y sin librerías de estado.
-- Vistas: Importar/Builds, Plan, Comandante, Catálogo/Ajustes (ver RF-GI-08). El Plan incluye un checkbox opt-in `use_loadout` («Descontar grados ya aplicados en la nave activa»), muestra el estado del `Loadout` en las assumptions y marca módulos con `satisfied`, grado actual y experimental ya aplicado. También muestra la sección «Materiales para subir rangos» (E8.2): tarjetas por ingeniero con rango/progreso, motivo, blueprint G1, pasos y materiales, y totales por categoría con el aviso de estimación.
+- Vistas: Importar/Builds, Plan, Comandante, Catálogo/Ajustes (ver RF-GI-08). El Plan incluye un checkbox opt-in `use_loadout` («Descontar grados ya aplicados en la nave activa»), muestra el estado del `Loadout` en las assumptions y marca módulos con `satisfied`, grado actual y experimental ya aplicado. También muestra la sección «Materiales para subir rangos» (E8.2): tarjetas por ingeniero con rango/progreso, motivo, blueprint G1, pasos y materiales, y totales por categoría con el aviso de estimación. Incluye un índice lateral plegable, secciones plegables y barra de progreso del build; permite exportar la lista de materiales en CSV/JSON (E8.7) y muestra un aviso cuando el inventario cubre todos los materiales (E8.8).
 - Cliente `fetch` tipado; errores uniformes `{error:{code,message}}`; estilos propios.
 - El build se sirve desde `frontend/dist` por FastAPI; en desarrollo Vite en `5173` con proxy a `8788`. El HTML de entrada se sirve con `Cache-Control: no-cache` y los assets con hash de `/assets/*` como `immutable`, para que un despliegue nuevo no quede oculto por la caché del navegador.
 - Reutiliza ideas y utilidades del frontend del MVP solo si son agnósticas (formato español, descarga de archivos); no se acopla al cliente API del MVP.
